@@ -424,6 +424,9 @@ namespace MyFirst3D.InteractiveNovel
 
         private Canvas FindAssignedCanvas()
         {
+            if (choicePanel == null)
+                return null;
+
             return choicePanel?.GetComponentInParent<Canvas>() ??
                    choiceContainer?.GetComponentInParent<Canvas>() ??
                    choiceButtonTemplate?.GetComponentInParent<Canvas>();
