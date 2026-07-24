@@ -14,11 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: 0818d7fb6a0c418fb18a3f6d008531b8
   DisplayName: "\uC0C8 \uB178\uB4DC (1)"
-  Video: {fileID: 0}
-  Type: 0
+  Video: {fileID: 32900000, guid: 3579ceeeb51f523498d0638183a2cee3, type: 3}
+  Type: 2
   MiniGamePrefab: {fileID: 0}
   Transitions: []
   EditorPosition: {x: 28.666666, y: 126.66667}
+--- !u!114 &-4279501056291682870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: "\uC0C8 \uB178\uB4DC (3)"
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: 61baed9dc04b45cebc5fcdef3a97b05a
+  DisplayName: "\uC0C8 \uB178\uB4DC (3)"
+  Video: {fileID: 32900000, guid: a11450b08772f3f47839bf6c005a5104, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 379.33334, y: -46.666664}
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37,6 +56,8 @@ MonoBehaviour:
   - {fileID: 6952047806489197617}
   - {fileID: 4209267887052955485}
   - {fileID: -6597052430614370511}
+  - {fileID: 7068786063695466698}
+  - {fileID: -4279501056291682870}
 --- !u!114 &4209267887052955485
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51,10 +72,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: cd7a19c108c24e608eccac7e5809fa2b
   DisplayName: "\uC0C8 \uB178\uB4DC"
-  Video: {fileID: 0}
+  Video: {fileID: 32900000, guid: 3579ceeeb51f523498d0638183a2cee3, type: 3}
   Type: 0
   MiniGamePrefab: {fileID: 0}
-  Transitions: []
+  Transitions:
+  - Key: 111
+    Target: {fileID: 7068786063695466698}
+  - Key: 2222
+    Target: {fileID: -4279501056291682870}
   EditorPosition: {x: 28.666666, y: -101.33333}
 --- !u!114 &6952047806489197617
 MonoBehaviour:
@@ -70,7 +95,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: 4e6528a72b22401da4a5ef294c4f24ff
   DisplayName: "\uC2DC\uC791"
-  Video: {fileID: 0}
+  Video: {fileID: 32900000, guid: 4a39a4ce369a886489ae411d9f2d444d, type: 3}
   Type: 0
   MiniGamePrefab: {fileID: 0}
   Transitions:
@@ -79,3 +104,22 @@ MonoBehaviour:
   - Key: 234
     Target: {fileID: -6597052430614370511}
   EditorPosition: {x: -307.33334, y: 8}
+--- !u!114 &7068786063695466698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: "\uC0C8 \uB178\uB4DC (2)"
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: 2ca4229c1c134df8b338d05c53009bd8
+  DisplayName: "\uC0C8 \uB178\uB4DC (2)"
+  Video: {fileID: 32900000, guid: 2cd83328ce610d14b8876bea21a54716, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 368.66666, y: -220}

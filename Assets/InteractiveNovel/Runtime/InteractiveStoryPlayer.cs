@@ -49,27 +49,29 @@ namespace MyFirst3D.InteractiveNovel
         public event Action StoryEnded;
 
         private readonly List<Button> _choiceButtons = new();
+        private readonly Dictionary<VideoClip, VideoPlayer> _preparedVideos = new();
         private MiniGameBehaviour _miniGame;
         private PlaybackPhase _phase;
         private SaveData _pendingLoad;
+        private StoryNode _pendingPlayNode;
         private bool _restoring;
         private Canvas _runtimeCanvas;
         private EventSystem _runtimeEventSystem;
+        private VideoPlayer _originalVideoPlayer;
 
         private string SaveKey => $"InteractiveNovel.Save.{story.Id}";
 
         private void Awake()
         {
+            _originalVideoPlayer = videoPlayer;
             EnsureRuntimeUi();
             AssertSetup();
 
             choiceButtonTemplate.gameObject.SetActive(false);
             choicePanel.SetActive(false);
+            videoPlayer.playOnAwake = false;
             videoPlayer.isLooping = false;
-            videoPlayer.loopPointReached += HandleVideoEnded;
-            videoPlayer.prepareCompleted += HandleVideoPrepared;
-            videoPlayer.seekCompleted += HandleVideoSeekCompleted;
-            videoPlayer.errorReceived += HandleVideoError;
+            SubscribeVideoPlayer(videoPlayer);
         }
 
         private void Start()
@@ -82,6 +84,9 @@ namespace MyFirst3D.InteractiveNovel
 
         private void OnDestroy()
         {
+            ClearPreparedVideos();
+            ReleaseVideoOutput();
+
             if (_runtimeCanvas != null)
             {
                 Destroy(_runtimeCanvas.gameObject);
@@ -94,10 +99,11 @@ namespace MyFirst3D.InteractiveNovel
 
             if (videoPlayer != null)
             {
-                videoPlayer.loopPointReached -= HandleVideoEnded;
-                videoPlayer.prepareCompleted -= HandleVideoPrepared;
-                videoPlayer.seekCompleted -= HandleVideoSeekCompleted;
-                videoPlayer.errorReceived -= HandleVideoError;
+                UnsubscribeVideoPlayer(videoPlayer);
+                if (videoPlayer != _originalVideoPlayer)
+                {
+                    Destroy(videoPlayer.gameObject);
+                }
             }
 
             if (_miniGame != null)
@@ -116,16 +122,28 @@ namespace MyFirst3D.InteractiveNovel
                 throw new InvalidOperationException($"{name}: 유효하지 않은 스토리 노드입니다.");
             }
 
+            var preparedVideo = TakePreparedVideo(node.Video);
+            Debug.Assert(
+                preparedVideo == null || preparedVideo.clip == node.Video,
+                $"{node.DisplayName}: 다른 분기의 영상이 준비되었습니다.");
             ClearInteraction();
-            videoPlayer.Stop();
+            UseVideoPlayer(preparedVideo);
 
             _restoring = false;
             _pendingLoad = null;
+            _pendingPlayNode = node;
             _phase = PlaybackPhase.Video;
             CurrentNode = node;
             videoPlayer.clip = node.Video;
-            videoPlayer.Play();
-            NodeStarted?.Invoke(node);
+
+            if (videoPlayer.isPrepared)
+            {
+                PlayPreparedVideo();
+            }
+            else if (preparedVideo == null)
+            {
+                videoPlayer.Prepare();
+            }
         }
 
         public void Save()
@@ -189,6 +207,7 @@ namespace MyFirst3D.InteractiveNovel
             videoPlayer.clip = node.Video;
             _phase = data.Phase;
             _pendingLoad = data;
+            _pendingPlayNode = null;
             _restoring = true;
             videoPlayer.Prepare();
         }
@@ -219,6 +238,7 @@ namespace MyFirst3D.InteractiveNovel
                     break;
                 case StoryNodeType.Ending:
                     _phase = PlaybackPhase.Ending;
+                    ReleaseVideoOutput();
                     StoryEnded?.Invoke();
                     break;
                 default:
@@ -230,6 +250,7 @@ namespace MyFirst3D.InteractiveNovel
         {
             _phase = PlaybackPhase.Choice;
             choicePanel.SetActive(true);
+            PrepareChoiceVideos();
 
             foreach (var transition in CurrentNode.Transitions)
             {
@@ -263,6 +284,152 @@ namespace MyFirst3D.InteractiveNovel
             }
         }
 
+        private void PrepareChoiceVideos()
+        {
+            if (CurrentNode.Type != StoryNodeType.Choice)
+            {
+                return;
+            }
+
+            foreach (var transition in CurrentNode.Transitions)
+            {
+                var clip = transition.Target.Video;
+                if (_preparedVideos.ContainsKey(clip))
+                {
+                    continue;
+                }
+
+                var prepared = Instantiate(videoPlayer, videoPlayer.transform.parent);
+                prepared.name = $"Prepared - {clip.name}";
+                prepared.playOnAwake = false;
+                prepared.Stop();
+                prepared.clip = clip;
+                prepared.prepareCompleted += HandlePreloadCompleted;
+                prepared.errorReceived += HandlePreloadError;
+                _preparedVideos.Add(clip, prepared);
+                prepared.Prepare();
+            }
+        }
+
+        private VideoPlayer TakePreparedVideo(VideoClip clip)
+        {
+            if (!_preparedVideos.TryGetValue(clip, out var prepared))
+            {
+                return null;
+            }
+
+            _preparedVideos.Remove(clip);
+            return prepared;
+        }
+
+        private void UseVideoPlayer(VideoPlayer prepared)
+        {
+            if (prepared == null)
+            {
+                videoPlayer.Stop();
+                return;
+            }
+
+            var previous = videoPlayer;
+            UnsubscribeVideoPlayer(previous);
+            previous.Stop();
+
+            prepared.prepareCompleted -= HandlePreloadCompleted;
+            prepared.errorReceived -= HandlePreloadError;
+            videoPlayer = prepared;
+            SubscribeVideoPlayer(videoPlayer);
+
+            if (previous != _originalVideoPlayer)
+            {
+                Destroy(previous.gameObject);
+            }
+        }
+
+        private void PlayPreparedVideo()
+        {
+            Debug.Assert(videoPlayer.isPrepared, $"{videoPlayer.name}: 영상 준비가 완료되지 않았습니다.");
+            Debug.Assert(_pendingPlayNode == CurrentNode, $"{name}: 준비 중인 노드가 현재 노드와 다릅니다.");
+
+            _pendingPlayNode = null;
+            videoPlayer.Play();
+            NodeStarted?.Invoke(CurrentNode);
+            PrepareChoiceVideos();
+        }
+
+        private void HandlePreloadCompleted(VideoPlayer source)
+        {
+            source.prepareCompleted -= HandlePreloadCompleted;
+            Debug.Log($"{name}: '{source.clip.name}' 다음 영상 준비 완료.", this);
+        }
+
+        private void HandlePreloadError(VideoPlayer source, string message)
+        {
+            source.prepareCompleted -= HandlePreloadCompleted;
+            source.errorReceived -= HandlePreloadError;
+
+            if (source.clip != null &&
+                _preparedVideos.TryGetValue(source.clip, out var prepared) &&
+                prepared == source)
+            {
+                _preparedVideos.Remove(source.clip);
+            }
+
+            Debug.LogError($"{name}: '{source.clip?.name}' 다음 영상 준비 실패 - {message}", source);
+            Destroy(source.gameObject);
+        }
+
+        private void ClearPreparedVideos()
+        {
+            foreach (var prepared in _preparedVideos.Values)
+            {
+                if (prepared == null)
+                {
+                    continue;
+                }
+
+                prepared.prepareCompleted -= HandlePreloadCompleted;
+                prepared.errorReceived -= HandlePreloadError;
+                prepared.Stop();
+                Destroy(prepared.gameObject);
+            }
+
+            _preparedVideos.Clear();
+        }
+
+        private void ReleaseVideoOutput()
+        {
+            if (videoPlayer == null)
+            {
+                return;
+            }
+
+            videoPlayer.Stop();
+            var target = videoPlayer.targetTexture;
+            if (target == null || !target.IsCreated())
+            {
+                return;
+            }
+
+            target.Release();
+            Debug.Assert(!target.IsCreated(), $"{target.name}: RenderTexture 해제에 실패했습니다.");
+        }
+
+        private void SubscribeVideoPlayer(VideoPlayer player)
+        {
+            player.loopPointReached += HandleVideoEnded;
+            player.prepareCompleted += HandleVideoPrepared;
+            player.seekCompleted += HandleVideoSeekCompleted;
+            player.errorReceived += HandleVideoError;
+        }
+
+        private void UnsubscribeVideoPlayer(VideoPlayer player)
+        {
+            player.loopPointReached -= HandleVideoEnded;
+            player.prepareCompleted -= HandleVideoPrepared;
+            player.seekCompleted -= HandleVideoSeekCompleted;
+            player.errorReceived -= HandleVideoError;
+        }
+
         private void StartMiniGame()
         {
             _phase = PlaybackPhase.MiniGame;
@@ -273,7 +440,22 @@ namespace MyFirst3D.InteractiveNovel
 
         private void HandleVideoPrepared(VideoPlayer source)
         {
-            if (source != videoPlayer || !_restoring || _pendingLoad == null)
+            if (source != videoPlayer)
+            {
+                return;
+            }
+
+            if (!_restoring)
+            {
+                if (_pendingPlayNode == CurrentNode)
+                {
+                    PlayPreparedVideo();
+                }
+
+                return;
+            }
+
+            if (_pendingLoad == null)
             {
                 return;
             }
@@ -301,6 +483,7 @@ namespace MyFirst3D.InteractiveNovel
             _pendingLoad = null;
             source.Play();
             NodeStarted?.Invoke(CurrentNode);
+            PrepareChoiceVideos();
             LogLoadCompleted();
         }
 
@@ -332,6 +515,7 @@ namespace MyFirst3D.InteractiveNovel
                     break;
                 case PlaybackPhase.Ending:
                     _phase = PlaybackPhase.Ending;
+                    ReleaseVideoOutput();
                     StoryEnded?.Invoke();
                     break;
                 default:
@@ -366,6 +550,7 @@ namespace MyFirst3D.InteractiveNovel
             }
 
             _choiceButtons.Clear();
+            ClearPreparedVideos();
 
             if (_miniGame == null)
             {
@@ -625,6 +810,7 @@ namespace MyFirst3D.InteractiveNovel
         {
             _restoring = false;
             _pendingLoad = null;
+            _pendingPlayNode = null;
             Debug.LogError(
                 $"{name}: '{CurrentNode?.DisplayName}' 영상 재생 실패 - {message}",
                 source);
