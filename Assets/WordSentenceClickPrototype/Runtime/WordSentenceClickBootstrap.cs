@@ -17,11 +17,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private GameObject _startPanel;
         private RectTransform _wordButton;
         private RectTransform _thoughtButton;
+        private RectTransform _loveShoutButton;
         private Text _lastResultText;
         private WordSentenceClickConfig _wordConfig;
         private ThoughtTypingConfig _thoughtConfig;
         private WordSentenceClickGame _wordGame;
         private ThoughtTypingGame _thoughtGame;
+        private LoveShoutGame _loveShoutGame;
         private string _lastResult = "None";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -79,7 +81,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Update()
         {
-            if (_wordGame == null && _thoughtGame == null)
+            if (_wordGame == null && _thoughtGame == null && _loveShoutGame == null)
             {
                 if (WasNumberPressed(1) || WasClicked(_wordButton))
                 {
@@ -90,6 +92,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 if (WasNumberPressed(2) || WasClicked(_thoughtButton))
                 {
                     StartThoughtGame();
+                    return;
+                }
+
+                if (WasNumberPressed(3) || WasClicked(_loveShoutButton))
+                {
+                    StartLoveShoutGame();
                     return;
                 }
 
@@ -121,7 +129,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var subtitle = WordSentenceClickUi.AddText(
                 "Subtitle",
                 startRect,
-                "Press 1 for word search. Press 2 for thought typing.",
+                "Press 1 for word search. Press 2 for thought typing. Press 3 for love shout.",
                 28,
                 TextAnchor.MiddleCenter,
                 new Color(0.84f, 0.86f, 0.9f, 1f));
@@ -131,15 +139,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 startRect,
                 "Start Word Game Button",
                 "1  Word Sentence Click",
-                new Vector2(-360f, 34f),
+                new Vector2(-360f, 68f),
                 WordSentenceClickUi.Accent);
 
             _thoughtButton = CreateStartButton(
                 startRect,
                 "Start Thought Game Button",
                 "2  Thought Typing",
-                new Vector2(360f, 34f),
+                new Vector2(360f, 68f),
                 new Color(0.24f, 0.45f, 0.94f, 1f));
+
+            _loveShoutButton = CreateStartButton(
+                startRect,
+                "Start Love Shout Button",
+                "3  Love Shout",
+                new Vector2(0f, -58f),
+                new Color(0.95f, 0.23f, 0.48f, 1f));
 
             _lastResultText = WordSentenceClickUi.AddText(
                 "Last Result",
@@ -198,7 +213,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void StartWordGame()
         {
-            if (_wordGame != null || _thoughtGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null)
             {
                 return;
             }
@@ -218,7 +233,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void StartThoughtGame()
         {
-            if (_wordGame != null || _thoughtGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null)
             {
                 return;
             }
@@ -234,6 +249,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _thoughtGame.Configure(_thoughtConfig.GetRound(0));
             _thoughtGame.Completed += HandleGameCompleted;
             _thoughtGame.Begin();
+        }
+
+        private void StartLoveShoutGame()
+        {
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null)
+            {
+                return;
+            }
+
+            _startPanel.SetActive(false);
+
+            var gameRoot = new GameObject("Love Shout Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _loveShoutGame = gameRoot.AddComponent<LoveShoutGame>();
+            _loveShoutGame.Completed += HandleGameCompleted;
+            _loveShoutGame.Begin();
         }
 
         private void HandleGameCompleted(string resultKey)
@@ -259,6 +293,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _thoughtGame = null;
             }
 
+            if (_loveShoutGame != null)
+            {
+                _loveShoutGame.Completed -= HandleGameCompleted;
+                Destroy(_loveShoutGame.gameObject);
+                _loveShoutGame = null;
+            }
+
             ShowStartScreen();
         }
 
@@ -275,6 +316,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                      Keyboard.current.numpad1Key.wasPressedThisFrame,
                 2 => Keyboard.current.digit2Key.wasPressedThisFrame ||
                      Keyboard.current.numpad2Key.wasPressedThisFrame,
+                3 => Keyboard.current.digit3Key.wasPressedThisFrame ||
+                     Keyboard.current.numpad3Key.wasPressedThisFrame,
                 _ => false
             };
         }

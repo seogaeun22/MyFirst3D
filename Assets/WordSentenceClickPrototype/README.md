@@ -1,12 +1,14 @@
 # Word Sentence Click Prototype
 
-Play the project and press `1` or `2` on the start screen.
+Play the project and press `1`, `2`, or `3` on the start screen.
 
 `1` opens the moving word sentence mini game.
 
 `2` opens the thought typing mini game. It starts with a warning, then many overlapping word clouds appear at the same time. Each word is written inside its own cloud. Type harmful red thoughts in the bottom input display, then press `Enter` to remove that cloud layer. Protected words use a different bright color; typing one reduces HP. Clear the harmful words before the timer ends. HP starts at `3`; when HP reaches `0`, the round fails.
 
 Korean thoughts use a built-in 2-beolsik composer, so Korean words can be typed by their keyboard positions even if Unity does not deliver IME text correctly.
+
+`3` opens the love shout mini game. It uses the Windows default microphone for 3 seconds, records the highest game decibel value, and turns that into an affection gain.
 
 Edit the word sentence game data here:
 
