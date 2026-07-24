@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace MyFirst3D.WordSentenceClickPrototype
@@ -13,10 +15,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private RectTransform _root;
         private GameObject _startPanel;
-        private RectTransform _startButton;
+        private RectTransform _wordButton;
+        private RectTransform _thoughtButton;
         private Text _lastResultText;
-        private WordSentenceClickConfig _config;
-        private WordSentenceClickGame _game;
+        private WordSentenceClickConfig _wordConfig;
+        private ThoughtTypingConfig _thoughtConfig;
+        private WordSentenceClickGame _wordGame;
+        private ThoughtTypingGame _thoughtGame;
         private string _lastResult = "None";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -40,6 +45,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Awake()
         {
+            EnsureEventSystem();
+
             _root = GetComponent<RectTransform>();
             var canvas = GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -50,18 +57,40 @@ namespace MyFirst3D.WordSentenceClickPrototype
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            _config = WordSentenceClickConfigLoader.Load();
+            _wordConfig = WordSentenceClickConfigLoader.Load();
+            _thoughtConfig = ThoughtTypingConfigLoader.Load();
             BuildStartScreen();
             ShowStartScreen();
         }
 
+        private static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null)
+            {
+                return;
+            }
+
+            var eventSystem = new GameObject(
+                "[Word Sentence Click EventSystem]",
+                typeof(EventSystem),
+                typeof(InputSystemUIInputModule));
+            DontDestroyOnLoad(eventSystem);
+        }
+
         private void Update()
         {
-            if (_game == null)
+            if (_wordGame == null && _thoughtGame == null)
             {
-                if (WasStartPressed() || WasStartClicked())
+                if (WasNumberPressed(1) || WasClicked(_wordButton))
                 {
                     StartWordGame();
+                    return;
+                }
+
+                if (WasNumberPressed(2) || WasClicked(_thoughtButton))
+                {
+                    StartThoughtGame();
+                    return;
                 }
 
                 return;
@@ -87,30 +116,30 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 TextAnchor.MiddleCenter,
                 WordSentenceClickUi.Paper,
                 FontStyle.Bold);
-            WordSentenceClickUi.Center(title.rectTransform, new Vector2(900f, 90f), new Vector2(0f, 210f));
+            WordSentenceClickUi.Center(title.rectTransform, new Vector2(900f, 90f), new Vector2(0f, 230f));
 
             var subtitle = WordSentenceClickUi.AddText(
                 "Subtitle",
                 startRect,
-                "Press 1 to open the moving word sentence mini game.",
+                "Press 1 for word search. Press 2 for thought typing.",
                 28,
                 TextAnchor.MiddleCenter,
                 new Color(0.84f, 0.86f, 0.9f, 1f));
-            WordSentenceClickUi.Center(subtitle.rectTransform, new Vector2(980f, 64f), new Vector2(0f, 142f));
+            WordSentenceClickUi.Center(subtitle.rectTransform, new Vector2(1120f, 64f), new Vector2(0f, 160f));
 
-            var buttonImage = WordSentenceClickUi.AddPanel("Start Word Game Button", startRect, WordSentenceClickUi.Accent);
-            _startButton = buttonImage.rectTransform;
-            WordSentenceClickUi.Center(_startButton, new Vector2(640f, 96f), new Vector2(0f, 20f));
-
-            var buttonText = WordSentenceClickUi.AddText(
-                "Button Text",
-                _startButton,
+            _wordButton = CreateStartButton(
+                startRect,
+                "Start Word Game Button",
                 "1  Word Sentence Click",
-                32,
-                TextAnchor.MiddleCenter,
-                Color.white,
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(buttonText.rectTransform, 12f, 12f, 8f, 8f);
+                new Vector2(-360f, 34f),
+                WordSentenceClickUi.Accent);
+
+            _thoughtButton = CreateStartButton(
+                startRect,
+                "Start Thought Game Button",
+                "2  Thought Typing",
+                new Vector2(360f, 34f),
+                new Color(0.24f, 0.45f, 0.94f, 1f));
 
             _lastResultText = WordSentenceClickUi.AddText(
                 "Last Result",
@@ -119,16 +148,39 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 20,
                 TextAnchor.MiddleCenter,
                 WordSentenceClickUi.Gold);
-            WordSentenceClickUi.Center(_lastResultText.rectTransform, new Vector2(800f, 42f), new Vector2(0f, -74f));
+            WordSentenceClickUi.Center(_lastResultText.rectTransform, new Vector2(900f, 42f), new Vector2(0f, -96f));
 
             var editHint = WordSentenceClickUi.AddText(
                 "Edit Hint",
                 startRect,
-                "Edit data in Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/WordSentenceClickConfig.json",
+                "Edit data in Assets/WordSentenceClickPrototype/Resources",
                 18,
                 TextAnchor.MiddleCenter,
                 new Color(0.74f, 0.76f, 0.8f, 1f));
-            WordSentenceClickUi.Center(editHint.rectTransform, new Vector2(1420f, 48f), new Vector2(0f, -190f));
+            WordSentenceClickUi.Center(editHint.rectTransform, new Vector2(1420f, 48f), new Vector2(0f, -200f));
+        }
+
+        private RectTransform CreateStartButton(
+            RectTransform parent,
+            string name,
+            string label,
+            Vector2 offset,
+            Color color)
+        {
+            var buttonImage = WordSentenceClickUi.AddPanel(name, parent, color);
+            var button = buttonImage.rectTransform;
+            WordSentenceClickUi.Center(button, new Vector2(620f, 96f), offset);
+
+            var buttonText = WordSentenceClickUi.AddText(
+                name + " Text",
+                button,
+                label,
+                30,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            WordSentenceClickUi.Stretch(buttonText.rectTransform, 12f, 12f, 8f, 8f);
+            return button;
         }
 
         private void ShowStartScreen()
@@ -146,7 +198,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void StartWordGame()
         {
-            if (_game != null)
+            if (_wordGame != null || _thoughtGame != null)
             {
                 return;
             }
@@ -158,10 +210,30 @@ namespace MyFirst3D.WordSentenceClickPrototype
             rect.SetParent(_root, false);
             WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
 
-            _game = gameRoot.AddComponent<WordSentenceClickGame>();
-            _game.Configure(_config.GetRound(0));
-            _game.Completed += HandleGameCompleted;
-            _game.Begin();
+            _wordGame = gameRoot.AddComponent<WordSentenceClickGame>();
+            _wordGame.Configure(_wordConfig.GetRound(0));
+            _wordGame.Completed += HandleGameCompleted;
+            _wordGame.Begin();
+        }
+
+        private void StartThoughtGame()
+        {
+            if (_wordGame != null || _thoughtGame != null)
+            {
+                return;
+            }
+
+            _startPanel.SetActive(false);
+
+            var gameRoot = new GameObject("Thought Typing Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _thoughtGame = gameRoot.AddComponent<ThoughtTypingGame>();
+            _thoughtGame.Configure(_thoughtConfig.GetRound(0));
+            _thoughtGame.Completed += HandleGameCompleted;
+            _thoughtGame.Begin();
         }
 
         private void HandleGameCompleted(string resultKey)
@@ -173,32 +245,45 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _lastResult = resultKey;
 
-            if (_game != null)
+            if (_wordGame != null)
             {
-                _game.Completed -= HandleGameCompleted;
-                Destroy(_game.gameObject);
-                _game = null;
+                _wordGame.Completed -= HandleGameCompleted;
+                Destroy(_wordGame.gameObject);
+                _wordGame = null;
+            }
+
+            if (_thoughtGame != null)
+            {
+                _thoughtGame.Completed -= HandleGameCompleted;
+                Destroy(_thoughtGame.gameObject);
+                _thoughtGame = null;
             }
 
             ShowStartScreen();
         }
 
-        private bool WasStartPressed()
+        private bool WasNumberPressed(int number)
         {
             if (Keyboard.current == null)
             {
                 return false;
             }
 
-            return Keyboard.current.digit1Key.wasPressedThisFrame ||
-                   Keyboard.current.numpad1Key.wasPressedThisFrame;
+            return number switch
+            {
+                1 => Keyboard.current.digit1Key.wasPressedThisFrame ||
+                     Keyboard.current.numpad1Key.wasPressedThisFrame,
+                2 => Keyboard.current.digit2Key.wasPressedThisFrame ||
+                     Keyboard.current.numpad2Key.wasPressedThisFrame,
+                _ => false
+            };
         }
 
-        private bool WasStartClicked()
+        private static bool WasClicked(RectTransform button)
         {
-            return _startButton != null &&
+            return button != null &&
                    WordSentenceClickUi.TryGetPrimaryClick(out var clickPosition) &&
-                   RectTransformUtility.RectangleContainsScreenPoint(_startButton, clickPosition, null);
+                   RectTransformUtility.RectangleContainsScreenPoint(button, clickPosition, null);
         }
     }
 }

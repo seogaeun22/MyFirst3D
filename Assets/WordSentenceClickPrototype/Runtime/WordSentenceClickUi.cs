@@ -23,6 +23,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     return _font;
                 }
 
+                _font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Arial", "Segoe UI" }, 32);
+                if (_font != null)
+                {
+                    return _font;
+                }
+
                 _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 if (_font == null)
                 {
