@@ -1,0 +1,19 @@
+# Render Blueprint for the voice scoring API.
+# Keep this file at the repository root. In Render's "Blueprint Path" field,
+# leave the value blank so Render uses this default render.yaml.
+services:
+  - type: web
+    name: myfirst3d-voice-score
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NODE_VERSION
+        value: 24.14.1
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview
