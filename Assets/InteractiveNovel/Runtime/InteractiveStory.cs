@@ -16,35 +16,35 @@ namespace MyFirst3D.InteractiveNovel
     [Serializable]
     public sealed class StoryTransition
     {
-        [LabelText("선택 문구 / 결과 키")]
+        [LabelText("Choice Text / Result Key")]
         [Required]
         public string Key;
 
-        [LabelText("다음 노드")]
+        [LabelText("Next Node")]
         [Required]
         public StoryNode Target;
     }
 
     public sealed class StoryNode : ScriptableObject
     {
-        [LabelText("표시 이름")]
+        [LabelText("Display Name")]
         [Required]
-        public string DisplayName = "새 노드";
+        public string DisplayName = "New Node";
 
-        [LabelText("재생 영상")]
+        [LabelText("Video Clip")]
         [Required]
         public VideoClip Video;
 
-        [LabelText("영상 종료 후")]
+        [LabelText("After Video Ends")]
         [EnumToggleButtons]
         public StoryNodeType Type;
 
-        [LabelText("미니게임 프리팹")]
+        [LabelText("Mini Game Prefab")]
         [ShowIf(nameof(UsesMiniGame))]
         [Required]
         public MiniGameBehaviour MiniGamePrefab;
 
-        [LabelText("분기")]
+        [LabelText("Transitions")]
         [HideIf(nameof(IsEnding))]
         [ListDrawerSettings(DefaultExpandedState = true, ShowPaging = false)]
         public List<StoryTransition> Transitions = new();
@@ -66,11 +66,11 @@ namespace MyFirst3D.InteractiveNovel
     [CreateAssetMenu(fileName = "InteractiveStory", menuName = "Interactive Novel/Story")]
     public sealed class InteractiveStory : ScriptableObject
     {
-        [LabelText("시작 노드")]
+        [LabelText("Start Node")]
         [Required]
         public StoryNode StartNode;
 
-        [LabelText("전체 노드")]
+        [LabelText("All Nodes")]
         [ReadOnly]
         [ListDrawerSettings(DefaultExpandedState = true, ShowPaging = false)]
         public List<StoryNode> Nodes = new();
@@ -82,7 +82,7 @@ namespace MyFirst3D.InteractiveNovel
 
             if (StartNode == null)
             {
-                errors.Add("시작 노드가 지정되지 않았습니다.");
+                errors.Add("Start node is not assigned.");
             }
 
             for (var i = 0; i < Nodes.Count; i++)
@@ -90,19 +90,19 @@ namespace MyFirst3D.InteractiveNovel
                 var node = Nodes[i];
                 if (node == null)
                 {
-                    errors.Add($"전체 노드 목록의 {i + 1}번째 항목이 비어 있습니다.");
+                    errors.Add($"Node list item {i + 1} is empty.");
                     continue;
                 }
 
                 if (!knownNodes.Add(node))
                 {
-                    errors.Add($"'{node.DisplayName}' 노드가 전체 노드 목록에 중복되어 있습니다.");
+                    errors.Add($"'{node.DisplayName}' is duplicated in the node list.");
                 }
             }
 
             if (StartNode != null && !knownNodes.Contains(StartNode))
             {
-                errors.Add("시작 노드가 전체 노드 목록에 포함되어 있지 않습니다.");
+                errors.Add("Start node is not included in the node list.");
             }
 
             foreach (var node in knownNodes)
@@ -122,12 +122,12 @@ namespace MyFirst3D.InteractiveNovel
 
             if (string.IsNullOrWhiteSpace(node.DisplayName))
             {
-                errors.Add($"'{node.name}' 노드의 표시 이름이 비어 있습니다.");
+                errors.Add($"'{node.name}' has no display name.");
             }
 
             if (node.Video == null)
             {
-                errors.Add($"'{nodeName}' 노드에 영상이 지정되지 않았습니다.");
+                errors.Add($"'{nodeName}' has no video clip.");
             }
 
             if (node.Type == StoryNodeType.Ending)
@@ -137,12 +137,12 @@ namespace MyFirst3D.InteractiveNovel
 
             if (node.Type == StoryNodeType.MiniGame && node.MiniGamePrefab == null)
             {
-                errors.Add($"'{nodeName}' 노드에 미니게임 프리팹이 지정되지 않았습니다.");
+                errors.Add($"'{nodeName}' has no mini game prefab.");
             }
 
             if (node.Transitions.Count == 0)
             {
-                errors.Add($"'{nodeName}' 노드에 분기가 없습니다.");
+                errors.Add($"'{nodeName}' has no transitions.");
                 return;
             }
 
@@ -152,27 +152,26 @@ namespace MyFirst3D.InteractiveNovel
                 var transition = node.Transitions[i];
                 if (transition == null)
                 {
-                    errors.Add($"'{nodeName}' 노드의 {i + 1}번째 분기가 비어 있습니다.");
+                    errors.Add($"'{nodeName}' transition {i + 1} is empty.");
                     continue;
                 }
 
                 if (string.IsNullOrWhiteSpace(transition.Key))
                 {
-                    errors.Add($"'{nodeName}' 노드의 {i + 1}번째 분기 문구/결과 키가 비어 있습니다.");
+                    errors.Add($"'{nodeName}' transition {i + 1} has no key.");
                 }
                 else if (!keys.Add(transition.Key))
                 {
-                    errors.Add($"'{nodeName}' 노드에 '{transition.Key}' 분기가 중복되어 있습니다.");
+                    errors.Add($"'{nodeName}' has duplicated transition key '{transition.Key}'.");
                 }
 
                 if (transition.Target == null)
                 {
-                    errors.Add($"'{nodeName}' 노드의 '{transition.Key}' 분기에 다음 노드가 없습니다.");
+                    errors.Add($"'{nodeName}' transition '{transition.Key}' has no target node.");
                 }
                 else if (!knownNodes.Contains(transition.Target))
                 {
-                    errors.Add(
-                        $"'{nodeName}' 노드의 '{transition.Key}' 분기가 전체 노드 목록 밖의 노드를 가리킵니다.");
+                    errors.Add($"'{nodeName}' transition '{transition.Key}' points outside this story.");
                 }
             }
         }

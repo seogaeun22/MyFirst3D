@@ -1,13 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using MyFirst3D.InteractiveNovel;
-using Sirenix.OdinInspector.Editor;
 using UnityEditor;
-using UnityEditor.Experimental.GraphView;
-using UnityEditor.UIElements;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace MyFirst3D.InteractiveNovel.Editor
 {
@@ -15,16 +10,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
     {
         [SerializeField] private InteractiveStory story;
 
-        private StoryGraphView _graphView;
-        private ObjectField _storyField;
-        private Button _deleteButton;
-        private Button _startButton;
-        private IMGUIContainer _inspector;
-        private PropertyTree _propertyTree;
-        private UnityEngine.Object _inspectedObject;
-        private StoryNode _selectedNode;
-        private Vector2 _inspectorScroll;
-        private int _fingerprint;
+        private Vector2 _scroll;
 
         [MenuItem("Tools/Interactive Novel/Story Graph")]
         private static void Open()
@@ -32,209 +18,202 @@ namespace MyFirst3D.InteractiveNovel.Editor
             GetWindow<InteractiveStoryEditorWindow>("Story Graph").Show();
         }
 
-        private void OnEnable()
+        private void OnGUI()
         {
-            Undo.undoRedoPerformed += HandleUndoRedo;
-        }
+            EditorGUILayout.LabelField("Interactive Story", EditorStyles.boldLabel);
+            story = (InteractiveStory)EditorGUILayout.ObjectField(
+                "Story",
+                story,
+                typeof(InteractiveStory),
+                false);
 
-        private void OnDisable()
-        {
-            Undo.undoRedoPerformed -= HandleUndoRedo;
-            _propertyTree?.Dispose();
-            _propertyTree = null;
-        }
-
-        public void CreateGUI()
-        {
-            rootVisualElement.style.flexDirection = FlexDirection.Column;
-            rootVisualElement.Add(CreateToolbar());
-
-            var content = new VisualElement();
-            content.style.flexDirection = FlexDirection.Row;
-            content.style.flexGrow = 1f;
-            rootVisualElement.Add(content);
-
-            _graphView = new StoryGraphView(SelectNode, GraphDataChanged);
-            _graphView.style.flexGrow = 1f;
-            content.Add(_graphView);
-
-            var inspectorPanel = new VisualElement();
-            inspectorPanel.style.width = 360f;
-            inspectorPanel.style.minWidth = 280f;
-            inspectorPanel.style.borderLeftWidth = 1f;
-            inspectorPanel.style.borderLeftColor = new Color(0.12f, 0.12f, 0.12f);
-            content.Add(inspectorPanel);
-
-            var inspectorTitle = new Label("Odin Inspector");
-            inspectorTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            inspectorTitle.style.paddingLeft = 8f;
-            inspectorTitle.style.paddingTop = 6f;
-            inspectorTitle.style.paddingBottom = 6f;
-            inspectorPanel.Add(inspectorTitle);
-
-            _inspector = new IMGUIContainer(DrawInspector);
-            _inspector.style.flexGrow = 1f;
-            inspectorPanel.Add(_inspector);
-
-            _storyField.SetValueWithoutNotify(story);
-            Inspect(story);
-            ReloadGraph(true);
-        }
-
-        private VisualElement CreateToolbar()
-        {
-            var toolbar = new Toolbar();
-
-            _storyField = new ObjectField
+            using (new EditorGUILayout.HorizontalScope())
             {
-                objectType = typeof(InteractiveStory),
-                allowSceneObjects = false
-            };
-            _storyField.style.width = 260f;
-            _storyField.RegisterValueChangedCallback(change =>
-                SetStory(change.newValue as InteractiveStory));
-            toolbar.Add(_storyField);
+                if (GUILayout.Button("Create Story"))
+                {
+                    CreateStory();
+                }
 
-            toolbar.Add(new ToolbarButton(CreateStory) { text = "새 스토리" });
+                using (new EditorGUI.DisabledScope(story == null))
+                {
+                    if (GUILayout.Button("Add Node"))
+                    {
+                        CreateNode();
+                    }
 
-            var addButton = new ToolbarButton(() => CreateNode()) { text = "+ 노드" };
-            addButton.SetEnabled(story != null);
-            toolbar.Add(addButton);
-
-            _deleteButton = new ToolbarButton(DeleteSelectedNode) { text = "- 노드" };
-            toolbar.Add(_deleteButton);
-
-            _startButton = new ToolbarButton(SetSelectedAsStart) { text = "시작 지정" };
-            toolbar.Add(_startButton);
-
-            var validateButton = new ToolbarButton(ValidateStory) { text = "검증" };
-            validateButton.SetEnabled(story != null);
-            toolbar.Add(validateButton);
-
-            var spacer = new VisualElement();
-            spacer.style.flexGrow = 1f;
-            toolbar.Add(spacer);
-
-            toolbar.Add(new ToolbarButton(() => _graphView?.FrameAll()) { text = "전체 보기" });
-            toolbar.userData = new[] { addButton, validateButton };
-
-            UpdateToolbar();
-            return toolbar;
-        }
-
-        private void OnInspectorUpdate()
-        {
-            if (story == null || _graphView == null)
-            {
-                return;
+                    if (GUILayout.Button("Validate"))
+                    {
+                        ValidateStory();
+                    }
+                }
             }
 
-            var current = CalculateFingerprint();
-            if (current == _fingerprint)
-            {
-                return;
-            }
-
-            ReloadGraph();
-            Repaint();
-        }
-
-        private void DrawInspector()
-        {
-            if (_propertyTree == null)
+            if (story == null)
             {
                 EditorGUILayout.HelpBox(
-                    "Story 에셋 또는 노드를 선택하세요.",
+                    "Create or select an InteractiveStory asset to edit nodes.",
                     MessageType.Info);
                 return;
             }
 
-            _inspectorScroll = EditorGUILayout.BeginScrollView(_inspectorScroll);
-            EditorGUI.BeginChangeCheck();
-            _propertyTree.Draw(false);
-            var changed = EditorGUI.EndChangeCheck();
+            DrawStory();
+        }
+
+        private void DrawStory()
+        {
+            Undo.RecordObject(story, "Edit Story");
+
+            story.StartNode = (StoryNode)EditorGUILayout.ObjectField(
+                "Start Node",
+                story.StartNode,
+                typeof(StoryNode),
+                false);
+
+            EditorGUILayout.Space(8f);
+            EditorGUILayout.LabelField("Nodes", EditorStyles.boldLabel);
+
+            _scroll = EditorGUILayout.BeginScrollView(_scroll);
+            for (var i = 0; i < story.Nodes.Count; i++)
+            {
+                var node = story.Nodes[i];
+                if (node == null)
+                {
+                    DrawMissingNode(i);
+                    continue;
+                }
+
+                DrawNode(i, node);
+            }
+
             EditorGUILayout.EndScrollView();
 
-            if (!changed || _inspectedObject == null)
+            if (GUI.changed)
             {
-                return;
-            }
-
-            EditorUtility.SetDirty(_inspectedObject);
-            _fingerprint = 0;
-        }
-
-        private void SetStory(InteractiveStory value)
-        {
-            story = value;
-            _selectedNode = null;
-            _storyField?.SetValueWithoutNotify(story);
-            Inspect(story);
-            ReloadGraph(true);
-            UpdateToolbar();
-        }
-
-        private void SelectNode(StoryNode node)
-        {
-            _selectedNode = node;
-            Inspect(node == null ? story : node);
-            UpdateToolbar();
-        }
-
-        private void Inspect(UnityEngine.Object target)
-        {
-            if (_inspectedObject == target)
-            {
-                return;
-            }
-
-            _propertyTree?.Dispose();
-            _propertyTree = null;
-            _inspectedObject = target;
-            _inspectorScroll = Vector2.zero;
-
-            if (target != null)
-            {
-                _propertyTree = PropertyTree.Create(target);
-            }
-
-            _inspector?.MarkDirtyRepaint();
-        }
-
-        private void ReloadGraph(bool frameAll = false)
-        {
-            if (_graphView == null)
-            {
-                return;
-            }
-
-            _graphView.Populate(story, _selectedNode);
-            _fingerprint = CalculateFingerprint();
-
-            if (frameAll && story != null)
-            {
-                _graphView.schedule.Execute(() => _graphView.FrameAll()).ExecuteLater(50);
+                EditorUtility.SetDirty(story);
             }
         }
 
-        private void GraphDataChanged()
+        private void DrawMissingNode(int index)
         {
-            _fingerprint = CalculateFingerprint();
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField($"Missing Node {index + 1}", EditorStyles.boldLabel);
+                if (GUILayout.Button("Remove Missing Entry"))
+                {
+                    Undo.RecordObject(story, "Remove Missing Node");
+                    story.Nodes.RemoveAt(index);
+                    EditorUtility.SetDirty(story);
+                }
+            }
         }
 
-        private void HandleUndoRedo()
+        private void DrawNode(int index, StoryNode node)
         {
-            ReloadGraph();
-            Inspect(_selectedNode == null ? story : _selectedNode);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField(
+                        $"{index + 1}. {(string.IsNullOrWhiteSpace(node.DisplayName) ? node.name : node.DisplayName)}",
+                        EditorStyles.boldLabel);
+
+                    if (GUILayout.Button("Set Start", GUILayout.Width(80f)))
+                    {
+                        Undo.RecordObject(story, "Set Start Node");
+                        story.StartNode = node;
+                        EditorUtility.SetDirty(story);
+                    }
+
+                    if (GUILayout.Button("Delete", GUILayout.Width(60f)) &&
+                        EditorUtility.DisplayDialog(
+                            "Delete Node",
+                            $"Delete '{node.name}' and clear transitions that point to it?",
+                            "Delete",
+                            "Cancel"))
+                    {
+                        DeleteNode(node);
+                        return;
+                    }
+                }
+
+                Undo.RecordObject(node, "Edit Story Node");
+                node.DisplayName = EditorGUILayout.TextField("Display Name", node.DisplayName);
+                node.Video = (UnityEngine.Video.VideoClip)EditorGUILayout.ObjectField(
+                    "Video",
+                    node.Video,
+                    typeof(UnityEngine.Video.VideoClip),
+                    false);
+                node.Type = (StoryNodeType)EditorGUILayout.EnumPopup("Type", node.Type);
+
+                if (node.Type == StoryNodeType.MiniGame)
+                {
+                    node.MiniGamePrefab = (MiniGameBehaviour)EditorGUILayout.ObjectField(
+                        "Mini Game Prefab",
+                        node.MiniGamePrefab,
+                        typeof(MiniGameBehaviour),
+                        false);
+                }
+
+                if (node.Type != StoryNodeType.Ending)
+                {
+                    DrawTransitions(node);
+                }
+
+                if (GUI.changed)
+                {
+                    EditorUtility.SetDirty(node);
+                }
+            }
+        }
+
+        private void DrawTransitions(StoryNode node)
+        {
+            EditorGUILayout.Space(4f);
+            EditorGUILayout.LabelField("Transitions", EditorStyles.miniBoldLabel);
+
+            for (var i = 0; i < node.Transitions.Count; i++)
+            {
+                var transition = node.Transitions[i];
+                if (transition == null)
+                {
+                    transition = new StoryTransition();
+                    node.Transitions[i] = transition;
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    transition.Key = EditorGUILayout.TextField(transition.Key, GUILayout.MinWidth(100f));
+                    transition.Target = (StoryNode)EditorGUILayout.ObjectField(
+                        transition.Target,
+                        typeof(StoryNode),
+                        false);
+
+                    if (GUILayout.Button("-", GUILayout.Width(24f)))
+                    {
+                        Undo.RecordObject(node, "Remove Transition");
+                        node.Transitions.RemoveAt(i);
+                        EditorUtility.SetDirty(node);
+                        i--;
+                    }
+                }
+            }
+
+            if (GUILayout.Button("+ Transition"))
+            {
+                Undo.RecordObject(node, "Add Transition");
+                node.Transitions.Add(new StoryTransition { Key = "success" });
+                EditorUtility.SetDirty(node);
+            }
         }
 
         private void CreateStory()
         {
             var path = EditorUtility.SaveFilePanelInProject(
-                "새 인터랙티브 스토리",
+                "Create Interactive Story",
                 "InteractiveStory",
                 "asset",
-                "스토리 에셋을 저장할 위치를 선택하세요.");
+                "Choose where to save the story asset.");
+
             if (string.IsNullOrEmpty(path))
             {
                 return;
@@ -242,21 +221,22 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
             var newStory = CreateInstance<InteractiveStory>();
             AssetDatabase.CreateAsset(newStory, path);
-            SetStory(newStory);
-            CreateNode("시작");
+            story = newStory;
+            CreateNode("Start");
+            AssetDatabase.SaveAssets();
         }
 
-        private void CreateNode(string displayName = "새 노드")
+        private void CreateNode(string displayName = "New Node")
         {
             if (story == null)
             {
                 return;
             }
 
-            var path = AssetDatabase.GetAssetPath(story);
-            if (string.IsNullOrEmpty(path))
+            var storyPath = AssetDatabase.GetAssetPath(story);
+            if (string.IsNullOrEmpty(storyPath))
             {
-                EditorUtility.DisplayDialog("Story Graph", "먼저 Story 에셋을 저장하세요.", "확인");
+                EditorUtility.DisplayDialog("Story Graph", "Save the story asset first.", "OK");
                 return;
             }
 
@@ -265,47 +245,30 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 .Where(item => item != null)
                 .Select(item => item.name)
                 .ToArray();
+
             node.name = ObjectNames.GetUniqueName(existingNames, displayName);
             node.DisplayName = node.name;
-
-            var index = story.Nodes.Count;
             node.EditorPosition = new Vector2(
-                80f + index % 4 * 300f,
-                80f + index / 4 * 220f);
+                80f + story.Nodes.Count % 4 * 300f,
+                80f + story.Nodes.Count / 4 * 220f);
 
             Undo.RegisterCreatedObjectUndo(node, "Create Story Node");
             AssetDatabase.AddObjectToAsset(node, story);
             Undo.RecordObject(story, "Add Story Node");
             story.Nodes.Add(node);
+
             if (story.StartNode == null)
             {
                 story.StartNode = node;
             }
 
             EditorUtility.SetDirty(story);
+            EditorUtility.SetDirty(node);
             AssetDatabase.SaveAssets();
-
-            _selectedNode = node;
-            Inspect(node);
-            ReloadGraph();
-            _graphView.SelectNode(node);
-            UpdateToolbar();
         }
 
-        private void DeleteSelectedNode()
+        private void DeleteNode(StoryNode node)
         {
-            var node = _selectedNode;
-            if (story == null ||
-                node == null ||
-                !EditorUtility.DisplayDialog(
-                    "노드 삭제",
-                    $"'{NodeName(node)}' 노드와 이 노드를 향한 연결을 삭제합니다.",
-                    "삭제",
-                    "취소"))
-            {
-                return;
-            }
-
             Undo.RecordObject(story, "Delete Story Node");
             foreach (var item in story.Nodes)
             {
@@ -335,24 +298,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
             Undo.DestroyObjectImmediate(node);
             EditorUtility.SetDirty(story);
             AssetDatabase.SaveAssets();
-
-            _selectedNode = null;
-            Inspect(story);
-            ReloadGraph();
-            UpdateToolbar();
-        }
-
-        private void SetSelectedAsStart()
-        {
-            if (story == null || _selectedNode == null)
-            {
-                return;
-            }
-
-            Undo.RecordObject(story, "Set Start Story Node");
-            story.StartNode = _selectedNode;
-            EditorUtility.SetDirty(story);
-            ReloadGraph();
         }
 
         private void ValidateStory()
@@ -365,7 +310,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
             var errors = story.GetValidationErrors();
             if (errors.Count == 0)
             {
-                EditorUtility.DisplayDialog("Story Graph", "검증을 통과했습니다.", "확인");
+                EditorUtility.DisplayDialog("Story Graph", "Validation passed.", "OK");
                 return;
             }
 
@@ -376,72 +321,8 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
             EditorUtility.DisplayDialog(
                 "Story Graph",
-                $"{errors.Count}개의 설정 오류가 있습니다. Console을 확인하세요.",
-                "확인");
-        }
-
-        private void UpdateToolbar()
-        {
-            if (_deleteButton == null || _startButton == null)
-            {
-                return;
-            }
-
-            _deleteButton.SetEnabled(story != null && _selectedNode != null);
-            _startButton.SetEnabled(
-                story != null &&
-                _selectedNode != null &&
-                story.StartNode != _selectedNode);
-
-            if (rootVisualElement.Q<Toolbar>()?.userData is Button[] storyButtons)
-            {
-                foreach (var button in storyButtons)
-                {
-                    button.SetEnabled(story != null);
-                }
-            }
-        }
-
-        private int CalculateFingerprint()
-        {
-            if (story == null)
-            {
-                return 0;
-            }
-
-            unchecked
-            {
-                var hash = story.GetInstanceID();
-                hash = hash * 31 + (story.StartNode == null ? 0 : story.StartNode.GetInstanceID());
-
-                foreach (var node in story.Nodes)
-                {
-                    if (node == null)
-                    {
-                        hash *= 31;
-                        continue;
-                    }
-
-                    hash = hash * 31 + node.GetInstanceID();
-                    hash = hash * 31 + (node.DisplayName?.GetHashCode() ?? 0);
-                    hash = hash * 31 + (int)node.Type;
-                    hash = hash * 31 + (node.Video == null ? 0 : node.Video.GetInstanceID());
-
-                    foreach (var transition in node.Transitions)
-                    {
-                        hash = hash * 31 + (transition?.Key?.GetHashCode() ?? 0);
-                        hash = hash * 31 +
-                               (transition?.Target == null ? 0 : transition.Target.GetInstanceID());
-                    }
-                }
-
-                return hash;
-            }
-        }
-
-        private static string NodeName(StoryNode node)
-        {
-            return string.IsNullOrWhiteSpace(node.DisplayName) ? node.name : node.DisplayName;
+                $"{errors.Count} validation issue(s). Check the Console.",
+                "OK");
         }
 
         [MenuItem("Tools/Interactive Novel/Run Framework Self Check", priority = 100)]
@@ -458,7 +339,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 node.Transitions.Add(transition);
 
                 if (node.FindTransition("win") != transition ||
-                    !testStory.GetValidationErrors().Any(error => error.Contains("다음 노드가 없습니다")))
+                    !testStory.GetValidationErrors().Any(error => error.Contains("target node")))
                 {
                     throw new InvalidOperationException("Interactive Novel framework self-check failed.");
                 }
@@ -470,278 +351,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 DestroyImmediate(node);
                 DestroyImmediate(testStory);
             }
-        }
-    }
-
-    internal sealed class StoryGraphView : GraphView
-    {
-        private readonly Action<StoryNode> _selectionChanged;
-        private readonly Action _dataChanged;
-        private readonly Dictionary<StoryNode, StoryGraphNode> _nodes = new();
-
-        private InteractiveStory _story;
-        private bool _loading;
-
-        public StoryGraphView(Action<StoryNode> selectionChanged, Action dataChanged)
-        {
-            _selectionChanged = selectionChanged;
-            _dataChanged = dataChanged;
-
-            SetupZoom(ContentZoomer.DefaultMinScale, ContentZoomer.DefaultMaxScale);
-            this.AddManipulator(new ContentDragger());
-            this.AddManipulator(new SelectionDragger());
-            this.AddManipulator(new RectangleSelector());
-
-            var grid = new GridBackground();
-            Insert(0, grid);
-            grid.StretchToParentSize();
-
-            var miniMap = new MiniMap { anchored = true };
-            miniMap.SetPosition(new Rect(12f, 32f, 200f, 140f));
-            Add(miniMap);
-
-            graphViewChanged = HandleGraphViewChanged;
-        }
-
-        public void Populate(InteractiveStory story, StoryNode selectedNode)
-        {
-            _loading = true;
-            _story = story;
-
-            DeleteElements(
-                edges.ToList<GraphElement>()
-                    .Concat(nodes.ToList<GraphElement>())
-                    .ToList());
-            _nodes.Clear();
-
-            if (story != null)
-            {
-                foreach (var node in story.Nodes.Where(item => item != null))
-                {
-                    var graphNode = new StoryGraphNode(story, node);
-                    _nodes.Add(node, graphNode);
-                    AddElement(graphNode);
-                }
-
-                foreach (var node in story.Nodes.Where(item => item != null))
-                {
-                    var source = _nodes[node];
-                    foreach (var transition in node.Transitions.Where(item => item != null))
-                    {
-                        if (transition.Target == null ||
-                            !_nodes.TryGetValue(transition.Target, out var target))
-                        {
-                            continue;
-                        }
-
-                        var output = source.GetOutput(transition);
-                        if (output == null)
-                        {
-                            continue;
-                        }
-
-                        AddElement(output.ConnectTo(target.Input));
-                    }
-                }
-            }
-
-            _loading = false;
-            SelectNode(selectedNode);
-        }
-
-        public void SelectNode(StoryNode node)
-        {
-            _loading = true;
-            ClearSelection();
-            if (node != null && _nodes.TryGetValue(node, out var graphNode))
-            {
-                AddToSelection(graphNode);
-            }
-
-            _loading = false;
-        }
-
-        public override void AddToSelection(ISelectable selectable)
-        {
-            base.AddToSelection(selectable);
-            if (!_loading && selectable is StoryGraphNode node)
-            {
-                _selectionChanged(node.Model);
-            }
-        }
-
-        public override void ClearSelection()
-        {
-            base.ClearSelection();
-            if (!_loading)
-            {
-                _selectionChanged(null);
-            }
-        }
-
-        public override List<Port> GetCompatiblePorts(Port startPort, NodeAdapter nodeAdapter)
-        {
-            return this.Query<Port>()
-                .ToList()
-                .Where(port =>
-                    port != startPort &&
-                    port.node != startPort.node &&
-                    port.direction != startPort.direction)
-                .ToList();
-        }
-
-        private GraphViewChange HandleGraphViewChanged(GraphViewChange change)
-        {
-            if (_loading || _story == null)
-            {
-                return change;
-            }
-
-            var changed = false;
-
-            if (change.elementsToRemove != null)
-            {
-                foreach (var edge in change.elementsToRemove.OfType<Edge>())
-                {
-                    if (edge.output?.userData is not StoryTransition transition ||
-                        edge.output.node is not StoryGraphNode source ||
-                        transition.Target == null)
-                    {
-                        continue;
-                    }
-
-                    Undo.RecordObject(source.Model, "Disconnect Story Branch");
-                    transition.Target = null;
-                    EditorUtility.SetDirty(source.Model);
-                    changed = true;
-                }
-            }
-
-            if (change.edgesToCreate != null)
-            {
-                foreach (var edge in change.edgesToCreate)
-                {
-                    if (edge.output?.userData is not StoryTransition transition ||
-                        edge.output.node is not StoryGraphNode source ||
-                        edge.input?.node is not StoryGraphNode target)
-                    {
-                        continue;
-                    }
-
-                    Undo.RecordObject(source.Model, "Connect Story Branch");
-                    transition.Target = target.Model;
-                    EditorUtility.SetDirty(source.Model);
-                    changed = true;
-                }
-            }
-
-            if (change.movedElements != null)
-            {
-                foreach (var graphNode in change.movedElements.OfType<StoryGraphNode>())
-                {
-                    var position = graphNode.GetPosition().position;
-                    if (graphNode.Model.EditorPosition == position)
-                    {
-                        continue;
-                    }
-
-                    Undo.RecordObject(graphNode.Model, "Move Story Node");
-                    graphNode.Model.EditorPosition = position;
-                    EditorUtility.SetDirty(graphNode.Model);
-                    changed = true;
-                }
-            }
-
-            if (changed)
-            {
-                _dataChanged();
-            }
-
-            return change;
-        }
-    }
-
-    internal sealed class StoryGraphNode : Node
-    {
-        private readonly Dictionary<StoryTransition, Port> _outputs = new();
-
-        public StoryNode Model { get; }
-        public Port Input { get; }
-
-        public StoryGraphNode(InteractiveStory story, StoryNode model)
-        {
-            Model = model;
-            title = $"{(story.StartNode == model ? "▶ " : string.Empty)}{NodeName(model)}";
-            capabilities &= ~Capabilities.Deletable;
-
-            Input = InstantiatePort(
-                Orientation.Horizontal,
-                Direction.Input,
-                Port.Capacity.Multi,
-                typeof(bool));
-            Input.portName = "입력";
-            inputContainer.Add(Input);
-
-            var color = model.Type switch
-            {
-                StoryNodeType.Choice => new Color(0.18f, 0.42f, 0.72f),
-                StoryNodeType.MiniGame => new Color(0.57f, 0.28f, 0.66f),
-                StoryNodeType.Ending => new Color(0.55f, 0.25f, 0.25f),
-                _ => Color.gray
-            };
-            titleContainer.style.backgroundColor = color;
-
-            extensionContainer.Add(new Label(
-                $"{NodeTypeName(model.Type)} · {(model.Video == null ? "영상 없음" : model.Video.name)}"));
-
-            if (model.Type != StoryNodeType.Ending)
-            {
-                foreach (var transition in model.Transitions.Where(item => item != null))
-                {
-                    var output = InstantiatePort(
-                        Orientation.Horizontal,
-                        Direction.Output,
-                        Port.Capacity.Single,
-                        typeof(bool));
-                    output.portName = string.IsNullOrWhiteSpace(transition.Key)
-                        ? "(문구/결과 키 없음)"
-                        : transition.Key;
-                    output.portColor = color;
-                    output.userData = transition;
-                    outputContainer.Add(output);
-                    _outputs.Add(transition, output);
-                }
-
-                if (_outputs.Count == 0)
-                {
-                    extensionContainer.Add(new Label("Odin Inspector에서 분기를 추가하세요."));
-                }
-            }
-
-            SetPosition(new Rect(model.EditorPosition, new Vector2(260f, 150f)));
-            RefreshExpandedState();
-            RefreshPorts();
-        }
-
-        public Port GetOutput(StoryTransition transition)
-        {
-            return _outputs.GetValueOrDefault(transition);
-        }
-
-        private static string NodeName(StoryNode node)
-        {
-            return string.IsNullOrWhiteSpace(node.DisplayName) ? node.name : node.DisplayName;
-        }
-
-        private static string NodeTypeName(StoryNodeType type)
-        {
-            return type switch
-            {
-                StoryNodeType.Choice => "객관식",
-                StoryNodeType.MiniGame => "미니게임",
-                StoryNodeType.Ending => "엔딩",
-                _ => type.ToString()
-            };
         }
     }
 }

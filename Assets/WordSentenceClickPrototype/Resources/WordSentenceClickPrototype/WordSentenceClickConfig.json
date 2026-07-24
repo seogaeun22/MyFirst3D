@@ -1,0 +1,42 @@
+{
+  "rounds": [
+    {
+      "title": "Word Sentence Prototype",
+      "instruction": "Click moving words to build a sentence. It resolves automatically.",
+      "wordSlotCount": 3,
+      "timeLimitSeconds": 60,
+      "darknessEnabled": true,
+      "darknessAlpha": 1,
+      "spotlightRadius": 145,
+      "spotlightSoftness": 95,
+      "successResultKey": "success",
+      "failureResultKey": "failure",
+      "answerSentences": [
+        "\ub098\ub294 \uc9c4\uc2e4\uc744 \ucc3e\ub294\ub2e4",
+        "\uc624\ub298 \uc99d\uac70\ub97c \ucc3e\ub294\ub2e4"
+      ],
+      "fakeWords": [
+        "\uac70\uc9d3",
+        "\uc5b4\uc81c",
+        "\uc228\uae34\ub2e4",
+        "\ub3c4\ub9dd\uce5c\ub2e4",
+        "\uce68\ubb35",
+        "\uae30\uc5b5"
+      ],
+      "wordCounts": [
+        {
+          "word": "\ucc3e\ub294\ub2e4",
+          "count": 2
+        },
+        {
+          "word": "\uac70\uc9d3",
+          "count": 2
+        },
+        {
+          "word": "\uce68\ubb35",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}
