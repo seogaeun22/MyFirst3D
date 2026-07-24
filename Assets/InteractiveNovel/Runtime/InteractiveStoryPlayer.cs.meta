@@ -1,2 +1,17 @@
 fileFormatVersion: 2
 guid: 02955d23b2f9f6a43b3db491ea1aaa0c
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - story: {fileID: 11400000, guid: 31dd68f0c650bed4bbe13bcf52d93b58, type: 2}
+  - videoPlayer: {instanceID: 0}
+  - choicePanel: {instanceID: 0}
+  - choiceContainer: {instanceID: 0}
+  - choiceButtonTemplate: {instanceID: 0}
+  - miniGameContainer: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

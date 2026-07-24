@@ -27,6 +27,9 @@ namespace MyFirst3D.InteractiveNovel
 
     public sealed class StoryNode : ScriptableObject
     {
+        [HideInInspector]
+        public string Id;
+
         [LabelText("표시 이름")]
         [Required]
         public string DisplayName = "새 노드";
@@ -66,6 +69,9 @@ namespace MyFirst3D.InteractiveNovel
     [CreateAssetMenu(fileName = "InteractiveStory", menuName = "Interactive Novel/Story")]
     public sealed class InteractiveStory : ScriptableObject
     {
+        [HideInInspector]
+        public string Id;
+
         [LabelText("시작 노드")]
         [Required]
         public StoryNode StartNode;
@@ -75,10 +81,23 @@ namespace MyFirst3D.InteractiveNovel
         [ListDrawerSettings(DefaultExpandedState = true, ShowPaging = false)]
         public List<StoryNode> Nodes = new();
 
+        public StoryNode FindNode(string id)
+        {
+            return Nodes.Find(node =>
+                node != null &&
+                string.Equals(node.Id, id, StringComparison.Ordinal));
+        }
+
         public List<string> GetValidationErrors()
         {
             var errors = new List<string>();
             var knownNodes = new HashSet<StoryNode>();
+            var knownIds = new HashSet<string>(StringComparer.Ordinal);
+
+            if (string.IsNullOrWhiteSpace(Id))
+            {
+                errors.Add("스토리 저장 ID가 없습니다. Story Graph를 한 번 열어주세요.");
+            }
 
             if (StartNode == null)
             {
@@ -97,6 +116,15 @@ namespace MyFirst3D.InteractiveNovel
                 if (!knownNodes.Add(node))
                 {
                     errors.Add($"'{node.DisplayName}' 노드가 전체 노드 목록에 중복되어 있습니다.");
+                }
+
+                if (string.IsNullOrWhiteSpace(node.Id))
+                {
+                    errors.Add($"'{node.DisplayName}' 노드의 저장 ID가 없습니다.");
+                }
+                else if (!knownIds.Add(node.Id))
+                {
+                    errors.Add($"'{node.DisplayName}' 노드의 저장 ID가 중복되어 있습니다.");
                 }
             }
 

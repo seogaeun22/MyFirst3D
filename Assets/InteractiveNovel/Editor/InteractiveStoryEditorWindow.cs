@@ -77,6 +77,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
             inspectorPanel.Add(_inspector);
 
             _storyField.SetValueWithoutNotify(story);
+            EnsureIds();
             Inspect(story);
             ReloadGraph(true);
         }
@@ -168,6 +169,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
         {
             story = value;
             _selectedNode = null;
+            EnsureIds();
             _storyField?.SetValueWithoutNotify(story);
             Inspect(story);
             ReloadGraph(true);
@@ -241,6 +243,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             var newStory = CreateInstance<InteractiveStory>();
+            newStory.Id = NewId();
             AssetDatabase.CreateAsset(newStory, path);
             SetStory(newStory);
             CreateNode("시작");
@@ -261,6 +264,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             var node = CreateInstance<StoryNode>();
+            node.Id = NewId();
             var existingNames = story.Nodes
                 .Where(item => item != null)
                 .Select(item => item.name)
@@ -412,6 +416,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
             unchecked
             {
                 var hash = story.GetInstanceID();
+                hash = hash * 31 + (story.Id?.GetHashCode() ?? 0);
                 hash = hash * 31 + (story.StartNode == null ? 0 : story.StartNode.GetInstanceID());
 
                 foreach (var node in story.Nodes)
@@ -423,6 +428,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
                     }
 
                     hash = hash * 31 + node.GetInstanceID();
+                    hash = hash * 31 + (node.Id?.GetHashCode() ?? 0);
                     hash = hash * 31 + (node.DisplayName?.GetHashCode() ?? 0);
                     hash = hash * 31 + (int)node.Type;
                     hash = hash * 31 + (node.Video == null ? 0 : node.Video.GetInstanceID());
@@ -444,6 +450,48 @@ namespace MyFirst3D.InteractiveNovel.Editor
             return string.IsNullOrWhiteSpace(node.DisplayName) ? node.name : node.DisplayName;
         }
 
+        private void EnsureIds()
+        {
+            if (story == null)
+            {
+                return;
+            }
+
+            var changed = false;
+            if (string.IsNullOrWhiteSpace(story.Id))
+            {
+                story.Id = NewId();
+                changed = true;
+            }
+
+            var nodeIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var node in story.Nodes.Where(item => item != null))
+            {
+                if (!string.IsNullOrWhiteSpace(node.Id) && nodeIds.Add(node.Id))
+                {
+                    continue;
+                }
+
+                node.Id = NewId();
+                nodeIds.Add(node.Id);
+                EditorUtility.SetDirty(node);
+                changed = true;
+            }
+
+            if (!changed)
+            {
+                return;
+            }
+
+            EditorUtility.SetDirty(story);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static string NewId()
+        {
+            return Guid.NewGuid().ToString("N");
+        }
+
         [MenuItem("Tools/Interactive Novel/Run Framework Self Check", priority = 100)]
         public static void RunSelfCheck()
         {
@@ -453,11 +501,14 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
             try
             {
+                testStory.Id = "story";
+                node.Id = "node";
                 testStory.StartNode = node;
                 testStory.Nodes.Add(node);
                 node.Transitions.Add(transition);
 
                 if (node.FindTransition("win") != transition ||
+                    testStory.FindNode("node") != node ||
                     !testStory.GetValidationErrors().Any(error => error.Contains("다음 노드가 없습니다")))
                 {
                     throw new InvalidOperationException("Interactive Novel framework self-check failed.");

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 0}
   m_Name: "\uC0C8 \uB178\uB4DC (1)"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: 0818d7fb6a0c418fb18a3f6d008531b8
   DisplayName: "\uC0C8 \uB178\uB4DC (1)"
   Video: {fileID: 0}
   Type: 0
@@ -30,6 +31,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
   m_Name: InteractiveStory
   m_EditorClassIdentifier: Assembly-CSharp::MyFirst3D.InteractiveNovel.InteractiveStory
+  Id: f460bb81d68642bfaae363acdd3e0992
   StartNode: {fileID: 6952047806489197617}
   Nodes:
   - {fileID: 6952047806489197617}
@@ -47,6 +49,7 @@ MonoBehaviour:
   m_Script: {fileID: 0}
   m_Name: "\uC0C8 \uB178\uB4DC"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: cd7a19c108c24e608eccac7e5809fa2b
   DisplayName: "\uC0C8 \uB178\uB4DC"
   Video: {fileID: 0}
   Type: 0
@@ -65,6 +68,7 @@ MonoBehaviour:
   m_Script: {fileID: 0}
   m_Name: "\uC2DC\uC791"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: 4e6528a72b22401da4a5ef294c4f24ff
   DisplayName: "\uC2DC\uC791"
   Video: {fileID: 0}
   Type: 0
