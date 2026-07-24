@@ -6,9 +6,9 @@ namespace MyFirst3D.InteractiveNovel.Voice
     [DefaultExecutionOrder(10000)]
     public sealed class SttTestSceneIsolation : MonoBehaviour
     {
+        [SerializeField] private string targetSceneName = "";
         [SerializeField] private bool removeWordSentencePrototypeUi = true;
 
-        private const string SttSceneName = "STTWhisperTest";
         private const string WordSentenceRootName = "[Word Sentence Click Prototype]";
         private const string WordSentenceEventSystemName = "[Word Sentence Click EventSystem]";
         private int _remainingCleanupFrames;
@@ -20,9 +20,10 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
         private void LateUpdate()
         {
+            var activeSceneName = SceneManager.GetActiveScene().name;
             if (!removeWordSentencePrototypeUi ||
                 _remainingCleanupFrames <= 0 ||
-                SceneManager.GetActiveScene().name != SttSceneName)
+                (!string.IsNullOrWhiteSpace(targetSceneName) && activeSceneName != targetSceneName))
             {
                 return;
             }
