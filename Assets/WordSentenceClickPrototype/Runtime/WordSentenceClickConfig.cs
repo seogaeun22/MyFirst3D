@@ -28,8 +28,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     new WordSentenceClickRound
                     {
                         title = "Word Sentence Prototype",
-                        instruction = "Click moving words to build a sentence. It resolves automatically.",
+                        instruction = "Click moving words to build a sentence.",
                         wordSlotCount = 3,
+                        wordFontSize = 44,
                         timeLimitSeconds = 60f,
                         darknessEnabled = true,
                         darknessAlpha = 1f,
@@ -67,8 +68,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
     public sealed class WordSentenceClickRound
     {
         public string title = "Word Sentence Prototype";
-        public string instruction = "Click moving words to build a sentence. It resolves automatically.";
+        public string instruction = "Click moving words to build a sentence.";
         public int wordSlotCount = 3;
+        public int wordFontSize = 44;
         public float timeLimitSeconds = 60f;
         public bool darknessEnabled = true;
         public float darknessAlpha = 1f;

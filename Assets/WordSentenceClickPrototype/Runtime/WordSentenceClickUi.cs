@@ -23,6 +23,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     return _font;
                 }
 
+                _font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Arial", "Segoe UI" }, 32);
+                if (_font != null)
+                {
+                    return _font;
+                }
+
                 _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 if (_font == null)
                 {
@@ -70,7 +76,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = Mathf.Max(10, fontSize - 8);
+            text.resizeTextMinSize = Mathf.Max(10, fontSize - 10);
             text.resizeTextMaxSize = fontSize;
             return text;
         }
@@ -130,25 +136,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return false;
         }
 
-        public static bool TryGetPrimaryPointer(out Vector2 screenPosition, out bool isPressed)
+        public static bool TryGetPrimaryPointer(out Vector2 screenPosition)
         {
             if (Touchscreen.current != null &&
                 Touchscreen.current.primaryTouch.press.isPressed)
             {
                 screenPosition = Touchscreen.current.primaryTouch.position.ReadValue();
-                isPressed = true;
                 return true;
             }
 
             if (Mouse.current != null)
             {
                 screenPosition = Mouse.current.position.ReadValue();
-                isPressed = Mouse.current.leftButton.isPressed;
                 return true;
             }
 
             screenPosition = default;
-            isPressed = false;
             return false;
         }
     }

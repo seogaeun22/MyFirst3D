@@ -1,0 +1,43 @@
+{
+  "rounds": [
+    {
+      "title": "\uc7a1\uc0dd\uac01 \uc81c\uac70",
+      "warningText": "\uc7a1\uc0dd\uac01 \ucd9c\ud604!!",
+      "instruction": "\ube68\uac04 \uc7a1\uc0dd\uac01\ub9cc \uc785\ub825\ud558\uace0, \ubc1d\uc740 \ub2e8\uc5b4\ub294 \uac74\ub4dc\ub9ac\uc9c0 \ub9c8.",
+      "bubbleText": "\uc9c0\uae08 \uc9d1\uc911\ud574\uc57c \ud558\ub294\ub370...",
+      "timeLimitSeconds": 45,
+      "maxHealth": 3,
+      "simultaneousThoughtCount": 22,
+      "fadeInSeconds": 0.55,
+      "wordFontSize": 54,
+      "successResultKey": "thought_success",
+      "failureResultKey": "thought_failure",
+      "harmfulThoughts": [
+        "\uc9c8\ud22c",
+        "\ub9dd\uc0c1",
+        "\ubd88\uc548",
+        "\ucd08\uc870",
+        "\ud6c4\ud68c",
+        "\uc7a1\ub150",
+        "\uc758\uc2ec",
+        "\ub3c4\ub9dd",
+        "\ub208\uce58",
+        "\ub9dd\uc124\uc784",
+        "\ud63c\ub780",
+        "\uac71\uc815"
+      ],
+      "protectedThoughts": [
+        "\ubbfc\uc218",
+        "\ub208\ub9de\ucda4",
+        "\uc2ec\uc7a5\uc18c\ub9ac",
+        "\uc6c3\uc74c",
+        "\uc9c4\uc2ec",
+        "\uc6a9\uae30",
+        "\uc57d\uc18d",
+        "\uc0ac\ub791",
+        "\ubbf8\uc18c",
+        "\uc9d1\uc911"
+      ]
+    }
+  ]
+}

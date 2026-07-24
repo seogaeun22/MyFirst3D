@@ -2,8 +2,9 @@
   "rounds": [
     {
       "title": "Word Sentence Prototype",
-      "instruction": "Click moving words to build a sentence. It resolves automatically.",
+      "instruction": "Click moving words to build a sentence.",
       "wordSlotCount": 3,
+      "wordFontSize": 44,
       "timeLimitSeconds": 60,
       "darknessEnabled": true,
       "darknessAlpha": 1,

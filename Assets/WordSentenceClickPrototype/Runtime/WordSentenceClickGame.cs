@@ -1,6 +1,6 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using MyFirst3D.InteractiveNovel;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +8,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 {
     [AddComponentMenu("Word Sentence Click Prototype/Word Sentence Click Game")]
     [RequireComponent(typeof(RectTransform))]
-    public sealed class WordSentenceClickGame : MiniGameBehaviour
+    public sealed class WordSentenceClickGame : MonoBehaviour
     {
         [SerializeField] private int roundIndex;
 
@@ -34,12 +34,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _finished;
         private Coroutine _completionRoutine;
 
+        public event Action<string> Completed;
+
         public void Configure(WordSentenceClickRound round)
         {
             _round = round;
         }
 
-        protected override void OnBegin()
+        public void Begin()
         {
             _round ??= WordSentenceClickConfigLoader.Load().GetRound(roundIndex);
             _root = GetComponent<RectTransform>();
@@ -308,7 +310,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            if (!WordSentenceClickUi.TryGetPrimaryPointer(out var screenPosition, out _) ||
+            if (!WordSentenceClickUi.TryGetPrimaryPointer(out var screenPosition) ||
                 !RectTransformUtility.RectangleContainsScreenPoint(_playArea, screenPosition, _eventCamera) ||
                 !RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     _playArea,
@@ -325,11 +327,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void CreateToken(string word)
         {
+            var fontSize = Mathf.Max(24, _round.wordFontSize);
             var label = WordSentenceClickUi.AddText(
                 "Word - " + word,
                 _playArea,
                 word,
-                36,
+                fontSize,
                 TextAnchor.MiddleCenter,
                 WordSentenceClickUi.Paper,
                 FontStyle.Bold);
@@ -347,14 +350,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(Mathf.Clamp(78f + word.Length * 32f, 140f, 360f), 72f);
+            rect.sizeDelta = new Vector2(
+                Mathf.Clamp(86f + word.Length * fontSize * 0.86f, 160f, 420f),
+                Mathf.Clamp(fontSize + 40f, 76f, 120f));
 
             var bounds = _playArea.rect;
+            var halfSize = rect.sizeDelta * 0.5f;
             rect.anchoredPosition = new Vector2(
-                Random.Range(bounds.xMin + 150f, bounds.xMax - 150f),
-                Random.Range(bounds.yMin + 80f, bounds.yMax - 80f));
+                UnityEngine.Random.Range(bounds.xMin + halfSize.x, bounds.xMax - halfSize.x),
+                UnityEngine.Random.Range(bounds.yMin + halfSize.y, bounds.yMax - halfSize.y));
 
-            var direction = Random.insideUnitCircle.normalized;
+            var direction = UnityEngine.Random.insideUnitCircle.normalized;
             if (direction.sqrMagnitude < 0.1f)
             {
                 direction = Vector2.right;
@@ -364,8 +370,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 Word = word,
                 Rect = rect,
-                Label = label,
-                Velocity = direction * Random.Range(80f, 155f)
+                Velocity = direction * UnityEngine.Random.Range(80f, 155f)
             });
         }
 
@@ -453,7 +458,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _finished = true;
             _running = false;
             _resultPanel.SetActive(true);
-
             _resultText.text = success
                 ? $"CORRECT\n{detail}"
                 : $"FAILED\n{detail}";
@@ -465,7 +469,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private IEnumerator CompleteAfterDelay(string resultKey)
         {
             yield return new WaitForSeconds(0.85f);
-            Complete(resultKey);
+            Completed?.Invoke(resultKey);
         }
 
         private void UpdateHud()
@@ -478,11 +482,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (_sentenceText != null)
             {
                 _sentenceText.text = BuildSentenceProgress();
-            }
-
-            if (_hintText != null && !_finished && string.IsNullOrWhiteSpace(_hintText.text))
-            {
-                _hintText.text = _round.instruction;
             }
         }
 
@@ -530,7 +529,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             for (var i = values.Count - 1; i > 0; i--)
             {
-                var other = Random.Range(0, i + 1);
+                var other = UnityEngine.Random.Range(0, i + 1);
                 (values[i], values[other]) = (values[other], values[i]);
             }
         }
@@ -539,7 +538,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             public string Word;
             public RectTransform Rect;
-            public Text Label;
             public Vector2 Velocity;
         }
     }
