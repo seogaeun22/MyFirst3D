@@ -11,7 +11,8 @@ namespace MyFirst3D.CardPresentation
     public sealed class CardPresentationMiniGame : MiniGameBehaviour
     {
         private const int CardCount = 5;
-        private const int CardCopyFontSize = 21;
+        private const int SectionTitleFontSize = 34;
+        private const int CardCopyFontSize = 26;
 
         private static readonly string[][] CardCopy =
         {
@@ -185,7 +186,7 @@ namespace MyFirst3D.CardPresentation
 
         private void BuildUi()
         {
-            var background = CardPresentationMiniGameUi.AddPanel("Background", _root, CardPresentationMiniGameUi.Background);
+            var background = CardPresentationMiniGameUi.AddTitleBackground("Background", _root);
             CardPresentationMiniGameUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
             AddBackgroundDecoration(background.transform);
@@ -193,7 +194,7 @@ namespace MyFirst3D.CardPresentation
             var board = CardPresentationMiniGameUi.AddPanel(
                 "Presentation Board",
                 _root,
-                CardPresentationMiniGameUi.Card,
+                new Color(CardPresentationMiniGameUi.Card.r, CardPresentationMiniGameUi.Card.g, CardPresentationMiniGameUi.Card.b, 0.94f),
                 true,
                 true);
             CardPresentationMiniGameUi.Anchor(
@@ -219,7 +220,7 @@ namespace MyFirst3D.CardPresentation
 
         private void BuildHeader(Transform parent)
         {
-            var header = CardPresentationMiniGameUi.AddPanel("Header", parent, new Color(1f, 1f, 1f, 0.72f));
+            var header = CardPresentationMiniGameUi.AddPanel("Header", parent, new Color(1f, 1f, 1f, 0f));
             CardPresentationMiniGameUi.Anchor(
                 header.rectTransform,
                 new Vector2(0f, 0.89f),
@@ -227,18 +228,16 @@ namespace MyFirst3D.CardPresentation
                 Vector2.zero,
                 Vector2.zero);
 
-            var title = CardPresentationMiniGameUi.AddText(
+            var title = CardPresentationMiniGameUi.AddLogoText(
                 "Game Title",
                 header.transform,
-                "♥  게임 발표 구성",
-                25,
-                TextAnchor.MiddleLeft,
-                CardPresentationMiniGameUi.Ink,
-                FontStyle.Bold);
+                "게임 발표 구성",
+                44,
+                TextAnchor.MiddleCenter);
             CardPresentationMiniGameUi.Anchor(
                 title.rectTransform,
-                new Vector2(0.035f, 0.13f),
-                new Vector2(0.31f, 0.87f),
+                new Vector2(0.27f, 0.08f),
+                new Vector2(0.73f, 0.92f),
                 Vector2.zero,
                 Vector2.zero);
 
@@ -250,8 +249,8 @@ namespace MyFirst3D.CardPresentation
                 true);
             CardPresentationMiniGameUi.Anchor(
                 timerPill.rectTransform,
-                new Vector2(0.43f, 0.19f),
-                new Vector2(0.57f, 0.86f),
+                new Vector2(0.82f, 0.19f),
+                new Vector2(0.965f, 0.86f),
                 Vector2.zero,
                 Vector2.zero);
 
@@ -261,7 +260,7 @@ namespace MyFirst3D.CardPresentation
                 "00:30",
                 31,
                 TextAnchor.MiddleCenter,
-                CardPresentationMiniGameUi.MainPink,
+                CardPresentationMiniGameUi.LogoOutline,
                 FontStyle.Bold);
             CardPresentationMiniGameUi.Stretch(_timerText.rectTransform, 10f, 10f, 4f, 4f);
 
@@ -289,17 +288,14 @@ namespace MyFirst3D.CardPresentation
                     Vector2.zero,
                     Vector2.zero);
 
-                var cardBorder = CardPresentationMiniGameUi.AddPanel("Border", panel.transform, CardPresentationMiniGameUi.Border, true);
+                var cardBorder = CardPresentationMiniGameUi.AddRoundedBorder("Border", panel.transform, CardPresentationMiniGameUi.Border);
                 CardPresentationMiniGameUi.Stretch(cardBorder.rectTransform, 0f, 0f, 0f, 0f);
-                cardBorder.transform.SetAsFirstSibling();
-                var fill = CardPresentationMiniGameUi.AddPanel("Fill", cardBorder.transform, CardPresentationMiniGameUi.Card, true);
-                CardPresentationMiniGameUi.Stretch(fill.rectTransform, 1.5f, 1.5f, 1.5f, 1.5f);
 
                 var title = CardPresentationMiniGameUi.AddText(
                     "Section Title",
                     panel.transform,
                     ColumnTitles[column],
-                    28,
+                    SectionTitleFontSize,
                     TextAnchor.MiddleCenter,
                     CardPresentationMiniGameUi.Ink,
                     FontStyle.Bold);
@@ -322,8 +318,8 @@ namespace MyFirst3D.CardPresentation
                     CardPresentationMiniGameUi.Muted);
                 CardPresentationMiniGameUi.StretchHorizontalFromBottom(page.rectTransform, 16f, 16f, 56f, 24f);
 
-                var up = CreateArrowButton(panel.transform, "Previous Card", "▲", new Vector2(0f, 0.5f));
-                var down = CreateArrowButton(panel.transform, "Next Card", "▼", new Vector2(0f, -0.5f));
+                var up = CreateArrowButton(panel.transform, "Previous Card", new Vector2(0f, 0.5f));
+                var down = CreateArrowButton(panel.transform, "Next Card", new Vector2(0f, -0.5f));
                 var capturedColumn = column;
                 up.onClick.AddListener(() => ChangeCard(capturedColumn, -1));
                 down.onClick.AddListener(() => ChangeCard(capturedColumn, 1));
@@ -339,21 +335,37 @@ namespace MyFirst3D.CardPresentation
             }
         }
 
-        private static Button CreateArrowButton(Transform parent, string name, string symbol, Vector2 pivotDirection)
+        private static Button CreateArrowButton(Transform parent, string name, Vector2 pivotDirection)
         {
-            var button = CardPresentationMiniGameUi.AddButton(
-                name,
-                parent,
-                symbol,
-                24,
-                CardPresentationMiniGameUi.SoftPink,
-                CardPresentationMiniGameUi.Accent);
-            var rect = button.GetComponent<RectTransform>();
+            var hitArea = CardPresentationMiniGameUi.AddPanel(name, parent, new Color(1f, 1f, 1f, 0f));
+            hitArea.raycastTarget = true;
+            var button = hitArea.gameObject.AddComponent<Button>();
+            var arrow = CardPresentationMiniGameUi.AddPanel(name + " Arrow", hitArea.transform, Color.white);
+            arrow.sprite = CardPresentationMiniGameUi.ArrowSprite;
+            arrow.type = Image.Type.Simple;
+            arrow.preserveAspect = true;
+            CardPresentationMiniGameUi.Stretch(arrow.rectTransform, 7f, 7f, 4f, 4f);
+            if (pivotDirection.y < 0f)
+            {
+                arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
+            }
+            button.targetGraphic = arrow;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = CardPresentationMiniGameUi.SoftPink;
+            colors.pressedColor = CardPresentationMiniGameUi.MainPink;
+            colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.35f);
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.1f;
+            button.colors = colors;
+
+            var rect = hitArea.rectTransform;
             rect.anchorMin = pivotDirection.y > 0f ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0f);
             rect.anchorMax = rect.anchorMin;
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(64f, 40f);
-            rect.anchoredPosition = pivotDirection.y > 0f ? new Vector2(0f, -26f) : new Vector2(0f, 26f);
+            rect.sizeDelta = new Vector2(72f, 48f);
+            rect.anchoredPosition = pivotDirection.y > 0f ? new Vector2(0f, -28f) : new Vector2(0f, 28f);
             return button;
         }
 
@@ -365,7 +377,7 @@ namespace MyFirst3D.CardPresentation
                 "이 조합으로 결정",
                 27,
                 CardPresentationMiniGameUi.Button,
-                Color.white);
+                CardPresentationMiniGameUi.Ink);
             CardPresentationMiniGameUi.Anchor(
                 _submitButton.GetComponent<RectTransform>(),
                 new Vector2(0.34f, 0.075f),
@@ -453,7 +465,7 @@ namespace MyFirst3D.CardPresentation
                 "Introduction Copy",
                 content,
                 "제한시간 안에 세 장의 맥락이 이어지는 발표 화면을 완성하세요",
-                30,
+                38,
                 TextAnchor.MiddleCenter,
                 CardPresentationMiniGameUi.Ink,
                 FontStyle.Bold);
@@ -468,7 +480,7 @@ namespace MyFirst3D.CardPresentation
                 "Introduction Hint Copy",
                 content,
                 "Tip. 지금까지의 대화를 떠올려보세요!",
-                17,
+                22,
                 TextAnchor.MiddleCenter,
                 CardPresentationMiniGameUi.Muted);
             CardPresentationMiniGameUi.Anchor(

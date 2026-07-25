@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,31 +6,43 @@ namespace MyFirst3D.CardPresentation
 {
     public static class CardPresentationMiniGameUi
     {
-        public static readonly Color Background = FromHex("#FFF7FA");
-        public static readonly Color Card = FromHex("#FFFFFF");
-        public static readonly Color SoftPink = FromHex("#FFE3EC");
-        public static readonly Color MainPink = FromHex("#F47AA0");
-        public static readonly Color Accent = FromHex("#E6336D");
-        public static readonly Color DeepPink = FromHex("#C91855");
-        public static readonly Color Button = FromHex("#F47AA0");
-        public static readonly Color ButtonHover = FromHex("#E6336D");
-        public static readonly Color ButtonPressed = FromHex("#C91855");
-        public static readonly Color Ink = FromHex("#383238");
-        public static readonly Color Muted = FromHex("#8F7F8A");
-        public static readonly Color Disabled = FromHex("#E9CEDA");
-        public static readonly Color Border = FromHex("#E9CEDA");
-        public static readonly Color Success = FromHex("#76A88A");
-        public static readonly Color Failure = FromHex("#C91855");
+        // Shared with the title logo and its pink title-screen gradient.
+        public static readonly Color Background = FromHex("#FFD1D9");
+        public static readonly Color Card = FromHex("#FFF9F0");
+        public static readonly Color SoftPink = FromHex("#FFC7D0");
+        public static readonly Color MainPink = FromHex("#FC6D77");
+        public static readonly Color Accent = FromHex("#D94358");
+        public static readonly Color DeepPink = FromHex("#A92A3E");
+        public static readonly Color Button = FromHex("#FC6D77");
+        public static readonly Color ButtonHover = FromHex("#E95264");
+        public static readonly Color ButtonPressed = FromHex("#C93A4E");
+        public static readonly Color LogoIvory = FromHex("#FDF7E5");
+        public static readonly Color LogoOutline = FromHex("#671C19");
+        public static readonly Color Ink = FromHex("#55252A");
+        public static readonly Color Muted = FromHex("#76515A");
+        public static readonly Color Disabled = FromHex("#D9A9B0");
+        public static readonly Color Border = FromHex("#87302D");
+        public static readonly Color Success = FromHex("#477454");
+        public static readonly Color Failure = FromHex("#A92A3E");
         public static readonly Color Echo = FromHex("#F7A9BF");
 
         private static Font _font;
         private static Sprite _roundedSprite;
+        private static Sprite _roundedBorderSprite;
         private static Sprite _circleSprite;
+        private static Sprite _backgroundGradientSprite;
+        private static Sprite _arrowSprite;
 
         public static Font Font
         {
             get
             {
+                if (_font != null)
+                {
+                    return _font;
+                }
+
+                _font = Resources.Load<Font>("Fonts/Maplestory Bold");
                 if (_font != null)
                 {
                     return _font;
@@ -85,6 +98,22 @@ namespace MyFirst3D.CardPresentation
             return image;
         }
 
+        public static Image AddTitleBackground(string name, Transform parent)
+        {
+            var image = AddPanel(name, parent, Color.white);
+            image.sprite = BackgroundGradientSprite;
+            image.type = Image.Type.Simple;
+            return image;
+        }
+
+        public static Image AddRoundedBorder(string name, Transform parent, Color color)
+        {
+            var image = AddPanel(name, parent, color);
+            image.sprite = RoundedBorderSprite;
+            image.type = Image.Type.Sliced;
+            return image;
+        }
+
         public static Text AddText(
             string name,
             Transform parent,
@@ -119,7 +148,8 @@ namespace MyFirst3D.CardPresentation
             Color normalColor,
             Color labelColor)
         {
-            var panel = AddPanel(name, parent, normalColor, true, true);
+            // Keep the graphic white so ColorTint applies the requested color exactly once.
+            var panel = AddPanel(name, parent, Color.white, true, true);
             panel.raycastTarget = true;
             var button = panel.gameObject.AddComponent<Button>();
             button.targetGraphic = panel;
@@ -138,6 +168,18 @@ namespace MyFirst3D.CardPresentation
             return button;
         }
 
+        public static Text AddLogoText(
+            string name,
+            Transform parent,
+            string value,
+            int fontSize,
+            TextAnchor alignment)
+        {
+            var text = AddText(name, parent, value, fontSize, alignment, LogoIvory, FontStyle.Bold);
+            text.gameObject.AddComponent<CardPresentationTextOutline>().Configure(LogoOutline, 4f, 16);
+            return text;
+        }
+
         public static Image AddCircle(string name, Transform parent, Color color)
         {
             var image = AddPanel(name, parent, color);
@@ -145,6 +187,19 @@ namespace MyFirst3D.CardPresentation
             image.type = Image.Type.Simple;
             image.preserveAspect = true;
             return image;
+        }
+
+        public static Sprite ArrowSprite
+        {
+            get
+            {
+                if (_arrowSprite == null)
+                {
+                    _arrowSprite = CreateArrowSprite();
+                }
+
+                return _arrowSprite;
+            }
         }
 
         public static RawImage AddPixelStripImage(
@@ -264,6 +319,163 @@ namespace MyFirst3D.CardPresentation
             }
         }
 
+        private static Sprite RoundedBorderSprite
+        {
+            get
+            {
+                if (_roundedBorderSprite == null)
+                {
+                    _roundedBorderSprite = CreateRoundedBorderSprite(64, 15, 3);
+                }
+
+                return _roundedBorderSprite;
+            }
+        }
+
+        private static Sprite BackgroundGradientSprite
+        {
+            get
+            {
+                if (_backgroundGradientSprite == null)
+                {
+                    _backgroundGradientSprite = CreateBackgroundGradientSprite();
+                }
+
+                return _backgroundGradientSprite;
+            }
+        }
+
+        private static Sprite CreateBackgroundGradientSprite()
+        {
+            const int width = 64;
+            const int height = 128;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "Card Presentation Title Gradient",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+            var top = FromHex("#FFB8C4");
+            var middle = FromHex("#FFD1D9");
+            var bottom = FromHex("#FFE6E8");
+            var pixels = new Color[width * height];
+            for (var y = 0; y < height; y++)
+            {
+                var vertical = y / (height - 1f);
+                var baseColor = vertical < 0.5f
+                    ? Color.Lerp(bottom, middle, vertical * 2f)
+                    : Color.Lerp(middle, top, (vertical - 0.5f) * 2f);
+                for (var x = 0; x < width; x++)
+                {
+                    var diagonal = (x / (width - 1f) + vertical) * 0.5f;
+                    pixels[y * width + x] = Color.Lerp(baseColor, FromHex("#FFDADD"), diagonal * 0.16f);
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Sprite CreateArrowSprite()
+        {
+            const int width = 144;
+            const int height = 96;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "Card Presentation Logo Arrow",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+            var inner = new[]
+            {
+                new Vector2(0.50f, 0.89f),
+                new Vector2(0.16f, 0.52f),
+                new Vector2(0.36f, 0.52f),
+                new Vector2(0.36f, 0.12f),
+                new Vector2(0.64f, 0.12f),
+                new Vector2(0.64f, 0.52f),
+                new Vector2(0.84f, 0.52f)
+            };
+
+            const int outlineRadius = 8;
+            var innerMask = new bool[width * height];
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var point = new Vector2((x + 0.5f) / width, (y + 0.5f) / height);
+                    innerMask[y * width + x] = PointInPolygon(point, inner);
+                }
+            }
+
+            var pixels = new Color[width * height];
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var index = y * width + x;
+                    if (innerMask[index])
+                    {
+                        pixels[index] = LogoIvory;
+                        continue;
+                    }
+
+                    var outlined = false;
+                    for (var offsetY = -outlineRadius; offsetY <= outlineRadius && !outlined; offsetY++)
+                    {
+                        var sampleY = y + offsetY;
+                        if (sampleY < 0 || sampleY >= height)
+                        {
+                            continue;
+                        }
+
+                        for (var offsetX = -outlineRadius; offsetX <= outlineRadius; offsetX++)
+                        {
+                            if (offsetX * offsetX + offsetY * offsetY > outlineRadius * outlineRadius)
+                            {
+                                continue;
+                            }
+
+                            var sampleX = x + offsetX;
+                            if (sampleX >= 0 && sampleX < width && innerMask[sampleY * width + sampleX])
+                            {
+                                outlined = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    pixels[index] = outlined ? LogoOutline : Color.clear;
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static bool PointInPolygon(Vector2 point, Vector2[] vertices)
+        {
+            var inside = false;
+            for (int current = 0, previous = vertices.Length - 1; current < vertices.Length; previous = current++)
+            {
+                var a = vertices[current];
+                var b = vertices[previous];
+                if ((a.y > point.y) != (b.y > point.y) &&
+                    point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x)
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
         private static Sprite CreateRoundedSprite(int size, int radius)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -299,6 +511,54 @@ namespace MyFirst3D.CardPresentation
                 new Vector4(radius, radius, radius, radius));
         }
 
+        private static Sprite CreateRoundedBorderSprite(int size, int radius, int thickness)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Card Presentation Uniform Border",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+            var colors = new Color32[size * size];
+            var innerSize = size - thickness * 2;
+            var innerRadius = Mathf.Max(1, radius - thickness);
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                {
+                    var outerAlpha = RoundedRectAlpha(x, y, size, radius);
+                    var insideInnerBounds = x >= thickness && x < size - thickness &&
+                                            y >= thickness && y < size - thickness;
+                    var innerAlpha = insideInnerBounds
+                        ? RoundedRectAlpha(x - thickness, y - thickness, innerSize, innerRadius)
+                        : 0f;
+                    var alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(outerAlpha - innerAlpha) * 255f);
+                    colors[y * size + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+
+            texture.SetPixels32(colors);
+            texture.Apply(false, true);
+            return Sprite.Create(
+                texture,
+                new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(radius + 1, radius + 1, radius + 1, radius + 1));
+        }
+
+        private static float RoundedRectAlpha(int x, int y, int size, int radius)
+        {
+            var dx = Mathf.Max(radius - x, x - (size - radius - 1), 0);
+            var dy = Mathf.Max(radius - y, y - (size - radius - 1), 0);
+            var distance = Mathf.Sqrt(dx * dx + dy * dy);
+            return Mathf.Clamp01(radius + 0.5f - distance);
+        }
+
         private static Sprite CreateCircleSprite(int size)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -325,6 +585,56 @@ namespace MyFirst3D.CardPresentation
             texture.SetPixels32(colors);
             texture.Apply(false, true);
             return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+    }
+
+    [DisallowMultipleComponent]
+    internal sealed class CardPresentationTextOutline : BaseMeshEffect
+    {
+        [SerializeField] private Color effectColor = Color.black;
+        [SerializeField, Min(0f)] private float thickness = 4f;
+        [SerializeField, Range(8, 24)] private int sampleCount = 16;
+
+        public void Configure(Color color, float size, int samples)
+        {
+            effectColor = color;
+            thickness = Mathf.Max(0f, size);
+            sampleCount = Mathf.Clamp(samples, 8, 24);
+            graphic?.SetVerticesDirty();
+        }
+
+        public override void ModifyMesh(VertexHelper vertexHelper)
+        {
+            if (!IsActive() || thickness <= 0f || vertexHelper.currentVertCount == 0)
+            {
+                return;
+            }
+
+            var original = new List<UIVertex>();
+            vertexHelper.GetUIVertexStream(original);
+            if (original.Count == 0)
+            {
+                return;
+            }
+
+            var expanded = new List<UIVertex>(original.Count * (sampleCount + 1));
+            for (var sample = 0; sample < sampleCount; sample++)
+            {
+                var angle = sample * Mathf.PI * 2f / sampleCount;
+                var offset = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * thickness;
+                for (var index = 0; index < original.Count; index++)
+                {
+                    var vertex = original[index];
+                    vertex.position += offset;
+                    var sourceAlpha = vertex.color.a / 255f;
+                    vertex.color = new Color(effectColor.r, effectColor.g, effectColor.b, effectColor.a * sourceAlpha);
+                    expanded.Add(vertex);
+                }
+            }
+
+            expanded.AddRange(original);
+            vertexHelper.Clear();
+            vertexHelper.AddUIVertexTriangleStream(expanded);
         }
     }
 }

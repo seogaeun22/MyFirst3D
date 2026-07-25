@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
+using SharedMiniGameUi = MyFirst3D.CardPresentation.CardPresentationMiniGameUi;
 
 namespace MyFirst3D.WordSentenceClickPrototype
 {
@@ -26,12 +27,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private ThoughtTypingRound _round;
         private RectTransform _root;
         private RectTransform _bubble;
+        private RectTransform _bubbleBorder;
         private RectTransform _inputRect;
         private Text _timerText;
-        private Text _healthText;
-        private Text _targetText;
         private Text _inputText;
-        private Text _progressText;
         private Text _feedbackText;
         private Text _warningText;
         private Text _resultText;
@@ -48,12 +47,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private float _wrongFlashRemaining;
         private float _clickPulseRemaining;
         private float _ignoreCommitUntilTime;
-        private int _health;
-        private int _removedHarmfulCount;
-        private int _protectedHitCount;
-        private int _combo;
-        private int _bestCombo;
-        private int _score;
         private string _typedCommitted = string.Empty;
         private string _compositionText = string.Empty;
         private string _ignoredCompositionCommit = string.Empty;
@@ -62,12 +55,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _finished;
         private Coroutine _completionRoutine;
         private MiniGameSoundEffects _soundEffects;
-        private static Sprite _thoughtBubbleSprite;
+        private static Sprite _gaeunThoughtBubbleSprite;
+        private static Sprite _uselessThoughtBubbleSprite;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetGeneratedSpriteCache()
         {
-            _thoughtBubbleSprite = null;
+            _gaeunThoughtBubbleSprite = null;
+            _uselessThoughtBubbleSprite = null;
         }
 
         private static readonly ManualHangulKeyBinding[] ManualHangulKeys =
@@ -206,7 +201,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (CountActiveThoughts(false) == 0 && !HasRemovingThought(false))
             {
-                Finish(true, "가은 생각만 남겼습니다.");
+                Finish(true, "쓸데 없는 생각을 모두 없앴습니다.");
             }
 
             if (_remainingTime <= 0f)
@@ -215,7 +210,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 if (!onlyFadingBadThoughtsRemain)
                 {
                     var success = CountActiveThoughts(false) == 0;
-                    Finish(success, "Time is up.", !success);
+                    Finish(success, "제한 시간이 끝났습니다.", !success);
                 }
             }
 
@@ -224,176 +219,223 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void BuildUi()
         {
-            WordSentenceClickUi.Stretch(_root, 0f, 0f, 0f, 0f);
+            SharedMiniGameUi.Stretch(_root, 0f, 0f, 0f, 0f);
 
-            var background = WordSentenceClickUi.AddPanel("Background", _root, WordSentenceClickUi.Ink);
-            WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
+            var background = SharedMiniGameUi.AddTitleBackground("Background", _root);
+            SharedMiniGameUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
-            var header = WordSentenceClickUi.AddPanel("Header", _root, WordSentenceClickUi.Panel);
-            WordSentenceClickUi.StretchHorizontalFromTop(header.rectTransform, 24f, 24f, 24f, 132f);
+            var boardColor = new Color(
+                SharedMiniGameUi.Card.r,
+                SharedMiniGameUi.Card.g,
+                SharedMiniGameUi.Card.b,
+                0.94f);
+            var board = SharedMiniGameUi.AddPanel("Thought Game Board", _root, boardColor, true, true);
+            SharedMiniGameUi.Anchor(
+                board.rectTransform,
+                new Vector2(0.035f, 0.05f),
+                new Vector2(0.965f, 0.95f),
+                Vector2.zero,
+                Vector2.zero);
+            var boardBorder = AddUniformBorder("Thought Game Board Border", board.transform);
 
-            var titleText = WordSentenceClickUi.AddText(
+            var header = SharedMiniGameUi.AddPanel("Header", board.transform, Color.clear);
+            SharedMiniGameUi.StretchHorizontalFromTop(header.rectTransform, 28f, 28f, 18f, 142f);
+
+            var titleText = SharedMiniGameUi.AddLogoText(
                 "Title",
                 header.transform,
                 _round.title,
-                30,
-                TextAnchor.UpperLeft,
-                WordSentenceClickUi.Paper,
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(titleText.rectTransform, 18f, 340f, 12f, 74f);
+                44,
+                TextAnchor.MiddleCenter);
+            SharedMiniGameUi.Center(
+                titleText.rectTransform,
+                new Vector2(900f, 68f),
+                new Vector2(0f, 18f));
+            titleText.resizeTextForBestFit = false;
 
-            _timerText = WordSentenceClickUi.AddText(
-                "Timer",
+            var timerPill = SharedMiniGameUi.AddPanel(
+                "Timer Pill",
                 header.transform,
-                "45",
-                28,
-                TextAnchor.UpperRight,
-                WordSentenceClickUi.Gold,
+                SharedMiniGameUi.SoftPink,
+                true);
+            SharedMiniGameUi.Anchor(
+                timerPill.rectTransform,
+                new Vector2(0.82f, 0.39f),
+                new Vector2(0.975f, 0.92f),
+                Vector2.zero,
+                Vector2.zero);
+
+            _timerText = SharedMiniGameUi.AddText(
+                "Timer",
+                timerPill.transform,
+                "00:30",
+                31,
+                TextAnchor.MiddleCenter,
+                SharedMiniGameUi.LogoOutline,
                 FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_timerText.rectTransform, 18f, 18f, 12f, 80f);
+            SharedMiniGameUi.Stretch(_timerText.rectTransform, 10f, 10f, 4f, 18f);
+            _timerText.resizeTextForBestFit = false;
 
-            var timerFrame = WordSentenceClickUi.AddRoundedPanel("Thought Timer Gauge", header.transform, new Color(1f, 0.89f, 0.93f, 1f));
-            timerFrame.rectTransform.anchorMin = new Vector2(1f, 1f);
-            timerFrame.rectTransform.anchorMax = new Vector2(1f, 1f);
-            timerFrame.rectTransform.pivot = new Vector2(1f, 1f);
-            timerFrame.rectTransform.anchoredPosition = new Vector2(-18f, -52f);
-            timerFrame.rectTransform.sizeDelta = new Vector2(210f, 12f);
+            var timerFrame = SharedMiniGameUi.AddPanel(
+                "Thought Timer Gauge",
+                timerPill.transform,
+                SharedMiniGameUi.Card,
+                true);
+            SharedMiniGameUi.StretchHorizontalFromBottom(timerFrame.rectTransform, 14f, 14f, 9f, 9f);
 
-            _timerFill = WordSentenceClickUi.AddRoundedPanel("Thought Timer Gauge Fill", timerFrame.transform, new Color(0.79f, 0.09f, 0.33f, 1f));
+            _timerFill = SharedMiniGameUi.AddPanel(
+                "Thought Timer Gauge Fill",
+                timerFrame.transform,
+                SharedMiniGameUi.Accent,
+                true);
             _timerFill.rectTransform.anchorMin = Vector2.zero;
             _timerFill.rectTransform.anchorMax = Vector2.one;
             _timerFill.rectTransform.pivot = new Vector2(0f, 0.5f);
             _timerFill.rectTransform.offsetMin = Vector2.zero;
             _timerFill.rectTransform.offsetMax = Vector2.zero;
 
-            _healthText = WordSentenceClickUi.AddText(
-                "Health",
-                header.transform,
-                "HP 3/3",
-                24,
-                TextAnchor.MiddleRight,
-                new Color(0.9f, 0.2f, 0.43f, 1f),
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_healthText.rectTransform, 18f, 18f, 56f, 34f);
-
-            var instruction = WordSentenceClickUi.AddText(
+            var instruction = SharedMiniGameUi.AddText(
                 "Instruction",
                 header.transform,
                 _round.instruction,
-                20,
-                TextAnchor.MiddleLeft,
-                new Color(0.56f, 0.5f, 0.54f, 1f));
-            WordSentenceClickUi.Stretch(instruction.rectTransform, 18f, 340f, 60f, 18f);
-
-            var bubbleImage = WordSentenceClickUi.AddRoundedPanel("Thought Bubble", _root, new Color(1f, 0.97f, 0.98f, 0.94f));
-            _bubble = bubbleImage.rectTransform;
-            WordSentenceClickUi.Stretch(_bubble, 34f, 34f, 180f, 190f);
-            _bubble.gameObject.AddComponent<RectMask2D>();
-            var bubbleOutline = bubbleImage.gameObject.AddComponent<Outline>();
-            bubbleOutline.effectColor = new Color(0.91f, 0.81f, 0.85f, 1f);
-            bubbleOutline.effectDistance = new Vector2(2f, -2f);
-
-            var bubbleCaption = WordSentenceClickUi.AddText(
-                "Bubble Caption",
-                _bubble,
-                _round.bubbleText,
                 26,
-                TextAnchor.UpperCenter,
-                new Color(0.15f, 0.13f, 0.16f, 1f),
+                TextAnchor.MiddleCenter,
+                SharedMiniGameUi.Muted,
                 FontStyle.Bold);
-            WordSentenceClickUi.StretchHorizontalFromTop(bubbleCaption.rectTransform, 36f, 36f, 18f, 48f);
+            SharedMiniGameUi.Center(
+                instruction.rectTransform,
+                new Vector2(1040f, 44f),
+                new Vector2(0f, -44f));
+            instruction.resizeTextForBestFit = false;
 
-            _clickMarkerText = WordSentenceClickUi.AddText(
+            var bubbleImage = SharedMiniGameUi.AddPanel(
+                "Thought Bubble",
+                board.transform,
+                SharedMiniGameUi.Card,
+                true);
+            _bubble = bubbleImage.rectTransform;
+            SharedMiniGameUi.Stretch(_bubble, 28f, 28f, 166f, 174f);
+            _bubble.gameObject.AddComponent<RectMask2D>();
+            _bubbleBorder = AddUniformBorder("Thought Bubble Border", _bubble);
+
+            if (!string.IsNullOrWhiteSpace(_round.bubbleText))
+            {
+                var bubbleCaption = SharedMiniGameUi.AddText(
+                    "Bubble Caption",
+                    _bubble,
+                    _round.bubbleText,
+                    34,
+                    TextAnchor.UpperCenter,
+                    SharedMiniGameUi.Ink,
+                    FontStyle.Bold);
+                SharedMiniGameUi.StretchHorizontalFromTop(bubbleCaption.rectTransform, 36f, 36f, 18f, 48f);
+            }
+
+            _clickMarkerText = SharedMiniGameUi.AddText(
                 "Click Marker",
                 _bubble,
                 "선택됨",
                 20,
                 TextAnchor.MiddleCenter,
-                new Color(0.95f, 0.16f, 0.25f, 1f),
+                SharedMiniGameUi.Accent,
                 FontStyle.Bold);
-            WordSentenceClickUi.Center(_clickMarkerText.rectTransform, new Vector2(180f, 42f), Vector2.zero);
+            SharedMiniGameUi.Center(_clickMarkerText.rectTransform, new Vector2(180f, 42f), Vector2.zero);
             _clickMarkerText.gameObject.SetActive(false);
 
-            var inputPanel = WordSentenceClickUi.AddRoundedPanel("Typing Panel", _root, Color.white);
-            WordSentenceClickUi.StretchHorizontalFromBottom(inputPanel.rectTransform, 34f, 34f, 42f, 122f);
+            var inputPanel = SharedMiniGameUi.AddPanel(
+                "Typing Panel",
+                board.transform,
+                SharedMiniGameUi.Card,
+                true);
+            SharedMiniGameUi.StretchHorizontalFromBottom(inputPanel.rectTransform, 28f, 28f, 28f, 122f);
 
-            _targetText = WordSentenceClickUi.AddText(
-                "Target Word",
+            _inputImage = SharedMiniGameUi.AddPanel(
+                "Typing Input Display",
                 inputPanel.transform,
-                string.Empty,
-                32,
-                TextAnchor.MiddleLeft,
-                WordSentenceClickUi.Paper,
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_targetText.rectTransform, 24f, 780f, 14f, 68f);
-
-            _inputImage = WordSentenceClickUi.AddRoundedPanel("Typing Input Display", inputPanel.transform, new Color(1f, 0.89f, 0.93f, 1f));
+                SharedMiniGameUi.SoftPink,
+                true);
             _inputRect = _inputImage.rectTransform;
-            WordSentenceClickUi.Stretch(_inputRect, 24f, 780f, 62f, 16f);
+            SharedMiniGameUi.Stretch(_inputRect, 24f, 650f, 20f, 16f);
 
-            _inputText = WordSentenceClickUi.AddText(
+            _inputText = SharedMiniGameUi.AddText(
                 "Input Text",
                 _inputRect,
                 string.Empty,
                 30,
                 TextAnchor.MiddleLeft,
-                WordSentenceClickUi.Gold,
+                SharedMiniGameUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_inputText.rectTransform, 16f, 16f, 4f, 4f);
+            SharedMiniGameUi.Stretch(_inputText.rectTransform, 18f, 18f, 4f, 4f);
+            _inputText.resizeTextForBestFit = false;
 
-            _progressText = WordSentenceClickUi.AddText(
-                "Progress",
-                inputPanel.transform,
-                string.Empty,
-                24,
-                TextAnchor.MiddleRight,
-                WordSentenceClickUi.Paper,
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_progressText.rectTransform, 800f, 24f, 18f, 64f);
-
-            _feedbackText = WordSentenceClickUi.AddText(
+            _feedbackText = SharedMiniGameUi.AddText(
                 "Feedback",
                 inputPanel.transform,
                 "입력 후 Enter로 확인",
-                19,
+                22,
                 TextAnchor.MiddleRight,
-                new Color(0.56f, 0.5f, 0.54f, 1f));
-            WordSentenceClickUi.Stretch(_feedbackText.rectTransform, 800f, 24f, 62f, 18f);
+                SharedMiniGameUi.Muted);
+            SharedMiniGameUi.Stretch(_feedbackText.rectTransform, 1130f, 24f, 20f, 16f);
+            AddUniformBorder("Typing Panel Border", inputPanel.transform).SetAsLastSibling();
 
-            var warningImage = WordSentenceClickUi.AddPanel("Warning Panel", _root, new Color(1f, 0.89f, 0.93f, 0.88f));
+            var warningImage = SharedMiniGameUi.AddPanel(
+                "Warning Panel",
+                _root,
+                new Color(0.22f, 0.12f, 0.18f, 0.12f));
             _warningPanel = warningImage.gameObject;
-            WordSentenceClickUi.Stretch(warningImage.rectTransform, 0f, 0f, 0f, 0f);
+            SharedMiniGameUi.Stretch(warningImage.rectTransform, 0f, 0f, 0f, 0f);
 
-            _warningText = WordSentenceClickUi.AddText(
-                "Warning Text",
+            var warningCard = SharedMiniGameUi.AddPanel(
+                "Warning Card",
                 warningImage.transform,
-                _round.warningText,
-                78,
-                TextAnchor.MiddleCenter,
-                new Color(0.79f, 0.09f, 0.33f, 1f),
-                FontStyle.Bold);
-            WordSentenceClickUi.Center(_warningText.rectTransform, new Vector2(1100f, 180f), Vector2.zero);
-            var warningOutline = _warningText.gameObject.AddComponent<Outline>();
-            warningOutline.effectColor = Color.white;
-            warningOutline.effectDistance = new Vector2(3f, -3f);
+                SharedMiniGameUi.Card,
+                true,
+                true);
+            SharedMiniGameUi.Center(warningCard.rectTransform, new Vector2(980f, 230f), Vector2.zero);
 
-            var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
+            _warningText = SharedMiniGameUi.AddText(
+                "Warning Text",
+                warningCard.transform,
+                _round.warningText,
+                38,
+                TextAnchor.MiddleCenter,
+                SharedMiniGameUi.Accent,
+                FontStyle.Bold);
+            SharedMiniGameUi.Stretch(_warningText.rectTransform, 50f, 50f, 34f, 34f);
+            _warningText.resizeTextForBestFit = false;
+            AddUniformBorder("Warning Card Border", warningCard.transform).SetAsLastSibling();
+
+            var resultImage = SharedMiniGameUi.AddPanel(
+                "Result Panel",
+                board.transform,
+                SharedMiniGameUi.Card,
+                true,
+                true);
             _resultPanel = resultImage.gameObject;
-            WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
-            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
-            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
-            resultOutline.effectDistance = new Vector2(3f, -3f);
+            SharedMiniGameUi.Center(resultImage.rectTransform, new Vector2(660f, 240f), Vector2.zero);
             _resultPanel.SetActive(false);
 
-            _resultText = WordSentenceClickUi.AddText(
+            _resultText = SharedMiniGameUi.AddText(
                 "Result Text",
                 resultImage.transform,
                 string.Empty,
-                28,
+                34,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
+                SharedMiniGameUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_resultText.rectTransform, 28f, 28f, 28f, 28f);
+            SharedMiniGameUi.Stretch(_resultText.rectTransform, 34f, 34f, 34f, 34f);
+            _resultText.resizeTextForBestFit = false;
+            AddUniformBorder("Result Panel Border", resultImage.transform).SetAsLastSibling();
+
+            boardBorder.SetAsLastSibling();
+        }
+
+        private static RectTransform AddUniformBorder(string name, Transform parent)
+        {
+            var border = SharedMiniGameUi.AddRoundedBorder(name, parent, SharedMiniGameUi.Border);
+            SharedMiniGameUi.Stretch(border.rectTransform, 0f, 0f, 0f, 0f);
+            border.raycastTarget = false;
+            return border.rectTransform;
         }
 
         private void ResetRoundState()
@@ -403,12 +445,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _wrongFlashRemaining = 0f;
             _clickPulseRemaining = 0f;
             _ignoreCommitUntilTime = 0f;
-            _removedHarmfulCount = 0;
-            _protectedHitCount = 0;
-            _combo = 0;
-            _bestCombo = 0;
-            _score = 0;
-            _health = Mathf.Max(1, _round.maxHealth);
             _typedCommitted = string.Empty;
             _compositionText = string.Empty;
             _ignoredCompositionCommit = string.Empty;
@@ -576,7 +612,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var liveText = GetLiveInputText().Trim();
             if (string.IsNullOrWhiteSpace(liveText))
             {
-                _feedbackText.text = "잡생각 문장을 입력한 뒤 Enter";
+                _feedbackText.text = "쓸데 없는 생각을 입력한 뒤 Enter";
                 return;
             }
 
@@ -588,7 +624,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _soundEffects?.PlayMistake();
                 _wrongFlashRemaining = 0.32f;
-                _combo = 0;
                 ApplyMistakeTimePenalty();
                 _feedbackText.text = "일치하는 문장 없음. 시간 감소.";
                 return;
@@ -596,30 +631,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (matchedThought.isProtected)
             {
-                _protectedHitCount++;
-                _combo = 0;
+                _soundEffects?.PlayMistake();
+                _wrongFlashRemaining = 0.32f;
                 ApplyMistakeTimePenalty();
-                SpawnThoughtBurst(matchedThought, "남겨!", new Color(0.9f, 0.2f, 0.43f, 1f));
-                DamageHealth("가은 생각은 남겨야 합니다. HP -1.");
+                SpawnThoughtBurst(matchedThought, "시간 감소", SharedMiniGameUi.Failure);
+                _feedbackText.text = "가은에 대한 생각입니다. 시간 감소.";
+                RemoveActiveThought(matchedThought);
                 return;
             }
 
-            _removedHarmfulCount++;
             _soundEffects?.PlayAction();
-            _combo++;
-            _bestCombo = Mathf.Max(_bestCombo, _combo);
-            var gainedScore = 100 + (_combo * 25);
-            _score += gainedScore;
-            _remainingTime = Mathf.Min(Mathf.Max(5f, _round.timeLimitSeconds), _remainingTime + 0.25f);
-            SpawnThoughtBurst(matchedThought, $"+{gainedScore}", new Color(0.79f, 0.09f, 0.33f, 1f));
+            SpawnThoughtBurst(matchedThought, "없앴다!", SharedMiniGameUi.Success);
             RemoveActiveThought(matchedThought);
-            if (CountActiveThoughts(false) == 0)
-            {
-                _feedbackText.text = $"+{gainedScore}  콤보 x{_combo}";
-                return;
-            }
-
-            _feedbackText.text = $"+{gainedScore}  콤보 x{_combo}";
+            _feedbackText.text = "쓸데 없는 생각을 없앴습니다.";
         }
 
         private void ApplyMistakeTimePenalty()
@@ -755,13 +779,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 cloudHeight);
 
             var cloudImage = cloudRect.gameObject.AddComponent<Image>();
-            cloudImage.sprite = GetThoughtBubbleSprite();
+            cloudImage.sprite = GetThoughtBubbleSprite(useProtected);
             cloudImage.type = Image.Type.Simple;
             cloudImage.preserveAspect = false;
-            cloudImage.color = new Color(1f, 1f, 1f, 0f);
+            cloudImage.color = WithAlpha(Color.white, 0f);
             cloudImage.raycastTarget = false;
 
-            var text = WordSentenceClickUi.AddText(
+            var text = SharedMiniGameUi.AddText(
                 (useProtected ? "Protected Thought - " : "Harmful Thought - ") + word,
                 cloudRect,
                 word,
@@ -773,17 +797,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.lineSpacing = 1.08f;
-            WordSentenceClickUi.Stretch(text.rectTransform, 42f, 42f, 28f, 34f);
-
-            var shadow = text.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = useProtected
-                ? new Color(0.1f, 0.09f, 0.02f, 0.48f)
-                : new Color(1f, 1f, 1f, 0.72f);
-            shadow.effectDistance = new Vector2(2f, -2f);
-
-            var outline = text.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(1.4f, -1.4f);
+            SharedMiniGameUi.Stretch(text.rectTransform, 42f, 42f, 28f, 34f);
+            text.resizeTextForBestFit = false;
 
             var thought = new ActiveThought
             {
@@ -800,6 +815,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             cloudRect.anchoredPosition = thought.position;
             _activeThoughts.Add(thought);
+            _bubbleBorder?.SetAsLastSibling();
+        }
+
+        private bool HasActiveThought(string word)
+        {
+            for (var i = 0; i < _activeThoughts.Count; i++)
+            {
+                if (_activeThoughts[i].word == word)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private int CountUniqueThoughts(List<string> source)
@@ -931,7 +960,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     thought.text.color = GetThoughtColor(thought.isProtected, removeAlpha);
                     if (thought.cloudImage != null)
                     {
-                        thought.cloudImage.color = new Color(1f, 1f, 1f, removeAlpha);
+                        thought.cloudImage.color = WithAlpha(Color.white, removeAlpha);
                     }
 
                     thought.rectTransform.localScale = new Vector3(removeScale, removeScale, 1f);
@@ -958,7 +987,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 thought.text.color = GetThoughtColor(thought.isProtected, alpha);
                 if (thought.cloudImage != null)
                 {
-                    thought.cloudImage.color = new Color(1f, 1f, 1f, alpha);
+                    thought.cloudImage.color = WithAlpha(Color.white, alpha);
                 }
 
                 thought.rectTransform.localScale = new Vector3(scale, scale, 1f);
@@ -968,28 +997,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (_clickMarkerText != null && _clickMarkerText.gameObject.activeSelf)
             {
                 var markerAlpha = Mathf.Clamp01(_clickPulseRemaining / 0.35f);
-                _clickMarkerText.color = new Color(0.95f, 0.16f, 0.25f, markerAlpha);
+                _clickMarkerText.color = WithAlpha(SharedMiniGameUi.Accent, markerAlpha);
                 if (_clickPulseRemaining <= 0f)
                 {
                     _clickMarkerText.gameObject.SetActive(false);
                 }
-            }
-        }
-
-        private void DamageHealth(string feedback)
-        {
-            if (_finished)
-            {
-                return;
-            }
-
-            _soundEffects?.PlayMistake();
-            _health--;
-            _wrongFlashRemaining = 0.32f;
-            _feedbackText.text = feedback;
-            if (_health <= 0)
-            {
-                Finish(false, "No focus left.", false, true);
             }
         }
 
@@ -1049,7 +1061,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_timerText != null)
             {
-                _timerText.text = Mathf.CeilToInt(Mathf.Max(0f, _remainingTime)).ToString();
+                var seconds = Mathf.CeilToInt(Mathf.Max(0f, _remainingTime));
+                _timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
             }
 
             if (_timerFill != null)
@@ -1057,18 +1070,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var normalizedTime = Mathf.Clamp01(_remainingTime / Mathf.Max(0.01f, _round.timeLimitSeconds));
                 _timerFill.rectTransform.anchorMax = new Vector2(normalizedTime, 1f);
                 _timerFill.color = normalizedTime < 0.28f
-                    ? new Color(1f, 0.25f, 0.28f, 1f)
-                    : new Color(0.79f, 0.09f, 0.33f, 1f);
-            }
-
-            if (_healthText != null)
-            {
-                _healthText.text = $"집중 {_health}/{Mathf.Max(1, _round.maxHealth)}";
-            }
-
-            if (_targetText != null)
-            {
-                _targetText.text = $"잡생각 {CountActiveThoughts(false)}  가은 생각 {CountActiveThoughts(true)}";
+                    ? SharedMiniGameUi.Failure
+                    : SharedMiniGameUi.Accent;
             }
 
             if (_inputText != null)
@@ -1076,14 +1079,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var visibleText = GetVisibleTypedText();
                 _inputText.text = string.IsNullOrEmpty(visibleText) ? "_" : EscapeRichText(visibleText);
                 _inputText.color = _wrongFlashRemaining > 0f
-                    ? new Color(0.9f, 0.2f, 0.43f, 1f)
-                    : WordSentenceClickUi.Gold;
+                    ? SharedMiniGameUi.LogoIvory
+                    : SharedMiniGameUi.Ink;
             }
 
-            if (_progressText != null)
-            {
-                _progressText.text = $"점수 {_score}  콤보 x{_combo}  가은 생각 오입력 {_protectedHitCount}";
-            }
         }
 
         private void UpdateInputVisuals()
@@ -1095,13 +1094,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_wrongFlashRemaining > 0f)
             {
-                _inputImage.color = new Color(1f, 0.78f, 0.84f, 1f);
+                _inputImage.color = SharedMiniGameUi.Failure;
                 return;
             }
 
             _inputImage.color = _clickPulseRemaining > 0f
-                ? new Color(1f, 0.8f, 0.87f, 1f)
-                : new Color(1f, 0.89f, 0.93f, 1f);
+                ? SharedMiniGameUi.MainPink
+                : SharedMiniGameUi.SoftPink;
         }
 
         private int CountActiveThoughts(bool protectedThought)
@@ -1131,7 +1130,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return false;
         }
 
-        private void Finish(bool success, string detail, bool timedOut = false, bool failureSoundAlreadyPlayed = false)
+        private void Finish(bool success, string detail, bool timedOut = false)
         {
             if (_finished)
             {
@@ -1148,15 +1147,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _soundEffects?.PlayTimeout();
             }
-            else if (!failureSoundAlreadyPlayed)
+            else
             {
                 _soundEffects?.PlayMistake();
             }
 
             _resultPanel.SetActive(true);
             _resultText.text = success
-                ? $"성공\n{detail}\n점수 {_score}\n최고 콤보 x{_bestCombo}"
-                : $"실패\n{detail}\n점수 {_score}\n최고 콤보 x{_bestCombo}";
+                ? $"성공\n{detail}"
+                : $"실패\n{detail}";
+            _resultText.color = success ? SharedMiniGameUi.Success : SharedMiniGameUi.Failure;
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
@@ -1169,7 +1169,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            var burst = WordSentenceClickUi.AddText(
+            var burst = SharedMiniGameUi.AddText(
                 "Thought Burst",
                 _bubble,
                 value,
@@ -1178,10 +1178,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 color,
                 FontStyle.Bold);
             burst.raycastTarget = false;
-            WordSentenceClickUi.Center(burst.rectTransform, new Vector2(220f, 58f), thought.rectTransform.anchoredPosition);
-            var outline = burst.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(2f, -2f);
+            SharedMiniGameUi.Center(burst.rectTransform, new Vector2(220f, 58f), thought.rectTransform.anchoredPosition);
+            burst.resizeTextForBestFit = false;
+            _bubbleBorder?.SetAsLastSibling();
             StartCoroutine(AnimateThoughtBurst(burst, color));
         }
 
@@ -1368,65 +1367,110 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static Color GetThoughtColor(bool isProtected, float alpha)
         {
-            return isProtected
-                ? new Color(0.5f, 0.44f, 0.5f, alpha)
-                : new Color(0.9f, 0.2f, 0.43f, alpha);
+            return WithAlpha(
+                isProtected ? SharedMiniGameUi.DeepPink : SharedMiniGameUi.Muted,
+                alpha);
         }
 
-        private static Sprite GetThoughtBubbleSprite()
+        private static Color WithAlpha(Color color, float alpha)
         {
-            if (_thoughtBubbleSprite != null && _thoughtBubbleSprite.texture != null)
+            return new Color(color.r, color.g, color.b, alpha);
+        }
+
+        private static Sprite GetThoughtBubbleSprite(bool isProtected)
+        {
+            var cachedSprite = isProtected ? _gaeunThoughtBubbleSprite : _uselessThoughtBubbleSprite;
+            if (cachedSprite != null && cachedSprite.texture != null)
             {
-                return _thoughtBubbleSprite;
+                return cachedSprite;
             }
 
+            var fill = isProtected ? SharedMiniGameUi.Card : SharedMiniGameUi.Disabled;
+            var createdSprite = CreateThoughtBubbleSprite(fill, isProtected ? "Gaeun" : "Useless");
+            if (isProtected)
+            {
+                _gaeunThoughtBubbleSprite = createdSprite;
+            }
+            else
+            {
+                _uselessThoughtBubbleSprite = createdSprite;
+            }
+
+            return createdSprite;
+        }
+
+        private static Sprite CreateThoughtBubbleSprite(Color fill, string roleName)
+        {
             const int width = 1024;
             const int height = 512;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
             {
-                filterMode = FilterMode.Bilinear,
+                name = roleName + " Thought Bubble",
+                filterMode = FilterMode.Trilinear,
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };
 
             var pixels = new Color[width * height];
-            var clear = new Color(0f, 0f, 0f, 0f);
-            var outline = new Color(1f, 1f, 1f, 0.95f);
-            var fill = new Color(1f, 0.98f, 0.99f, 1f);
+            var outline = SharedMiniGameUi.Border;
+            var clear = new Color(outline.r, outline.g, outline.b, 0f);
+            const int samplesPerAxis = 2;
+            const float sampleCount = samplesPerAxis * samplesPerAxis;
 
             for (var y = 0; y < height; y++)
             {
-                var py = ((float)y / (height - 1)) * 2f - 1f;
                 for (var x = 0; x < width; x++)
                 {
-                    var px = ((float)x / (width - 1)) * 2f - 1f;
-                    var point = new Vector2(px, py);
                     var pixelIndex = y * width + x;
+                    var outerCoverage = 0f;
+                    var innerCoverage = 0f;
+                    for (var sampleY = 0; sampleY < samplesPerAxis; sampleY++)
+                    {
+                        for (var sampleX = 0; sampleX < samplesPerAxis; sampleX++)
+                        {
+                            var px = ((x + (sampleX + 0.5f) / samplesPerAxis) / width) * 2f - 1f;
+                            var py = ((y + (sampleY + 0.5f) / samplesPerAxis) / height) * 2f - 1f;
+                            var point = new Vector2(px, py);
+                            if (IsThoughtBubblePixel(point, 1f))
+                            {
+                                outerCoverage += 1f;
+                            }
 
-                    if (IsThoughtBubblePixel(point, 0.86f))
-                    {
-                        pixels[pixelIndex] = fill;
+                            if (IsThoughtBubblePixel(point, 0.92f))
+                            {
+                                innerCoverage += 1f;
+                            }
+                        }
                     }
-                    else if (IsThoughtBubblePixel(point, 1f))
+
+                    outerCoverage /= sampleCount;
+                    innerCoverage /= sampleCount;
+                    if (outerCoverage <= 0f)
                     {
-                        pixels[pixelIndex] = outline;
+                        pixels[pixelIndex] = clear;
                     }
                     else
                     {
-                        pixels[pixelIndex] = clear;
+                        var fillWeight = Mathf.Clamp01(innerCoverage / outerCoverage);
+                        var visibleColor = Color.Lerp(outline, fill, fillWeight);
+                        pixels[pixelIndex] = new Color(
+                            visibleColor.r,
+                            visibleColor.g,
+                            visibleColor.b,
+                            outerCoverage);
                     }
                 }
             }
 
             texture.SetPixels(pixels);
-            texture.Apply(false, true);
-            _thoughtBubbleSprite = Sprite.Create(
+            texture.Apply(true, true);
+            var sprite = Sprite.Create(
                 texture,
                 new Rect(0f, 0f, width, height),
                 new Vector2(0.5f, 0.5f),
                 100f);
-            _thoughtBubbleSprite.hideFlags = HideFlags.HideAndDontSave;
-            return _thoughtBubbleSprite;
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
         private static bool IsThoughtBubblePixel(Vector2 point, float scale)
