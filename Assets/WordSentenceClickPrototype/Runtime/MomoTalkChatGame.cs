@@ -146,6 +146,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _submitQueued;
         private bool _timeExpired;
         private bool _scoreSaved;
+        private MiniGameSoundEffects _soundEffects;
 
         private static readonly ManualHangulKeyBinding[] ManualHangulKeys =
         {
@@ -291,6 +292,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _root = GetComponent<RectTransform>();
             ClearChildren();
             BuildUi();
+            _soundEffects = MiniGameSoundEffects.CreateMessenger(gameObject);
+            if (_unreadBadge != null)
+            {
+                _soundEffects.PlayNotification();
+            }
+
             SubscribeKeyboard();
             UpdateInputDisplay();
         }
@@ -793,6 +800,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _scoreSaved = true;
             UpdateStatusText();
             yield return new WaitForSeconds(0.6f);
+            _soundEffects?.PlayMessageFailed();
             Completed?.Invoke("chapter2_ignore_failure");
         }
 
@@ -804,6 +812,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _scoreSaved = true;
             UpdateStatusText();
             yield return new WaitForSeconds(1.2f);
+            _soundEffects?.PlayMessageFailed();
             Completed?.Invoke("chapter2_selfie_failure");
         }
 
@@ -945,11 +954,28 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _scoreSaved = true;
             UpdateStatusText();
             yield return new WaitForSeconds(delay);
+            if (!string.IsNullOrEmpty(resultKey) && resultKey.IndexOf("failure", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _soundEffects?.PlayMessageFailed();
+            }
+
             Completed?.Invoke(resultKey);
         }
 
-        private void AddMessage(bool mine, string message)
+        private void AddMessage(bool mine, string message, bool playSound = true)
         {
+            if (playSound && _soundEffects != null)
+            {
+                if (mine)
+                {
+                    _soundEffects.PlayMessageSend();
+                }
+                else
+                {
+                    _soundEffects.PlayMessageReceive();
+                }
+            }
+
             var lineCount = EstimateMessageLineCount(message);
             var bubbleWidth = CalculateBubbleWidth(message);
             var bubbleHeight = Mathf.Max(58f, 38f + (lineCount * 32f));
@@ -1262,6 +1288,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
 
                 var action = choice.OnClick;
+                _soundEffects?.PlaySelect();
                 action?.Invoke();
                 return true;
             }
@@ -1577,6 +1604,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _caretIndex = Mathf.Clamp(_caretIndex, 0, _typedCommitted.Length);
             _typedCommitted = _typedCommitted.Insert(_caretIndex, value);
             _caretIndex += value.Length;
+            _soundEffects?.PlayTyping();
         }
 
         private void MoveCaretToPointer(Vector2 screenPosition)
@@ -1832,13 +1860,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             RemoveTypingIndicator();
             _awaitingApiReply = false;
             _replyTypingActive = false;
+            _soundEffects?.PlayMessageFailed();
             if (_favoriteGameQuestionMode)
             {
                 HandleFavoriteGameQuestionReply(ScoreFavoriteGameReply(_lastPlayerMessage));
                 return;
             }
 
-            AddMessage(false, "\uC557, \uC7A0\uAE50 \uC5F0\uACB0\uC774 \uBD88\uC548\uC815\uD55C \uAC83 \uAC19\uC544\uC694. \uB2E4\uC2DC \uB9D0\uD574\uC904\uB798\uC694?");
+            AddMessage(false, "\uC557, \uC7A0\uAE50 \uC5F0\uACB0\uC774 \uBD88\uC548\uC815\uD55C \uAC83 \uAC19\uC544\uC694. \uB2E4\uC2DC \uB9D0\uD574\uC904\uB798\uC694?", false);
             UpdateStatusText();
 
             if (_timeExpired)
@@ -1912,6 +1941,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private IEnumerator CompleteFavoriteGameAfterDelay(string resultKey)
         {
             yield return new WaitForSeconds(2.4f);
+            if (!string.IsNullOrEmpty(resultKey) && resultKey.IndexOf("failure", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _soundEffects?.PlayMessageFailed();
+            }
+
             Completed?.Invoke(resultKey);
         }
 
@@ -2206,6 +2240,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chatScreen.anchoredPosition = Vector2.zero;
             _chatGroup.alpha = 1f;
             _chatOpen = true;
+            _soundEffects?.PlayChatOpen();
             var canFocusInput = _scriptChoiceButtons.Count == 0 && !IsReplyInputLocked();
             _inputFocused = canFocusInput;
             _transitioning = false;

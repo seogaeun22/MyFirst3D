@@ -61,6 +61,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _running;
         private bool _finished;
         private Coroutine _completionRoutine;
+        private MiniGameSoundEffects _soundEffects;
         private static Sprite _thoughtBubbleSprite;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -144,6 +145,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             UpdateHud();
             SubscribeKeyboard();
 
+            _soundEffects = MiniGameSoundEffects.CreateCute(gameObject);
+            _soundEffects.PlayStart();
+
             _running = true;
             _finished = false;
         }
@@ -210,7 +214,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var onlyFadingBadThoughtsRemain = CountActiveThoughts(false) == 0 && HasRemovingThought(false);
                 if (!onlyFadingBadThoughtsRemain)
                 {
-                    Finish(CountActiveThoughts(false) == 0, "Time is up.");
+                    var success = CountActiveThoughts(false) == 0;
+                    Finish(success, "Time is up.", !success);
                 }
             }
 
@@ -581,6 +586,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (matchedThought == null)
             {
+                _soundEffects?.PlayMistake();
                 _wrongFlashRemaining = 0.32f;
                 _combo = 0;
                 ApplyMistakeTimePenalty();
@@ -600,6 +606,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _removedHarmfulCount++;
+            _soundEffects?.PlayAction();
             _combo++;
             _bestCombo = Mathf.Max(_bestCombo, _combo);
             var gainedScore = 100 + (_combo * 25);
@@ -858,12 +865,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            _soundEffects?.PlayMistake();
             _health--;
             _wrongFlashRemaining = 0.32f;
             _feedbackText.text = feedback;
             if (_health <= 0)
             {
-                Finish(false, "No focus left.");
+                Finish(false, "No focus left.", false, true);
             }
         }
 
@@ -1005,7 +1013,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return false;
         }
 
-        private void Finish(bool success, string detail)
+        private void Finish(bool success, string detail, bool timedOut = false, bool failureSoundAlreadyPlayed = false)
         {
             if (_finished)
             {
@@ -1014,6 +1022,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _finished = true;
             _running = false;
+            if (success)
+            {
+                _soundEffects?.PlaySuccess();
+            }
+            else if (timedOut)
+            {
+                _soundEffects?.PlayTimeout();
+            }
+            else if (!failureSoundAlreadyPlayed)
+            {
+                _soundEffects?.PlayMistake();
+            }
+
             _resultPanel.SetActive(true);
             _resultText.text = success
                 ? $"성공\n{detail}\n점수 {_score}\n최고 콤보 x{_bestCombo}"

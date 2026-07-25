@@ -1,0 +1,139 @@
+using UnityEngine;
+
+namespace MyFirst3D.WordSentenceClickPrototype
+{
+    internal sealed class MiniGameSoundEffects
+    {
+        private const string ResourcePath = "MiniGameSoundEffects/";
+        private const float MessengerBubbleInterval = 0.08f;
+        private const float TypingInterval = 0.055f;
+
+        private readonly AudioSource _source;
+        private readonly float _volume;
+        private readonly AudioClip _start;
+        private readonly AudioClip _action;
+        private readonly AudioClip _mistake;
+        private readonly AudioClip _success;
+        private readonly AudioClip _timeout;
+        private readonly AudioClip _chatOpen;
+        private readonly AudioClip _messageSend;
+        private readonly AudioClip _messageReceive;
+        private readonly AudioClip _notification;
+        private readonly AudioClip _typing;
+        private readonly AudioClip _select;
+        private readonly AudioClip _messageFailed;
+        private float _lastMessengerBubbleAt = float.NegativeInfinity;
+        private float _lastTypingAt = float.NegativeInfinity;
+
+        private MiniGameSoundEffects(GameObject owner, bool messenger, float volume)
+        {
+            _volume = Mathf.Clamp01(volume);
+            _source = owner.GetComponent<AudioSource>();
+            if (_source == null)
+            {
+                _source = owner.AddComponent<AudioSource>();
+            }
+
+            _source.playOnAwake = false;
+            _source.loop = false;
+            _source.pitch = 1f;
+            _source.volume = 1f;
+            _source.spatialBlend = 0f;
+            _source.dopplerLevel = 0f;
+            _source.bypassEffects = true;
+            _source.bypassListenerEffects = true;
+            _source.bypassReverbZones = true;
+
+            if (messenger)
+            {
+                _chatOpen = LoadClip("Messenger_ChatOpen");
+                _messageSend = LoadClip("Messenger_Send");
+                _messageReceive = LoadClip("Messenger_Receive");
+                _notification = LoadClip("Messenger_Notification");
+                _typing = LoadClip("Messenger_Typing");
+                _select = LoadClip("Messenger_Select");
+                _messageFailed = LoadClip("Messenger_Failed");
+                return;
+            }
+
+            _start = LoadClip("Cute_Start");
+            _action = LoadClip("Cute_Action");
+            _mistake = LoadClip("Cute_Mistake");
+            _success = LoadClip("Cute_Success");
+            _timeout = LoadClip("Cute_Timeout");
+        }
+
+        public static MiniGameSoundEffects CreateCute(GameObject owner, float volume = 0.35f)
+        {
+            return new MiniGameSoundEffects(owner, false, volume);
+        }
+
+        public static MiniGameSoundEffects CreateMessenger(GameObject owner, float volume = 0.35f)
+        {
+            return new MiniGameSoundEffects(owner, true, volume);
+        }
+
+        public void PlayStart() => Play(_start);
+        public void PlayAction() => Play(_action);
+        public void PlayMistake() => Play(_mistake);
+        public void PlaySuccess() => Play(_success);
+        public void PlayTimeout() => Play(_timeout);
+        public void PlayChatOpen() => Play(_chatOpen);
+        public void PlayNotification() => Play(_notification);
+        public void PlaySelect() => Play(_select);
+        public void PlayMessageFailed() => Play(_messageFailed);
+
+        public void PlayMessageSend()
+        {
+            PlayMessengerBubble(_messageSend);
+        }
+
+        public void PlayMessageReceive()
+        {
+            PlayMessengerBubble(_messageReceive);
+        }
+
+        public void PlayTyping()
+        {
+            var now = Time.unscaledTime;
+            if (now - _lastTypingAt < TypingInterval)
+            {
+                return;
+            }
+
+            _lastTypingAt = now;
+            Play(_typing, 0.5f);
+        }
+
+        private void PlayMessengerBubble(AudioClip clip)
+        {
+            var now = Time.unscaledTime;
+            if (now - _lastMessengerBubbleAt < MessengerBubbleInterval)
+            {
+                return;
+            }
+
+            _lastMessengerBubbleAt = now;
+            Play(clip);
+        }
+
+        private void Play(AudioClip clip, float volumeScale = 1f)
+        {
+            if (_source != null && clip != null)
+            {
+                _source.PlayOneShot(clip, _volume * Mathf.Clamp01(volumeScale));
+            }
+        }
+
+        private static AudioClip LoadClip(string clipName)
+        {
+            var clip = Resources.Load<AudioClip>(ResourcePath + clipName);
+            if (clip == null)
+            {
+                Debug.LogWarning($"Mini game sound effect not found: {clipName}");
+            }
+
+            return clip;
+        }
+    }
+}

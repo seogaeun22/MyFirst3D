@@ -42,6 +42,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _running;
         private bool _finished;
         private Coroutine _completionRoutine;
+        private MiniGameSoundEffects _soundEffects;
 
         public event Action<string> Completed;
 
@@ -66,6 +67,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             RespawnWords();
             UpdateHud();
 
+            _soundEffects = MiniGameSoundEffects.CreateCute(gameObject);
+            _soundEffects.PlayStart();
+
             _running = true;
             _finished = false;
         }
@@ -89,7 +93,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_remainingTime <= 0f)
             {
-                Finish(false, "시간이 끝났습니다.");
+                Finish(false, "시간이 끝났습니다.", true);
             }
 
             UpdateHud();
@@ -505,6 +509,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _selectedWords.Add(token.Word);
+            _soundEffects?.PlayAction();
             SpawnPickBurst(token.Rect.anchoredPosition, token.Word);
             _tokens.Remove(token);
             Destroy(token.Rect.gameObject);
@@ -520,6 +525,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ApplyWrongPick(WordToken token, string message)
         {
+            _soundEffects?.PlayMistake();
             _remainingLives = Mathf.Max(0, _remainingLives - 1);
             SpawnPickBurst(token.Rect.anchoredPosition, "목숨 -1");
             _feedbackPulseRemaining = 0.28f;
@@ -528,7 +534,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_remainingLives <= 0)
             {
-                Finish(false, "목숨을 모두 잃었습니다.");
+                Finish(false, "목숨을 모두 잃었습니다.", false, true);
             }
         }
 
@@ -554,7 +560,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             Finish(_answers.Contains(sentence), sentence);
         }
 
-        private void Finish(bool success, string detail)
+        private void Finish(bool success, string detail, bool timedOut = false, bool failureSoundAlreadyPlayed = false)
         {
             if (_finished)
             {
@@ -563,6 +569,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _finished = true;
             _running = false;
+            if (success)
+            {
+                _soundEffects?.PlaySuccess();
+            }
+            else if (timedOut)
+            {
+                _soundEffects?.PlayTimeout();
+            }
+            else if (!failureSoundAlreadyPlayed)
+            {
+                _soundEffects?.PlayMistake();
+            }
+
             _resultPanel.SetActive(true);
             _resultText.text = success
                 ? $"성공\n{detail}"

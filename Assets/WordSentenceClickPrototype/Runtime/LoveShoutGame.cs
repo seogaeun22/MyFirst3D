@@ -39,6 +39,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _running;
         private bool _recording;
         private bool _finished;
+        private MiniGameSoundEffects _soundEffects;
 
         public event Action<string> Completed;
 
@@ -48,6 +49,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ClearChildren();
             BuildUi();
             ResetRound();
+            _soundEffects = MiniGameSoundEffects.CreateCute(gameObject);
+            _soundEffects.PlayStart();
             _running = true;
             StartCoroutine(StartMicrophoneRoutine());
         }
@@ -373,6 +376,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _recording = false;
             _finished = true;
+            _soundEffects?.PlaySuccess();
             StopMicrophone();
 
             var affection = Mathf.RoundToInt(_maxGameDb);
@@ -395,6 +399,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _recording = false;
             _finished = true;
+            _soundEffects?.PlayMistake();
             StopMicrophone();
 
             _statusText.text = message;

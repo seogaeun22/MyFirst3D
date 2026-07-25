@@ -94,11 +94,6 @@ namespace MyFirst3D.CardPresentation
             _soundEffects = new CardPresentationSoundEffects(audioSource, soundEffectsEnabled, soundEffectsVolume);
         }
 
-        private void OnDestroy()
-        {
-            _soundEffects?.Dispose();
-        }
-
         public void SetBeginOnStart(bool value)
         {
             beginOnStart = value;
@@ -487,6 +482,7 @@ namespace MyFirst3D.CardPresentation
         private IEnumerator ShowIntroductionThenStart()
         {
             _instructionOverlay.SetActive(true);
+            _soundEffects?.PlayStart();
             _instructionGroup.alpha = 1f;
             _instructionContentGroup.alpha = 0f;
             _instructionCard.localScale = Vector3.one;
@@ -550,7 +546,6 @@ namespace MyFirst3D.CardPresentation
             _feedbackText.text = "세 장의 맥락이 자연스럽게 이어지도록 맞춰보세요";
             SetControlsInteractable(true);
             _running = true;
-            _soundEffects?.PlayStart();
         }
 
         private static float Smooth01(float value)
@@ -899,7 +894,7 @@ namespace MyFirst3D.CardPresentation
 
         private sealed class CardPresentationSoundEffects
         {
-            private const int SampleRate = 44100;
+            private const string ResourcePath = "SoundEffects/";
 
             private readonly AudioSource _source;
             private readonly bool _enabled;
@@ -916,13 +911,20 @@ namespace MyFirst3D.CardPresentation
                 _volume = volume;
                 _source = source;
                 _source.playOnAwake = false;
+                _source.loop = false;
+                _source.pitch = 1f;
+                _source.volume = 1f;
                 _source.spatialBlend = 0f;
+                _source.dopplerLevel = 0f;
+                _source.bypassEffects = true;
+                _source.bypassListenerEffects = true;
+                _source.bypassReverbZones = true;
 
-                _start = CreateTone("CardGameStart", new[] { 523.25f, 659.25f }, 0.16f, 0.04f);
-                _cardMove = CreateTone("CardGameMove", new[] { 659.25f }, 0.07f, 0.025f);
-                _mismatch = CreateTone("CardGameMismatch", new[] { 311.13f, 220f }, 0.18f, 0.05f);
-                _success = CreateTone("CardGameSuccess", new[] { 523.25f, 659.25f, 783.99f }, 0.38f, 0.06f);
-                _timeout = CreateTone("CardGameTimeout", new[] { 196f, 146.83f }, 0.28f, 0.06f);
+                _start = LoadClip("CleanCuteV4_Start");
+                _cardMove = LoadClip("CleanCuteV4_CardMove");
+                _mismatch = LoadClip("CleanCuteV4_Mismatch");
+                _success = LoadClip("CleanCuteV4_Success");
+                _timeout = LoadClip("CleanCuteV4_Timeout");
             }
 
             public void PlayStart() => Play(_start);
@@ -930,15 +932,6 @@ namespace MyFirst3D.CardPresentation
             public void PlayMismatch() => Play(_mismatch);
             public void PlaySuccess() => Play(_success);
             public void PlayTimeout() => Play(_timeout);
-
-            public void Dispose()
-            {
-                DestroyClip(_start);
-                DestroyClip(_cardMove);
-                DestroyClip(_mismatch);
-                DestroyClip(_success);
-                DestroyClip(_timeout);
-            }
 
             private void Play(AudioClip clip)
             {
@@ -948,32 +941,15 @@ namespace MyFirst3D.CardPresentation
                 }
             }
 
-            private static AudioClip CreateTone(string name, float[] notes, float duration, float attack)
+            private static AudioClip LoadClip(string clipName)
             {
-                var sampleCount = Mathf.CeilToInt(duration * SampleRate);
-                var samples = new float[sampleCount];
-                var noteDuration = duration / notes.Length;
-                for (var sample = 0; sample < sampleCount; sample++)
+                var clip = Resources.Load<AudioClip>(ResourcePath + clipName);
+                if (clip == null)
                 {
-                    var time = sample / (float)SampleRate;
-                    var noteIndex = Mathf.Min(notes.Length - 1, Mathf.FloorToInt(time / noteDuration));
-                    var localTime = time - noteIndex * noteDuration;
-                    var remaining = noteDuration - localTime;
-                    var envelope = Mathf.Min(1f, localTime / attack) * Mathf.Clamp01(remaining / 0.045f);
-                    samples[sample] = Mathf.Sin(2f * Mathf.PI * notes[noteIndex] * localTime) * envelope * 0.45f;
+                    Debug.LogWarning($"Mini game sound effect not found: {clipName}");
                 }
 
-                var clip = AudioClip.Create(name, sampleCount, 1, SampleRate, false);
-                clip.SetData(samples, 0);
                 return clip;
-            }
-
-            private static void DestroyClip(Object clip)
-            {
-                if (clip != null)
-                {
-                    Object.Destroy(clip);
-                }
             }
         }
 
