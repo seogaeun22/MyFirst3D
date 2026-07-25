@@ -43,6 +43,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static Sprite _homePhoneSprite;
         private static Sprite _chatPhoneSprite;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetGeneratedSpriteCache()
+        {
+            _backIconSprite = null;
+            _friendIconSprite = null;
+            _searchIconSprite = null;
+            _callIconSprite = null;
+            _menuIconSprite = null;
+            _homePhoneSprite = null;
+            _chatPhoneSprite = null;
+        }
+
         private readonly List<char> _pendingCharacters = new List<char>();
         private readonly List<Image> _typingDots = new List<Image>();
         private readonly TwoBeolsikHangulComposer _hangulComposer = new TwoBeolsikHangulComposer();
@@ -352,8 +364,31 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Stretch(image.rectTransform, 0f, 0f, 0f, 0f);
         }
 
-        private static Sprite HomePhoneSprite => _homePhoneSprite ??= LoadPhoneReferenceSprite("WordSentenceClickPrototype/MomoTalkHomePhone");
-        private static Sprite ChatPhoneSprite => _chatPhoneSprite ??= LoadPhoneReferenceSprite("WordSentenceClickPrototype/MomoTalkChatPhone");
+        private static Sprite HomePhoneSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_homePhoneSprite))
+                {
+                    _homePhoneSprite = LoadPhoneReferenceSprite("WordSentenceClickPrototype/MomoTalkHomePhone");
+                }
+
+                return _homePhoneSprite;
+            }
+        }
+
+        private static Sprite ChatPhoneSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_chatPhoneSprite))
+                {
+                    _chatPhoneSprite = LoadPhoneReferenceSprite("WordSentenceClickPrototype/MomoTalkChatPhone");
+                }
+
+                return _chatPhoneSprite;
+            }
+        }
 
         private static Sprite LoadPhoneReferenceSprite(string resourcePath)
         {
@@ -363,13 +398,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 texture = Texture2D.whiteTexture;
             }
 
-            return Sprite.Create(
+            var sprite = Sprite.Create(
                 texture,
                 new Rect(0f, 0f, texture.width, texture.height),
                 new Vector2(0.5f, 0.5f),
                 100f,
                 0,
                 SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
         private void AddMessage(bool mine, string message)
@@ -1267,11 +1304,75 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return image.rectTransform;
         }
 
-        private static Sprite BackIconSprite => _backIconSprite ??= CreateHeaderIconSprite(DrawBackIcon);
-        private static Sprite FriendIconSprite => _friendIconSprite ??= CreateHeaderIconSprite(DrawFriendIcon);
-        private static Sprite SearchIconSprite => _searchIconSprite ??= CreateHeaderIconSprite(DrawSearchIcon);
-        private static Sprite CallIconSprite => _callIconSprite ??= CreateHeaderIconSprite(DrawCallIcon);
-        private static Sprite MenuIconSprite => _menuIconSprite ??= CreateHeaderIconSprite(DrawMenuIcon);
+        private static Sprite BackIconSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_backIconSprite))
+                {
+                    _backIconSprite = CreateHeaderIconSprite(DrawBackIcon);
+                }
+
+                return _backIconSprite;
+            }
+        }
+
+        private static Sprite FriendIconSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_friendIconSprite))
+                {
+                    _friendIconSprite = CreateHeaderIconSprite(DrawFriendIcon);
+                }
+
+                return _friendIconSprite;
+            }
+        }
+
+        private static Sprite SearchIconSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_searchIconSprite))
+                {
+                    _searchIconSprite = CreateHeaderIconSprite(DrawSearchIcon);
+                }
+
+                return _searchIconSprite;
+            }
+        }
+
+        private static Sprite CallIconSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_callIconSprite))
+                {
+                    _callIconSprite = CreateHeaderIconSprite(DrawCallIcon);
+                }
+
+                return _callIconSprite;
+            }
+        }
+
+        private static Sprite MenuIconSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_menuIconSprite))
+                {
+                    _menuIconSprite = CreateHeaderIconSprite(DrawMenuIcon);
+                }
+
+                return _menuIconSprite;
+            }
+        }
+
+        private static bool IsSpriteUsable(Sprite sprite)
+        {
+            return sprite != null && sprite.texture != null;
+        }
 
         private delegate void HeaderIconPainter(Color[] pixels, int size);
 
@@ -1281,7 +1382,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
             };
             var pixels = new Color[size * size];
             for (var i = 0; i < pixels.Length; i++)
@@ -1292,7 +1394,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             painter(pixels, size);
             texture.SetPixels(pixels);
             texture.Apply(false, true);
-            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
         private static void DrawBackIcon(Color[] pixels, int size)

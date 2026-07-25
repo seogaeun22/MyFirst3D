@@ -61,6 +61,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Coroutine _completionRoutine;
         private static Sprite _thoughtBubbleSprite;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetGeneratedSpriteCache()
+        {
+            _thoughtBubbleSprite = null;
+        }
+
         private static readonly ManualHangulKeyBinding[] ManualHangulKeys =
         {
             new ManualHangulKeyBinding(Key.Q, '\u3142', '\u3143'),
@@ -1156,7 +1162,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static Sprite GetThoughtBubbleSprite()
         {
-            if (_thoughtBubbleSprite != null)
+            if (_thoughtBubbleSprite != null && _thoughtBubbleSprite.texture != null)
             {
                 return _thoughtBubbleSprite;
             }
@@ -1166,7 +1172,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
             };
 
             var pixels = new Color[width * height];
@@ -1205,6 +1212,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 new Rect(0f, 0f, width, height),
                 new Vector2(0.5f, 0.5f),
                 100f);
+            _thoughtBubbleSprite.hideFlags = HideFlags.HideAndDontSave;
             return _thoughtBubbleSprite;
         }
 

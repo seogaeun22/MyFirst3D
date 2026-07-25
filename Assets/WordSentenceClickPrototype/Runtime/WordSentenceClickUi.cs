@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -19,6 +20,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static Sprite _circleSprite;
         private static Sprite _softCircleSprite;
         private static Sprite _titleGradientSprite;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetGeneratedSpriteCache()
+        {
+            _roundedSprite = null;
+            _pillSprite = null;
+            _circleSprite = null;
+            _softCircleSprite = null;
+            _titleGradientSprite = null;
+        }
 
         public static Font Font
         {
@@ -199,6 +210,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             rect.anchoredPosition = offset;
         }
 
+        public static void AddPressFeedback(RectTransform rect)
+        {
+            if (rect != null && rect.GetComponent<WordSentenceClickPressFeedback>() == null)
+            {
+                rect.gameObject.AddComponent<WordSentenceClickPressFeedback>();
+            }
+        }
+
         public static bool TryGetPrimaryClick(out Vector2 screenPosition)
         {
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -209,6 +228,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (Touchscreen.current != null &&
                 Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            {
+                screenPosition = Touchscreen.current.primaryTouch.position.ReadValue();
+                return true;
+            }
+
+            screenPosition = default;
+            return false;
+        }
+
+        public static bool TryGetPrimaryRelease(out Vector2 screenPosition)
+        {
+            if (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
+            {
+                screenPosition = Mouse.current.position.ReadValue();
+                return true;
+            }
+
+            if (Touchscreen.current != null &&
+                Touchscreen.current.primaryTouch.press.wasReleasedThisFrame)
             {
                 screenPosition = Touchscreen.current.primaryTouch.position.ReadValue();
                 return true;
@@ -237,18 +275,85 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return false;
         }
 
-        private static Sprite RoundedSprite => _roundedSprite ??= CreateRoundedSprite(96, 96, 28, 26);
-        private static Sprite PillSprite => _pillSprite ??= CreateRoundedSprite(128, 64, 32, 30);
-        private static Sprite CircleSprite => _circleSprite ??= CreateCircleSprite(96, false);
-        private static Sprite SoftCircleSprite => _softCircleSprite ??= CreateCircleSprite(128, true);
-        private static Sprite TitleGradientSprite => _titleGradientSprite ??= CreateTitleGradientSprite();
+        private static Sprite RoundedSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_roundedSprite))
+                {
+                    _roundedSprite = CreateRoundedSprite(256, 256, 70, 62);
+                }
+
+                return _roundedSprite;
+            }
+        }
+
+        private static Sprite PillSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_pillSprite))
+                {
+                    _pillSprite = CreateRoundedSprite(512, 128, 58, 54);
+                }
+
+                return _pillSprite;
+            }
+        }
+
+        private static Sprite CircleSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_circleSprite))
+                {
+                    _circleSprite = CreateCircleSprite(192, false);
+                }
+
+                return _circleSprite;
+            }
+        }
+
+        private static Sprite SoftCircleSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_softCircleSprite))
+                {
+                    _softCircleSprite = CreateCircleSprite(256, true);
+                }
+
+                return _softCircleSprite;
+            }
+        }
+
+        private static Sprite TitleGradientSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_titleGradientSprite))
+                {
+                    _titleGradientSprite = CreateTitleGradientSprite();
+                }
+
+                return _titleGradientSprite;
+            }
+        }
+
+        private static bool IsSpriteUsable(Sprite sprite)
+        {
+            return sprite != null && sprite.texture != null;
+        }
 
         private static Sprite CreateRoundedSprite(int width, int height, int radius, int border)
         {
+            var safeRadius = Mathf.Clamp(radius, 1, (Mathf.Min(width, height) - 2) / 2);
+            var safeBorder = Mathf.Clamp(border, 1, safeRadius);
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
             };
             var pixels = new Color[width * height];
             var clear = new Color(1f, 1f, 1f, 0f);
@@ -257,26 +362,28 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 for (var x = 0; x < width; x++)
                 {
-                    var nearestX = Mathf.Clamp(x, radius, width - radius - 1);
-                    var nearestY = Mathf.Clamp(y, radius, height - radius - 1);
+                    var nearestX = Mathf.Clamp(x, safeRadius, width - safeRadius - 1);
+                    var nearestY = Mathf.Clamp(y, safeRadius, height - safeRadius - 1);
                     var dx = x - nearestX;
                     var dy = y - nearestY;
                     var distance = Mathf.Sqrt(dx * dx + dy * dy);
-                    var alpha = Mathf.Clamp01(radius + 0.5f - distance);
+                    var alpha = Mathf.Clamp01(safeRadius + 0.5f - distance);
                     pixels[y * width + x] = alpha > 0f ? new Color(1f, 1f, 1f, alpha) : clear;
                 }
             }
 
             texture.SetPixels(pixels);
             texture.Apply(false, true);
-            return Sprite.Create(
+            var sprite = Sprite.Create(
                 texture,
                 new Rect(0f, 0f, width, height),
                 new Vector2(0.5f, 0.5f),
                 100f,
                 0,
                 SpriteMeshType.FullRect,
-                new Vector4(border, border, border, border));
+                new Vector4(safeBorder, safeBorder, safeBorder, safeBorder));
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
         private static Sprite CreateCircleSprite(int size, bool soft)
@@ -284,7 +391,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
             };
             var pixels = new Color[size * size];
             var center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
@@ -304,22 +412,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             texture.SetPixels(pixels);
             texture.Apply(false, true);
-            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
         private static Sprite CreateTitleGradientSprite()
         {
-            const int width = 256;
-            const int height = 256;
+            const int width = 1024;
+            const int height = 1024;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
             };
             var pixels = new Color[width * height];
-            var top = new Color(1f, 0.93f, 0.99f, 1f);
-            var middle = new Color(0.9f, 0.98f, 1f, 1f);
-            var bottom = new Color(1f, 0.88f, 0.77f, 1f);
+            var top = new Color(1f, 0.78f, 0.9f, 1f);
+            var middle = new Color(0.86f, 0.96f, 1f, 1f);
+            var bottom = new Color(1f, 0.88f, 0.58f, 1f);
 
             for (var y = 0; y < height; y++)
             {
@@ -331,14 +442,172 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 for (var x = 0; x < width; x++)
                 {
                     var horizontal = (float)x / (width - 1);
-                    var glow = Mathf.Sin((horizontal * 2.4f + vertical * 1.7f) * Mathf.PI) * 0.025f;
-                    pixels[y * width + x] = baseColor + new Color(glow, glow, glow, 0f);
+                    var diagonal = Mathf.Clamp01((horizontal * 0.65f) + (vertical * 0.35f));
+                    var glow = Mathf.Sin((horizontal * 2.4f + vertical * 1.7f) * Mathf.PI) * 0.018f;
+                    var color = Color.Lerp(baseColor, new Color(1f, 0.96f, 0.99f, 1f), diagonal * 0.22f);
+                    pixels[y * width + x] = new Color(
+                        Mathf.Clamp01(color.r + glow),
+                        Mathf.Clamp01(color.g + glow),
+                        Mathf.Clamp01(color.b + glow),
+                        1f);
                 }
             }
 
             texture.SetPixels(pixels);
             texture.Apply(false, true);
-            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
+        }
+    }
+
+    [DisallowMultipleComponent]
+    internal sealed class WordSentenceClickPressFeedback :
+        MonoBehaviour,
+        IPointerDownHandler,
+        IPointerUpHandler,
+        IPointerExitHandler,
+        IPointerClickHandler
+    {
+        private RectTransform _rect;
+        private Image _image;
+        private Vector2 _basePosition;
+        private Vector3 _baseScale;
+        private Color _baseColor;
+        private float _clickPulseRemaining;
+        private bool _pressed;
+        private bool _hasBaseTransform;
+        private const float PressedScale = 0.955f;
+        private const float PressedOffsetY = -6f;
+        private const float ClickPulseDuration = 0.16f;
+
+        private void Awake()
+        {
+            _rect = GetComponent<RectTransform>();
+            _image = GetComponent<Image>();
+            CaptureBaseTransform();
+        }
+
+        private void OnEnable()
+        {
+            _pressed = false;
+            _clickPulseRemaining = 0f;
+            CaptureBaseTransform();
+            ResetVisualState();
+        }
+
+        private void OnDisable()
+        {
+            _pressed = false;
+            _clickPulseRemaining = 0f;
+            ResetVisualState();
+        }
+
+        private void Update()
+        {
+            if (_rect == null)
+            {
+                return;
+            }
+
+            CaptureBaseTransform();
+            if (_clickPulseRemaining > 0f)
+            {
+                _clickPulseRemaining = Mathf.Max(0f, _clickPulseRemaining - Time.unscaledDeltaTime);
+            }
+
+            var pulse = _clickPulseRemaining > 0f
+                ? Mathf.Sin((_clickPulseRemaining / ClickPulseDuration) * Mathf.PI) * 0.018f
+                : 0f;
+            ApplyVisualState(_pressed, pulse);
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            CaptureBaseTransform();
+            _pressed = true;
+            _clickPulseRemaining = 0f;
+            ApplyVisualState(true, 0f);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            _pressed = false;
+            ApplyVisualState(false, 0f);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _pressed = false;
+            ApplyVisualState(false, 0f);
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            _clickPulseRemaining = ClickPulseDuration;
+        }
+
+        private void CaptureBaseTransform()
+        {
+            if (_hasBaseTransform)
+            {
+                return;
+            }
+
+            if (_rect == null)
+            {
+                _rect = GetComponent<RectTransform>();
+            }
+
+            if (_image == null)
+            {
+                _image = GetComponent<Image>();
+            }
+
+            if (_rect == null)
+            {
+                return;
+            }
+
+            _basePosition = _rect.anchoredPosition;
+            _baseScale = _rect.localScale;
+            _baseColor = _image != null ? _image.color : Color.white;
+            _hasBaseTransform = true;
+        }
+
+        private void ResetVisualState()
+        {
+            if (!_hasBaseTransform || _rect == null)
+            {
+                return;
+            }
+
+            _rect.anchoredPosition = _basePosition;
+            _rect.localScale = _baseScale;
+            if (_image != null)
+            {
+                _image.color = _baseColor;
+            }
+        }
+
+        private void ApplyVisualState(bool pressed, float pulse)
+        {
+            if (!_hasBaseTransform || _rect == null)
+            {
+                return;
+            }
+
+            _rect.localScale = _baseScale * (pressed ? PressedScale : 1f + pulse);
+            _rect.anchoredPosition = _basePosition + new Vector2(0f, pressed ? PressedOffsetY : 0f);
+            if (_image != null)
+            {
+                _image.color = pressed ? ScaleColor(_baseColor, 0.88f) : _baseColor;
+            }
+        }
+
+        private static Color ScaleColor(Color color, float scale)
+        {
+            return new Color(color.r * scale, color.g * scale, color.b * scale, color.a);
         }
     }
 }
