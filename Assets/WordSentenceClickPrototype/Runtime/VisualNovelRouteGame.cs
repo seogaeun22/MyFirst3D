@@ -344,6 +344,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sceneVideoPlayer.prepareCompleted += HandleSceneVideoPrepared;
             _sceneVideoPlayer.loopPointReached += HandleSceneVideoEnded;
             _sceneVideoPlayer.errorReceived += HandleSceneVideoError;
+            ApplySceneVideoVolume();
 
             var controlsObject = new GameObject("Route Video Controls", typeof(RectTransform));
             _sceneVideoControls = controlsObject.GetComponent<RectTransform>();
@@ -382,6 +383,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _sceneVideoStatusText.text = string.Empty;
             }
 
+            ApplySceneVideoVolume();
             source.Play();
         }
 
@@ -1343,7 +1345,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Stretch(_escapeMenu, 0f, 0f, 0f, 0f);
 
             var panel = WordSentenceClickUi.AddRoundedPanel("Route Escape Menu Panel", _escapeMenu, Surface);
-            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(430f, 460f), new Vector2(570f, 86f));
+            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(860f, 720f), Vector2.zero);
             var panelOutline = panel.gameObject.AddComponent<Outline>();
             panelOutline.effectColor = BorderColor;
             panelOutline.effectDistance = new Vector2(2f, -2f);
@@ -1357,11 +1359,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 DeepPink,
                 FontStyle.Bold);
             title.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(title.rectTransform, new Vector2(360f, 54f), new Vector2(0f, 166f));
+            WordSentenceClickUi.Center(title.rectTransform, new Vector2(520f, 54f), new Vector2(0f, 304f));
 
-            var y = 90f;
+            AddEscapeVolumeControls(panel.rectTransform);
+
+            var y = -110f;
+            const float buttonGap = 66f;
             AddMenuButton(panel.rectTransform, "Route Menu Title Button", "TITLE", new Vector2(0f, y), ReturnToTitle);
-            y -= 78f;
+            y -= buttonGap;
 
             if (_showingFlowchart)
             {
@@ -1372,7 +1377,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                         HideEscapeMenu();
                         ShowScene(_currentSceneId);
                     });
-                    y -= 78f;
+                    y -= buttonGap;
                 }
             }
             else
@@ -1383,16 +1388,159 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     HideEscapeMenu();
                     ShowFlowchart();
                 });
-                y -= 78f;
+                y -= buttonGap;
 
                 if (CanSkipCurrentScene())
                 {
                     AddMenuButton(panel.rectTransform, "Route Menu Skip Button", "넘기기", new Vector2(0f, y), SkipCurrentScene);
-                    y -= 78f;
+                    y -= buttonGap;
                 }
             }
 
             AddMenuButton(panel.rectTransform, "Route Menu Close Button", "CLOSE", new Vector2(0f, y), HideEscapeMenu);
+        }
+
+        private void AddEscapeVolumeControls(RectTransform parent)
+        {
+            var label = WordSentenceClickUi.AddText(
+                "Route Escape Sound Settings Label",
+                parent,
+                "환경설정",
+                28,
+                TextAnchor.MiddleCenter,
+                DeepPink,
+                FontStyle.Bold);
+            label.resizeTextForBestFit = false;
+            WordSentenceClickUi.Center(label.rectTransform, new Vector2(520f, 44f), new Vector2(0f, 244f));
+
+            AddEscapeVolumeControl(
+                parent,
+                "영상 소리",
+                new Vector2(0f, 172f),
+                () => WordSentenceClickAudioSettings.VideoVolume,
+                WordSentenceClickAudioSettings.SetVideoVolume);
+            AddEscapeVolumeControl(
+                parent,
+                "배경음악 소리",
+                new Vector2(0f, 86f),
+                () => WordSentenceClickAudioSettings.BgmVolume,
+                WordSentenceClickAudioSettings.SetBgmVolume);
+            AddEscapeVolumeControl(
+                parent,
+                "효과음 소리",
+                Vector2.zero,
+                () => WordSentenceClickAudioSettings.SfxVolume,
+                WordSentenceClickAudioSettings.SetSfxVolume);
+        }
+
+        private void AddEscapeVolumeControl(
+            RectTransform parent,
+            string label,
+            Vector2 offset,
+            Func<float> getter,
+            Action<float> setter)
+        {
+            var row = WordSentenceClickUi.AddRect("Route Escape " + label + " Row", parent);
+            WordSentenceClickUi.Center(row, new Vector2(700f, 64f), offset);
+
+            var labelText = WordSentenceClickUi.AddText(
+                "Route Escape " + label + " Label",
+                row,
+                label,
+                23,
+                TextAnchor.MiddleLeft,
+                DarkText,
+                FontStyle.Bold);
+            labelText.resizeTextForBestFit = false;
+            WordSentenceClickUi.Center(labelText.rectTransform, new Vector2(190f, 44f), new Vector2(-252f, 0f));
+
+            var sliderRoot = WordSentenceClickUi.AddRect("Route Escape " + label + " Slider", row);
+            WordSentenceClickUi.Center(sliderRoot, new Vector2(340f, 40f), new Vector2(22f, 0f));
+
+            var track = WordSentenceClickUi.AddPillPanel("Route Escape " + label + " Slider Track", sliderRoot, SoftPink);
+            WordSentenceClickUi.Center(track.rectTransform, new Vector2(340f, 14f), Vector2.zero);
+
+            var fillArea = WordSentenceClickUi.AddRect("Route Escape " + label + " Slider Fill Area", sliderRoot);
+            WordSentenceClickUi.Stretch(fillArea, 8f, 8f, 13f, 13f);
+
+            var fill = WordSentenceClickUi.AddPillPanel("Route Escape " + label + " Slider Fill", fillArea, MainPink);
+            WordSentenceClickUi.Stretch(fill.rectTransform, 0f, 0f, 0f, 0f);
+
+            var handleArea = WordSentenceClickUi.AddRect("Route Escape " + label + " Slider Handle Area", sliderRoot);
+            WordSentenceClickUi.Stretch(handleArea, 8f, 8f, 0f, 0f);
+
+            var handle = WordSentenceClickUi.AddCircle("Route Escape " + label + " Slider Handle", handleArea, DeepPink);
+            handle.raycastTarget = true;
+            WordSentenceClickUi.Center(handle.rectTransform, new Vector2(32f, 32f), Vector2.zero);
+
+            var slider = sliderRoot.gameObject.AddComponent<Slider>();
+            slider.minValue = 0f;
+            slider.maxValue = 100f;
+            slider.wholeNumbers = true;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+
+            var inputImage = WordSentenceClickUi.AddPillPanel("Route Escape " + label + " Number Box", row, new Color(1f, 0.98f, 0.99f, 1f));
+            inputImage.raycastTarget = true;
+            WordSentenceClickUi.Center(inputImage.rectTransform, new Vector2(92f, 46f), new Vector2(292f, 0f));
+            var inputOutline = inputImage.gameObject.AddComponent<Outline>();
+            inputOutline.effectColor = BorderColor;
+            inputOutline.effectDistance = new Vector2(2f, -2f);
+
+            var inputText = WordSentenceClickUi.AddText(
+                "Route Escape " + label + " Number Text",
+                inputImage.rectTransform,
+                string.Empty,
+                23,
+                TextAnchor.MiddleCenter,
+                DarkText,
+                FontStyle.Bold);
+            inputText.resizeTextForBestFit = false;
+            WordSentenceClickUi.Stretch(inputText.rectTransform, 10f, 10f, 4f, 4f);
+
+            var input = inputImage.gameObject.AddComponent<InputField>();
+            input.textComponent = inputText;
+            input.contentType = InputField.ContentType.IntegerNumber;
+            input.characterLimit = 3;
+            input.targetGraphic = inputImage;
+
+            var updating = false;
+            void SetPercent(float percent)
+            {
+                var rounded = Mathf.Clamp(Mathf.RoundToInt(percent), 0, 100);
+                updating = true;
+                slider.value = rounded;
+                input.text = rounded.ToString();
+                setter(rounded / 100f);
+                updating = false;
+            }
+
+            slider.onValueChanged.AddListener(value =>
+            {
+                if (!updating)
+                {
+                    SetPercent(value);
+                }
+            });
+
+            input.onEndEdit.AddListener(value =>
+            {
+                if (updating)
+                {
+                    return;
+                }
+
+                if (!int.TryParse(value, out var percent))
+                {
+                    percent = Mathf.RoundToInt(getter() * 100f);
+                }
+
+                SetPercent(percent);
+            });
+
+            SetPercent(getter() * 100f);
         }
 
         private bool CanSkipCurrentScene()
@@ -1738,6 +1886,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ExitRequested?.Invoke();
         }
 
+        private void OnEnable()
+        {
+            WordSentenceClickAudioSettings.Changed += ApplySceneVideoVolume;
+        }
+
+        private void OnDisable()
+        {
+            WordSentenceClickAudioSettings.Changed -= ApplySceneVideoVolume;
+        }
+
         private void OnDestroy()
         {
             ReleaseSceneVideo();
@@ -1751,6 +1909,23 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 Destroy(transform.GetChild(i).gameObject);
             }
+        }
+
+        private void ApplySceneVideoVolume()
+        {
+            if (_sceneVideoPlayer == null)
+            {
+                return;
+            }
+
+            if (!_sceneVideoPlayer.isPrepared || _sceneVideoPlayer.audioTrackCount == 0)
+            {
+                return;
+            }
+
+            var volume = WordSentenceClickAudioSettings.VideoVolume;
+            _sceneVideoPlayer.SetDirectAudioMute(0, volume <= 0.001f);
+            _sceneVideoPlayer.SetDirectAudioVolume(0, volume);
         }
 
         private void ReleaseSceneVideo()
