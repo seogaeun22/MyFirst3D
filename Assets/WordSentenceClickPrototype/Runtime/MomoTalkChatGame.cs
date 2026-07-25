@@ -1,7 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace MyFirst3D.WordSentenceClickPrototype
@@ -26,8 +29,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float BackspaceRepeatInterval = 0.045f;
         private const float HangulInitialRepeatDelay = 0.34f;
         private const float HangulRepeatInterval = 0.075f;
-        private const float ReplyTypingStartDelay = 1f;
-        private const float ReplyTypingDuration = 1.05f;
+        private const float MouseWheelScrollPixels = 180f;
+        private const int SubmitInputSettleFrames = 2;
+        private const string InputPlaceholder = "\uBA54\uC2DC\uC9C0\uB97C \uC785\uB825\uD574\uC8FC\uC138\uC694.";
+        private const string TotalScorePrefsKey = "MomoTalkChat.TotalScore";
+        private const string ReplyCountPrefsKey = "MomoTalkChat.ReplyCount";
+        private const string LastSavedAtPrefsKey = "MomoTalkChat.LastSavedAt";
+
+        [Header("Gemini Chat API")]
+        [SerializeField] private string editorChatEndpointUrl = "http://localhost:3000/api/momo-talk";
+        [SerializeField] private string productionChatEndpointUrl = "https://myfirst3d-voice-score.onrender.com/api/momo-talk";
+        [SerializeField] private bool useProductionEndpointInEditor = true;
+        [SerializeField] private int chatApiTimeoutSeconds = 40;
+        [SerializeField] private string playerName = "\uD604\uBE48";
+        [SerializeField] private float chatDurationSeconds = 60f;
 
         private static readonly Color TalkPink = new Color(0.96f, 0.36f, 0.6f, 1f);
         private static readonly Color TalkPinkDark = new Color(0.88f, 0.2f, 0.47f, 1f);
@@ -42,6 +57,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static Sprite _menuIconSprite;
         private static Sprite _homePhoneSprite;
         private static Sprite _chatPhoneSprite;
+        private static Font _chatTextFont;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetGeneratedSpriteCache()
@@ -57,6 +73,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private readonly List<char> _pendingCharacters = new List<char>();
         private readonly List<Image> _typingDots = new List<Image>();
+        private readonly List<ChatHistoryEntry> _chatHistory = new List<ChatHistoryEntry>();
         private readonly TwoBeolsikHangulComposer _hangulComposer = new TwoBeolsikHangulComposer();
 
         private RectTransform _root;
@@ -73,32 +90,41 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _scrollTrack;
         private RectTransform _scrollHandle;
         private RectTransform _typingIndicatorRow;
+        private Text _statusText;
         private CanvasGroup _homeGroup;
         private CanvasGroup _chatGroup;
         private Text _inputText;
+        private Text _inputPlaceholderText;
         private Image _unreadBadge;
         private Keyboard _subscribedKeyboard;
         private Coroutine _transitionRoutine;
+        private Coroutine _chatRequestRoutine;
         private string _typedCommitted = string.Empty;
         private float _nextMessageTop;
         private float _contentHeight;
         private float _scrollOffset;
         private float _inputScrollOffset;
+        private float _timeRemaining;
+        private float _totalScore;
         private float _backspaceRepeatTimer;
         private float _manualHangulRepeatTimer;
         private bool _draggingMessages;
         private Vector2 _lastDragPosition;
+        private string _queuedSubmitText = string.Empty;
         private int _caretIndex;
         private int _manualHangulRepeatIndex = -1;
-        private float _replyDelayRemaining;
-        private int _pendingReplies;
+        private int _scoredReplyCount;
         private bool _chatOpen;
         private bool _inputFocused;
         private bool _transitioning;
         private bool _replyTypingActive;
+        private bool _awaitingApiReply;
         private bool _manualHangulInputEnabled = true;
         private bool _hasImeSelectedState;
         private bool _lastImeSelectedState;
+        private bool _submitQueued;
+        private bool _timeExpired;
+        private bool _scoreSaved;
 
         private static readonly ManualHangulKeyBinding[] ManualHangulKeys =
         {
@@ -141,11 +167,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void OnDisable()
         {
+            ClearPendingReplyState();
             UnsubscribeKeyboard();
         }
 
         private void OnDestroy()
         {
+            ClearPendingReplyState();
             UnsubscribeKeyboard();
         }
 
@@ -157,10 +185,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_chatOpen)
             {
+                UpdateChatTimer();
                 HandleMessageScroll();
                 ProcessKeyboardInput();
                 UpdateInputDisplay();
                 UpdatePendingReplies();
+                UpdateInputInteractivity();
             }
         }
 
@@ -183,16 +213,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Stretch(_chatScreen, 0f, 0f, 0f, 0f);
             _chatGroup = _chatScreen.gameObject.AddComponent<CanvasGroup>();
 
+            _chatOpen = false;
+            _inputFocused = false;
+            _typedCommitted = string.Empty;
+            _caretIndex = 0;
+            _inputScrollOffset = 0f;
+            _timeRemaining = Mathf.Max(1f, chatDurationSeconds);
+            _totalScore = 0f;
+            _scoredReplyCount = 0;
+            _timeExpired = false;
+            _scoreSaved = false;
+            _chatHistory.Clear();
+            ClearPendingReplyState();
+
             BuildHomeScreen();
             BuildChatScreen();
 
             _chatScreen.gameObject.SetActive(false);
             _chatGroup.alpha = 0f;
-            _chatOpen = false;
-            _inputFocused = false;
-            _caretIndex = 0;
-            _inputScrollOffset = 0f;
-            ClearPendingReplyState();
         }
 
         private void BuildHomeScreen()
@@ -242,7 +280,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _scrollOffset = 0f;
             SetMessageScroll(0f);
 
-            _inputButton = WordSentenceClickUi.AddRect("Message Input Hit Area", _chatScreen);
+            _statusText = WordSentenceClickUi.AddText(
+                "Chat Score Status",
+                _chatScreen,
+                string.Empty,
+                16,
+                TextAnchor.MiddleCenter,
+                TalkPinkDark,
+                FontStyle.Bold);
+            _statusText.font = ChatTextFont;
+            _statusText.resizeTextForBestFit = false;
+            _statusText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _statusText.verticalOverflow = VerticalWrapMode.Truncate;
+            SetAnchor(_statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(270f, 28f), new Vector2(0f, -178f));
+
+            var inputBackground = WordSentenceClickUi.AddPillPanel("Message Input", _chatScreen, Color.white);
+            _inputButton = inputBackground.rectTransform;
             SetAnchor(_inputButton, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(282f, 54f), new Vector2(78f, 70f));
             _inputButton.gameObject.AddComponent<RectMask2D>();
 
@@ -253,15 +306,34 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 18,
                 TextAnchor.MiddleLeft,
                 TextDark);
+            _inputText.font = ChatTextFont;
             _inputText.supportRichText = false;
             _inputText.resizeTextForBestFit = false;
             _inputText.horizontalOverflow = HorizontalWrapMode.Overflow;
             _inputText.verticalOverflow = VerticalWrapMode.Truncate;
+            _inputText.raycastTarget = false;
             _inputTextRect = _inputText.rectTransform;
             SetAnchor(_inputTextRect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(1600f, 42f), new Vector2(18f, 4f));
 
+            var placeholder = WordSentenceClickUi.AddText(
+                "Input Placeholder",
+                _inputButton,
+                InputPlaceholder,
+                18,
+                TextAnchor.MiddleLeft,
+                new Color(0.72f, 0.68f, 0.72f, 1f));
+            placeholder.font = ChatTextFont;
+            placeholder.supportRichText = false;
+            placeholder.resizeTextForBestFit = false;
+            placeholder.horizontalOverflow = HorizontalWrapMode.Overflow;
+            placeholder.verticalOverflow = VerticalWrapMode.Truncate;
+            placeholder.raycastTarget = false;
+            SetAnchor(placeholder.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(1600f, 42f), new Vector2(18f, 4f));
+            _inputPlaceholderText = placeholder;
+
             _sendButton = WordSentenceClickUi.AddRect("Send Button Hit Area", _chatScreen);
             SetAnchor(_sendButton, new Vector2(1f, 0f), new Vector2(0.5f, 0.5f), new Vector2(66f, 66f), new Vector2(-48f, 70f));
+            UpdateStatusText();
             return;
         }
 
@@ -314,9 +386,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _nextMessageTop = 18f;
             _contentHeight = 0f;
             _scrollOffset = 0f;
-            AddMessage(false, "선생님!");
-            AddMessage(true, "응, 가은!");
-            AddMessage(false, "오늘도 잘 부탁드려요!");
+            var openingGaeunLine = "\uC120\uC0DD\uB2D8!";
+            var openingPlayerLine = "\uC751, \uAC00\uC740!";
+            var openingSecondGaeunLine = "\uC624\uB298\uB3C4 \uC798 \uBD80\uD0C1\uB4DC\uB824\uC694!";
+            AddMessage(false, openingGaeunLine);
+            AddHistory("gaeun", openingGaeunLine);
+            AddMessage(true, openingPlayerLine);
+            AddHistory("player", openingPlayerLine);
+            AddMessage(false, openingSecondGaeunLine);
+            AddHistory("gaeun", openingSecondGaeunLine);
 
             var inputBar = WordSentenceClickUi.AddPanel("Chat Input Bar", _chatScreen, new Color(1f, 0.98f, 0.99f, 0.98f));
             WordSentenceClickUi.StretchHorizontalFromBottom(inputBar.rectTransform, 0f, 0f, 0f, ChatInputHeight);
@@ -390,23 +468,52 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
+        private static Font ChatTextFont
+        {
+            get
+            {
+                if (_chatTextFont != null)
+                {
+                    return _chatTextFont;
+                }
+
+                _chatTextFont = Font.CreateDynamicFontFromOSFont(
+                    new[]
+                    {
+                        "Malgun Gothic",
+                        "맑은 고딕",
+                        "Segoe UI",
+                        "Arial"
+                    },
+                    32);
+
+                return _chatTextFont != null ? _chatTextFont : WordSentenceClickUi.Font;
+            }
+        }
+
         private static Sprite LoadPhoneReferenceSprite(string resourcePath)
         {
+            var sprite = Resources.Load<Sprite>(resourcePath);
+            if (sprite != null)
+            {
+                return sprite;
+            }
+
             var texture = Resources.Load<Texture2D>(resourcePath);
             if (texture == null)
             {
                 texture = Texture2D.whiteTexture;
             }
 
-            var sprite = Sprite.Create(
+            var createdSprite = Sprite.Create(
                 texture,
                 new Rect(0f, 0f, texture.width, texture.height),
                 new Vector2(0.5f, 0.5f),
                 100f,
                 0,
                 SpriteMeshType.FullRect);
-            sprite.hideFlags = HideFlags.HideAndDontSave;
-            return sprite;
+            createdSprite.hideFlags = HideFlags.HideAndDontSave;
+            return createdSprite;
         }
 
         private void AddMessage(bool mine, string message)
@@ -456,6 +563,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static void ConfigureBubbleText(Text text)
         {
+            text.font = ChatTextFont;
             text.supportRichText = false;
             text.resizeTextForBestFit = false;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -507,7 +615,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var wheel = Mouse.current.scroll.ReadValue().y;
                 if (Mathf.Abs(wheel) > 0.01f)
                 {
-                    SetMessageScroll(_scrollOffset - wheel * 0.55f);
+                    var wheelSteps = Mathf.Abs(wheel) >= 10f ? wheel / 120f : wheel;
+                    SetMessageScroll(_scrollOffset - wheelSteps * MouseWheelScrollPixels);
                 }
 
                 if (Mouse.current.leftButton.wasPressedThisFrame)
@@ -530,6 +639,38 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var delta = pointerPosition - _lastDragPosition;
             _lastDragPosition = pointerPosition;
             SetMessageScroll(_scrollOffset + delta.y);
+        }
+
+        private void UpdateChatTimer()
+        {
+            if (_scoreSaved || _timeExpired)
+            {
+                UpdateStatusText();
+                return;
+            }
+
+            _timeRemaining = Mathf.Max(0f, _timeRemaining - Time.deltaTime);
+            if (_timeRemaining > 0f)
+            {
+                UpdateStatusText();
+                return;
+            }
+
+            _timeExpired = true;
+            _inputFocused = false;
+            CommitHangulComposition();
+            _typedCommitted = string.Empty;
+            _caretIndex = 0;
+            _inputScrollOffset = 0f;
+            _pendingCharacters.Clear();
+            ResetManualHangulRepeat();
+            UpdateInputDisplay();
+            UpdateStatusText();
+
+            if (!_awaitingApiReply)
+            {
+                SaveFinalScoreAndShowResult();
+            }
         }
 
         private void SetMessageScroll(float value)
@@ -610,7 +751,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (IsClicked(_sendButton, screenPosition))
             {
-                SendCurrentMessage();
+                QueueSubmitCurrentMessage();
             }
         }
 
@@ -627,6 +768,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _pendingCharacters.Clear();
                 ResetManualHangulRepeat();
+                return;
+            }
+
+            if (_submitQueued)
+            {
+                ApplyPendingTextInput(_manualHangulInputEnabled);
                 return;
             }
 
@@ -674,33 +821,72 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 ResetManualHangulRepeat();
             }
 
-            var suppressRepeatedEnglish = _manualHangulInputEnabled &&
-                                          (usedManualHangul || IsAnyManualHangulKeyPressed(keyboard));
-            if (_pendingCharacters.Count > 0)
-            {
-                for (var i = 0; i < _pendingCharacters.Count; i++)
-                {
-                    var character = _pendingCharacters[i];
-                    if (suppressRepeatedEnglish && ShouldSkipTextInputAfterManualHangul(character))
-                    {
-                        continue;
-                    }
-
-                    if (!char.IsControl(character))
-                    {
-                        InsertTextAtCaret(character.ToString());
-                    }
-                }
-
-                if (!suppressRepeatedEnglish)
-                {
-                    _hangulComposer.Reset();
-                }
-            }
+            var suppressTextInputCharacters = _manualHangulInputEnabled;
+            ApplyPendingTextInput(suppressTextInputCharacters);
 
             if (WasSubmitPressed())
             {
-                SendCurrentMessage();
+                QueueSubmitCurrentMessage();
+            }
+
+            _pendingCharacters.Clear();
+        }
+
+        private void QueueSubmitCurrentMessage()
+        {
+            if (_submitQueued || IsReplyInputLocked())
+            {
+                return;
+            }
+
+            _queuedSubmitText = string.Empty;
+            _submitQueued = true;
+
+            StartCoroutine(SubmitCurrentMessageWhenInputSettles());
+        }
+
+        private IEnumerator SubmitCurrentMessageWhenInputSettles()
+        {
+            for (var i = 0; i < SubmitInputSettleFrames; i++)
+            {
+                yield return null;
+            }
+
+            ApplyPendingTextInput(_manualHangulInputEnabled);
+            CommitHangulComposition();
+            _queuedSubmitText = GetLiveInputText();
+
+            var submitText = _queuedSubmitText;
+            _queuedSubmitText = string.Empty;
+            _submitQueued = false;
+            SendCurrentMessage(submitText);
+        }
+
+        private void ApplyPendingTextInput(bool suppressTextInputCharacters)
+        {
+            if (_pendingCharacters.Count <= 0)
+            {
+                return;
+            }
+
+            for (var i = 0; i < _pendingCharacters.Count; i++)
+            {
+                var character = _pendingCharacters[i];
+                if (suppressTextInputCharacters && ShouldSkipTextInputAfterManualHangul(character))
+                {
+                    continue;
+                }
+
+                if (!char.IsControl(character))
+                {
+                    CommitHangulComposition();
+                    InsertTextAtCaret(character.ToString());
+                }
+            }
+
+            if (!suppressTextInputCharacters)
+            {
+                _hangulComposer.Reset();
             }
 
             _pendingCharacters.Clear();
@@ -902,67 +1088,285 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _caretIndex = GetCaretIndexAtInputX(_typedCommitted, x);
         }
 
-        private void SendCurrentMessage()
+        private void SendCurrentMessage(string submitText = null)
         {
-            var liveText = GetLiveInputText().Trim();
-            if (string.IsNullOrEmpty(liveText))
+            if (_timeExpired || _scoreSaved)
             {
                 return;
             }
 
+            var liveText = (submitText ?? GetLiveInputText()).Trim();
+            if (string.IsNullOrEmpty(liveText))
+            {
+                if (!_timeExpired && !_scoreSaved)
+                {
+                    FocusMessageInput();
+                }
+
+                return;
+            }
+
             AddMessage(true, liveText);
+            AddHistory("player", liveText);
             _typedCommitted = string.Empty;
             _caretIndex = 0;
             _inputScrollOffset = 0f;
             _hangulComposer.Reset();
-            _pendingReplies++;
-            if (_replyDelayRemaining <= 0f)
-            {
-                _replyDelayRemaining = ReplyTypingStartDelay;
-            }
+            _awaitingApiReply = true;
+            _replyTypingActive = true;
+            _inputFocused = false;
+            ShowTypingIndicator();
+            UpdateStatusText();
+            _chatRequestRoutine = StartCoroutine(RequestGaeunReply(liveText));
 
             UpdateInputDisplay();
         }
 
         private void UpdatePendingReplies()
         {
-            if (_pendingReplies <= 0)
+            if (_replyTypingActive)
             {
-                RemoveTypingIndicator();
-                _replyTypingActive = false;
-                return;
+                AnimateTypingIndicator();
             }
-
-            _replyDelayRemaining -= Time.deltaTime;
-            if (_replyDelayRemaining > 0f)
-            {
-                if (_replyTypingActive)
-                {
-                    AnimateTypingIndicator();
-                }
-
-                return;
-            }
-
-            if (!_replyTypingActive)
-            {
-                ShowTypingIndicator();
-                _replyTypingActive = true;
-                _replyDelayRemaining = ReplyTypingDuration;
-                return;
-            }
-
-            RemoveTypingIndicator();
-            AddMessage(false, ".");
-            _pendingReplies--;
-            _replyTypingActive = false;
-            _replyDelayRemaining = _pendingReplies > 0 ? ReplyTypingStartDelay : 0f;
-            UpdateInputDisplay();
         }
 
         private bool IsReplyInputLocked()
         {
-            return _pendingReplies > 0 || _replyTypingActive || _typingIndicatorRow != null;
+            return _awaitingApiReply || _timeExpired || _scoreSaved || _replyTypingActive || _typingIndicatorRow != null;
+        }
+
+        private IEnumerator RequestGaeunReply(string playerMessage)
+        {
+            var endpointUrl = ResolveChatEndpointUrl();
+            if (string.IsNullOrWhiteSpace(endpointUrl))
+            {
+                HandleGaeunReplyError("Momo Talk endpoint URL is not configured.");
+                yield break;
+            }
+
+            var request = new MomoTalkChatRequest
+            {
+                playerName = string.IsNullOrWhiteSpace(playerName) ? "\uD604\uBE48" : playerName.Trim(),
+                message = playerMessage,
+                totalScore = _totalScore,
+                history = BuildRecentHistory()
+            };
+            var body = Encoding.UTF8.GetBytes(JsonUtility.ToJson(request));
+
+            using (var unityRequest = new UnityWebRequest(endpointUrl, UnityWebRequest.kHttpVerbPOST))
+            {
+                unityRequest.uploadHandler = new UploadHandlerRaw(body);
+                unityRequest.downloadHandler = new DownloadHandlerBuffer();
+                unityRequest.timeout = Mathf.Max(1, chatApiTimeoutSeconds);
+                unityRequest.SetRequestHeader("Content-Type", "application/json");
+
+                yield return unityRequest.SendWebRequest();
+
+                if (unityRequest.result != UnityWebRequest.Result.Success)
+                {
+                    HandleGaeunReplyError(BuildRequestError(unityRequest));
+                    yield break;
+                }
+
+                MomoTalkChatResponse response;
+                try
+                {
+                    response = JsonUtility.FromJson<MomoTalkChatResponse>(unityRequest.downloadHandler.text);
+                }
+                catch (Exception exception)
+                {
+                    HandleGaeunReplyError("Failed to parse Momo Talk response: " + exception.Message + "\n" + unityRequest.downloadHandler.text);
+                    yield break;
+                }
+
+                HandleGaeunReply(response);
+            }
+        }
+
+        private string ResolveChatEndpointUrl()
+        {
+#if UNITY_EDITOR
+            if (useProductionEndpointInEditor && !string.IsNullOrWhiteSpace(productionChatEndpointUrl))
+            {
+                return productionChatEndpointUrl;
+            }
+
+            return editorChatEndpointUrl;
+#else
+            return productionChatEndpointUrl;
+#endif
+        }
+
+        private static string BuildRequestError(UnityWebRequest request)
+        {
+            var body = request.downloadHandler != null ? request.downloadHandler.text : string.Empty;
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                return request.responseCode > 0
+                    ? request.responseCode + ": " + request.error
+                    : request.error;
+            }
+
+            return request.responseCode + ": " + request.error + "\n" + body;
+        }
+
+        private ChatHistoryEntry[] BuildRecentHistory()
+        {
+            var take = Mathf.Min(12, _chatHistory.Count);
+            var result = new ChatHistoryEntry[take];
+            var start = _chatHistory.Count - take;
+            for (var i = 0; i < take; i++)
+            {
+                var entry = _chatHistory[start + i];
+                result[i] = new ChatHistoryEntry
+                {
+                    role = entry.role,
+                    text = entry.text
+                };
+            }
+
+            return result;
+        }
+
+        private void AddHistory(string role, string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            _chatHistory.Add(new ChatHistoryEntry
+            {
+                role = role,
+                text = text.Trim()
+            });
+
+            while (_chatHistory.Count > 20)
+            {
+                _chatHistory.RemoveAt(0);
+            }
+        }
+
+        private void HandleGaeunReply(MomoTalkChatResponse response)
+        {
+            _chatRequestRoutine = null;
+            RemoveTypingIndicator();
+            _awaitingApiReply = false;
+            _replyTypingActive = false;
+
+            var score = Mathf.Clamp(response != null ? response.score : 0f, 0f, 10f);
+            var reply = response != null && response.reply != null ? response.reply.Trim() : string.Empty;
+            if (string.IsNullOrEmpty(reply))
+            {
+                reply = BuildFallbackReply(score);
+            }
+
+            _totalScore += score;
+            _scoredReplyCount++;
+            SaveCurrentScore();
+
+            AddMessage(false, reply);
+            AddHistory("gaeun", reply);
+            UpdateStatusText();
+
+            if (_timeExpired)
+            {
+                SaveFinalScoreAndShowResult();
+                return;
+            }
+
+            FocusMessageInput();
+        }
+
+        private void HandleGaeunReplyError(string error)
+        {
+            _chatRequestRoutine = null;
+            Debug.LogError("Momo Talk API failed: " + error, this);
+            RemoveTypingIndicator();
+            _awaitingApiReply = false;
+            _replyTypingActive = false;
+            AddMessage(false, "\uC557, \uC7A0\uAE50 \uC5F0\uACB0\uC774 \uBD88\uC548\uC815\uD55C \uAC83 \uAC19\uC544\uC694. \uB2E4\uC2DC \uB9D0\uD574\uC904\uB798\uC694?");
+            UpdateStatusText();
+
+            if (_timeExpired)
+            {
+                SaveFinalScoreAndShowResult();
+                return;
+            }
+
+            FocusMessageInput();
+        }
+
+        private static string BuildFallbackReply(float score)
+        {
+            if (score >= 7.5f)
+            {
+                return "\uC624, \uC88B\uC740\uB370\uC694? \uADF8 \uBC29\uD5A5 \uC7AC\uBC0C\uC744 \uAC83 \uAC19\uC544\uC694!! \uC870\uAE08\uB9CC \uB354 \uB4E4\uB824\uC8FC\uC138\uC694.";
+            }
+
+            if (score >= 4.5f)
+            {
+                return "\uC544~ \uBB34\uC2A8 \uB290\uB08C\uC778\uC9C0\uB294 \uC54C \uAC83 \uAC19\uC544\uC694. \uC870\uAE08\uB9CC \uB354 \uC598\uAE30\uD574\uBCFC\uAE4C\uC694?";
+            }
+
+            return "\uC557... \uADF8\uAC74 \uC870\uAE08 \uBD80\uB2F4\uC2A4\uB7EC\uC6CC\uC694. \uB2E4\uB978 \uC774\uC57C\uAE30 \uD574\uBCFC\uAE4C\uC694?";
+        }
+
+        private void SaveCurrentScore()
+        {
+            PlayerPrefs.SetFloat(TotalScorePrefsKey, _totalScore);
+            PlayerPrefs.SetInt(ReplyCountPrefsKey, _scoredReplyCount);
+            PlayerPrefs.Save();
+        }
+
+        private void SaveFinalScoreAndShowResult()
+        {
+            if (_scoreSaved)
+            {
+                return;
+            }
+
+            _scoreSaved = true;
+            _awaitingApiReply = false;
+            _replyTypingActive = false;
+            RemoveTypingIndicator();
+            SaveCurrentScore();
+            PlayerPrefs.SetString(LastSavedAtPrefsKey, DateTime.UtcNow.ToString("O"));
+            PlayerPrefs.Save();
+            AddMessage(false, string.Format("\uC2DC\uAC04 \uB05D\uB0AC\uC5B4\uC694! \uC9C0\uAE08\uAE4C\uC9C0 \uB300\uD654 \uC810\uC218\uB294 {0:0.0}\uC810\uC774\uC5D0\uC694.", _totalScore));
+            UpdateStatusText();
+        }
+
+        private void UpdateStatusText()
+        {
+            if (_statusText == null)
+            {
+                return;
+            }
+
+            if (_scoreSaved)
+            {
+                _statusText.text = string.Format("\uC800\uC7A5\uB428 - \uCD1D\uC810 {0:0.0}", _totalScore);
+                return;
+            }
+
+            var seconds = Mathf.CeilToInt(Mathf.Max(0f, _timeRemaining));
+            _statusText.text = string.Format("{0:00}\uCD08 - \uCD1D\uC810 {1:0.0}", seconds, _totalScore);
+        }
+
+        private void UpdateInputInteractivity()
+        {
+            var canType = _chatOpen && !_transitioning && !_submitQueued && !IsReplyInputLocked();
+            if (canType && _inputFocused)
+            {
+                UpdateInputDisplay();
+            }
+        }
+
+        private void FocusMessageInput()
+        {
+            _inputFocused = true;
+            UpdateInputDisplay();
         }
 
         private void ShowTypingIndicator()
@@ -1022,9 +1426,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ClearPendingReplyState()
         {
-            _pendingReplies = 0;
-            _replyDelayRemaining = 0f;
+            if (_chatRequestRoutine != null)
+            {
+                StopCoroutine(_chatRequestRoutine);
+                _chatRequestRoutine = null;
+            }
+
+            _awaitingApiReply = false;
             _replyTypingActive = false;
+            _submitQueued = false;
+            _queuedSubmitText = string.Empty;
             _pendingCharacters.Clear();
             ResetManualHangulRepeat();
             RemoveTypingIndicator();
@@ -1038,6 +1449,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             var liveText = GetLiveInputText();
+            if (_inputPlaceholderText != null)
+            {
+                _inputPlaceholderText.gameObject.SetActive(string.IsNullOrEmpty(liveText));
+            }
+
             if (string.IsNullOrEmpty(liveText))
             {
                 _inputText.text = string.Empty;
@@ -1161,6 +1577,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chatOpen = true;
             _inputFocused = true;
             _transitioning = false;
+            UpdateInputInteractivity();
+            FocusMessageInput();
             if (_unreadBadge != null)
             {
                 _unreadBadge.gameObject.SetActive(false);
@@ -1372,6 +1790,29 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static bool IsSpriteUsable(Sprite sprite)
         {
             return sprite != null && sprite.texture != null;
+        }
+
+        [Serializable]
+        private sealed class MomoTalkChatRequest
+        {
+            public string playerName;
+            public string message;
+            public float totalScore;
+            public ChatHistoryEntry[] history;
+        }
+
+        [Serializable]
+        private sealed class MomoTalkChatResponse
+        {
+            public float score;
+            public string reply;
+        }
+
+        [Serializable]
+        private sealed class ChatHistoryEntry
+        {
+            public string role;
+            public string text;
         }
 
         private delegate void HeaderIconPainter(Color[] pixels, int size);

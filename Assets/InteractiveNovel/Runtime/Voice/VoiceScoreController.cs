@@ -107,7 +107,7 @@ namespace MyFirst3D.InteractiveNovel.Voice
             Completed?.Invoke(result);
 
             Debug.Log(
-                $"Voice score completed. transcript='{result.transcript}', score={result.score:0.0}, reason='{result.reason}'",
+                $"Voice score completed. score={result.score:0.0}",
                 this);
         }
 

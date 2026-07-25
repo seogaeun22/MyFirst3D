@@ -5,7 +5,7 @@ Local server for testing Gemini AI scoring.
 Unity can run speech-to-text locally, then send the transcript and scene
 context to this server. The server scores the player's free-form line and
 returns JSON. This server does not perform speech-to-text in the current Unity
-flow; it only exposes `/api/text-score`.
+flow; it exposes `/api/text-score` and `/api/momo-talk`.
 
 ## Setup
 
@@ -15,12 +15,24 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Open `.env` and set:
+Open `.env` and set one authentication method.
+
+API key:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3-flash-preview
 ```
+
+Service account JSON:
+
+```env
+GEMINI_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"..."}
+GEMINI_MODEL=gemini-3-flash-preview
+```
+
+Do not commit real credentials. If a service account private key was shared in
+chat or source control, delete that key in Google Cloud and create a new one.
 
 ## Run
 
@@ -58,10 +70,35 @@ Expected response shape:
 
 ```json
 {
-  "sceneId": "night_walk_01",
-  "transcript": "I will tell you when I am stuck. I will try not to solve everything alone.",
-  "score": 8.4,
-  "reason": "The line accepts Gaeun's advice and fits the current situation well."
+  "score": 8.4
+}
+```
+
+Momo Talk chatbot endpoint:
+
+```powershell
+$body = @{
+  playerName = "현빈"
+  message = "가은씨 오늘 기획 같이 정리해볼까요?"
+  totalScore = 0
+  history = @(
+    @{ role = "gaeun"; text = "오늘도 잘 부탁드려요!" }
+  )
+} | ConvertTo-Json -Depth 8
+
+Invoke-RestMethod `
+  -Uri http://localhost:3000/api/momo-talk `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+Expected response shape:
+
+```json
+{
+  "score": 8.1,
+  "reply": "좋아요! 그럼 큰 흐름부터 같이 잡아볼까요?"
 }
 ```
 
