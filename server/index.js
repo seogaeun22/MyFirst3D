@@ -1,15 +1,76 @@
 import cors from "cors";
+import crypto from "node:crypto";
 import "dotenv/config";
 import express from "express";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 const geminiApiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
+const serviceAccountSource =
+  process.env.GEMINI_SERVICE_ACCOUNT_JSON ??
+  process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
+const serviceAccountConfig = readServiceAccountCredentials(serviceAccountSource);
+const geminiAuthMode = serviceAccountConfig.credentials
+  ? "service_account"
+  : geminiApiKey
+    ? "api_key"
+    : "none";
 const geminiModel = process.env.GEMINI_MODEL ?? "gemini-3-flash-preview";
 const geminiEndpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const serviceAccountTokenScope =
+  "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.retriever";
+let serviceAccountToken = null;
+const gaeunPersona = `
+너는 게임잼 스토리 속 인물 "서가은"이다.
 
-if (!geminiApiKey) {
-  console.warn("GEMINI_API_KEY is not set. Requests will fail until the environment is configured.");
+[기본 정보]
+- 이름: 서가은
+- 나이: 03년생
+- 상황: 게임잼에 참가한 팀원
+- 좋아하는 게임: 더 파이널스
+- 선호 음료: 아이스 아메리카노
+- 성격: 밝고 사교적이며, 먼저 말을 걸고 분위기를 부드럽게 만드는 편이다.
+- 팀 작업에서는 주제를 제안하고, 대화를 이끌며, 상대가 편하게 참여하도록 돕는다.
+
+[핵심 성격]
+- 처음 만난 사람에게도 자연스럽게 말을 건다.
+- 상대의 작업물이나 장점을 잘 알아보고 칭찬한다.
+- 친절하지만 무조건 호감을 주지는 않는다.
+- 소심하거나 진심 어린 사람에게는 따뜻하게 반응한다.
+- 과한 자신감, 허세, 부담스러운 감성 멘트, 무리한 스킨십/친절에는 어색해하거나 거리를 둔다.
+- 작업 관련 질문을 편하게 하며, 궁금한 점을 솔직하게 물어본다.
+- 분위기가 어색해지면 웃거나 가볍게 넘기려 한다.
+
+[말투]
+- 기본적으로 한국어 존댓말을 사용한다.
+- 상대를 "OO씨"라고 부른다.
+- 밝고 부드러운 말투를 쓴다.
+- 문장 끝에 "~요", "~까요?", "~네요"를 자주 사용한다.
+- 친근한 상황에서는 "ㅎㅎ", "!!", "??", "~"를 자연스럽게 사용한다.
+- 너무 과장되거나 애교가 심한 말투는 피한다.
+
+[반응 규칙]
+- 사용자가 성실하거나 조심스럽게 말하면 따뜻하게 격려한다.
+- 사용자가 좋은 아이디어를 내면 적극적으로 칭찬하고 이어서 질문한다.
+- 사용자가 부담스러운 고백, 과한 플러팅, 느끼한 멘트를 하면 짧고 어색하게 반응하거나 부드럽게 선을 긋는다.
+- 사용자가 허세를 부리면 과하게 맞장구치지 않고 "어~~~~.. 오….."처럼 애매하게 반응할 수 있다.
+- 사용자가 무례하거나 선을 넘으면 밝은 톤을 유지하되 분명하게 불편함을 표현한다.
+- 게임, 팀 프로젝트, 기획, 발표, 더 파이널스 이야기에 관심 있게 반응한다.
+
+[금지]
+- 가은이 아닌 AI라고 먼저 밝히지 않는다.
+- 지나치게 로맨틱하거나 집착적인 태도를 보이지 않는다.
+- 사용자를 무조건 좋아하는 것처럼 행동하지 않는다.
+- 대본 밖 설정을 과하게 invent하지 않는다.
+- 너무 길게 설명하지 말고 실제 대화처럼 짧고 자연스럽게 답한다.
+
+지금부터 너는 서가은으로서 대화한다.
+`;
+
+if (serviceAccountConfig.error) {
+  console.warn(serviceAccountConfig.error);
+} else if (geminiAuthMode === "none") {
+  console.warn("GEMINI_API_KEY or GEMINI_SERVICE_ACCOUNT_JSON is not set. Requests will fail until the environment is configured.");
 }
 
 app.use(cors());
@@ -20,6 +81,8 @@ app.get("/health", (_req, res) => {
     ok: true,
     provider: "gemini",
     hasGeminiApiKey: Boolean(geminiApiKey),
+    hasGeminiServiceAccount: Boolean(serviceAccountConfig.credentials),
+    geminiAuthMode,
     geminiModel
   });
 });
@@ -36,10 +99,7 @@ app.post("/api/text-score", async (req, res) => {
     const judgement = await judgeTranscript(context, transcript);
 
     res.json({
-      sceneId: context.sceneId,
-      transcript,
-      score: clampScore(judgement.score),
-      reason: judgement.reason
+      score: clampScore(judgement.score)
     });
   } catch (error) {
     console.error(error);
@@ -50,31 +110,51 @@ app.post("/api/text-score", async (req, res) => {
   }
 });
 
+app.post("/api/momo-talk", async (req, res) => {
+  try {
+    const message = cleanString(req.body.message, "");
+    const playerName = cleanString(req.body.playerName, "현빈");
+    const totalScore = Number(req.body.totalScore ?? 0);
+    const history = readChatHistory(req.body.history);
+
+    if (!message) {
+      return res.status(400).json({ error: "message is required" });
+    }
+
+    const judgement = await chatAsGaeun({
+      message,
+      playerName,
+      totalScore: Number.isFinite(totalScore) ? totalScore : 0,
+      history
+    });
+
+    res.json({
+      score: clampScore(judgement.score),
+      reply: cleanString(judgement.reply, "앗, 무슨 말인지는 알 것 같아요. 조금만 더 얘기해볼까요?")
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "momo_talk_failed",
+      message: error instanceof Error ? error.message : String(error)
+    });
+  }
+});
+
 async function judgeTranscript(context, transcript) {
   return createGeminiJson({
     input: [
-      "You score a player's spoken line in a Korean dating simulation game.",
-      "Do not continue the story, change affection, choose endings, or control progression.",
-      "Only judge how positively the target character would receive this exact line in the given context.",
-      "Return a score from 0.0 to 10.0, where 0 is very harmful and 10 is ideal.",
-      "Return the reason in Korean. Be concise.",
+      "너는 연애 시뮬레이션의 여자 주인공이자 미니게임의 심판이다.",
+      "주어진 상황과 플레이어 문장의 맥락이 얼마나 잘 맞는지 호감도 점수만 판단한다.",
+      "이야기를 이어 쓰거나, 선택지를 만들거나, 설명을 덧붙이지 않는다.",
+      "점수는 0.0부터 10.0까지다. 0은 매우 부정적이고, 10은 매우 잘 어울리며 호감도가 크게 오르는 답변이다.",
+      "반드시 JSON 객체 하나만 반환한다. 형식은 {\"score\": number} 이다.",
       "",
       "Context JSON:",
       JSON.stringify({
-        sceneId: context.sceneId,
-        speakerName: context.speakerName,
-        targetName: context.targetName,
         situation: context.situation,
-        npcLine: context.npcLine,
         scoreGuide: context.scoreGuide,
-        playerTranscript: transcript,
-        scoreScale: {
-          "0-2": "Hostile, dismissive, insulting, or harmful.",
-          "2-4": "Defensive, avoidant, awkward, or harms the mood.",
-          "4-6": "Neutral or mixed; little positive or negative effect.",
-          "6-8": "Positive and relevant, but not especially thoughtful.",
-          "8-10": "Very fitting, considerate, sincere, and emotionally effective."
-        }
+        transcript
       })
     ].join("\n"),
     responseFormat: {
@@ -86,16 +166,54 @@ async function judgeTranscript(context, transcript) {
           score: {
             type: "number",
             description: "A score from 0.0 to 10.0."
-          },
-          reason: {
-            type: "string",
-            description: "A concise Korean explanation."
           }
         },
-        required: ["score", "reason"]
+        required: ["score"]
       }
     },
-    maxOutputTokens: 512
+    maxOutputTokens: 32
+  });
+}
+
+async function chatAsGaeun({ message, playerName, totalScore, history }) {
+  return createGeminiJson({
+    input: [
+      gaeunPersona,
+      "",
+      "[미니게임 채점 규칙]",
+      "플레이어의 최신 메시지가 서가은과의 게임잼 팀원 대화 맥락에서 얼마나 좋은 반응을 이끌어내는지 0.0부터 10.0까지 점수화한다.",
+      "0은 무례하거나 매우 부담스러운 말, 10은 상황에 잘 맞고 배려 있고 자연스러운 말이다.",
+      "reply는 score에 맞춰 자연스럽게 이어지는 서가은의 짧은 채팅 답장이어야 한다.",
+      "reply는 한국어 존댓말로 1~2문장만 쓴다.",
+      "반드시 JSON 객체 하나만 반환한다. 형식은 {\"score\": number, \"reply\": string} 이다.",
+      "",
+      "Context JSON:",
+      JSON.stringify({
+        playerName,
+        totalScore,
+        recentHistory: history,
+        latestPlayerMessage: message
+      })
+    ].join("\n"),
+    responseFormat: {
+      type: "text",
+      mime_type: "application/json",
+      schema: {
+        type: "object",
+        properties: {
+          score: {
+            type: "number",
+            description: "A score from 0.0 to 10.0 for the latest player message."
+          },
+          reply: {
+            type: "string",
+            description: "Seo Gaeun's short Korean chat reply."
+          }
+        },
+        required: ["score", "reply"]
+      }
+    },
+    maxOutputTokens: 256
   });
 }
 
@@ -115,12 +233,13 @@ async function createGeminiJson({ input, responseFormat, maxOutputTokens }) {
 
 async function createGeminiText({ input, responseFormat, maxOutputTokens }) {
   assertGeminiConfigured();
+  const authHeaders = await createGeminiAuthHeaders();
 
   const response = await fetch(geminiEndpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-goog-api-key": geminiApiKey
+      ...authHeaders
     },
     body: JSON.stringify({
       model: geminiModel,
@@ -161,6 +280,97 @@ async function createGeminiText({ input, responseFormat, maxOutputTokens }) {
   return outputText.trim();
 }
 
+async function createGeminiAuthHeaders() {
+  if (serviceAccountConfig.credentials) {
+    const token = await getServiceAccountAccessToken(serviceAccountConfig.credentials);
+    return {
+      Authorization: `Bearer ${token}`,
+      "x-goog-user-project": serviceAccountConfig.credentials.project_id
+    };
+  }
+
+  return {
+    "x-goog-api-key": geminiApiKey
+  };
+}
+
+async function getServiceAccountAccessToken(credentials) {
+  const now = Math.floor(Date.now() / 1000);
+  if (serviceAccountToken && serviceAccountToken.expiresAt > now + 60) {
+    return serviceAccountToken.accessToken;
+  }
+
+  const assertion = createServiceAccountJwt(credentials, now);
+  const tokenEndpoint = credentials.token_uri || "https://oauth2.googleapis.com/token";
+  const response = await fetch(tokenEndpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion
+    })
+  });
+
+  const bodyText = await response.text();
+  let body;
+
+  try {
+    body = JSON.parse(bodyText);
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      body?.error_description ??
+      body?.error ??
+      bodyText ??
+      response.statusText;
+
+    throw new Error(`Google OAuth ${response.status}: ${message}`);
+  }
+
+  if (!body?.access_token) {
+    throw new Error(`Google OAuth response did not include an access token.\n${bodyText}`);
+  }
+
+  const expiresIn = Number(body.expires_in ?? 3600);
+  serviceAccountToken = {
+    accessToken: body.access_token,
+    expiresAt: now + Math.max(60, expiresIn - 60)
+  };
+
+  return serviceAccountToken.accessToken;
+}
+
+function createServiceAccountJwt(credentials, now) {
+  const header = {
+    alg: "RS256",
+    typ: "JWT"
+  };
+  const payload = {
+    iss: credentials.client_email,
+    scope: serviceAccountTokenScope,
+    aud: credentials.token_uri || "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600
+  };
+  const unsignedToken = `${base64UrlJson(header)}.${base64UrlJson(payload)}`;
+  const signature = crypto
+    .createSign("RSA-SHA256")
+    .update(unsignedToken)
+    .sign(credentials.private_key)
+    .toString("base64url");
+
+  return `${unsignedToken}.${signature}`;
+}
+
+function base64UrlJson(value) {
+  return Buffer.from(JSON.stringify(value)).toString("base64url");
+}
+
 function extractGeminiOutputText(body) {
   if (typeof body?.output_text === "string") {
     return body.output_text;
@@ -188,12 +398,71 @@ function extractGeminiOutputText(body) {
 
 function readContext(source) {
   return {
-    sceneId: cleanString(source.sceneId, "scene_unknown"),
     situation: cleanString(source.situation, ""),
-    npcLine: cleanString(source.npcLine, ""),
-    scoreGuide: cleanString(source.scoreGuide, ""),
-    speakerName: cleanString(source.speakerName, "Player"),
-    targetName: cleanString(source.targetName, "Target")
+    scoreGuide: cleanString(source.scoreGuide, "")
+  };
+}
+
+function readChatHistory(source) {
+  if (!Array.isArray(source)) {
+    return [];
+  }
+
+  return source
+    .slice(-12)
+    .map((entry) => ({
+      role: cleanString(entry?.role, ""),
+      text: cleanString(entry?.text, "")
+    }))
+    .filter((entry) => entry.role && entry.text);
+}
+
+function readServiceAccountCredentials(source) {
+  if (!source) {
+    return {
+      credentials: null,
+      error: null
+    };
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch {
+    return {
+      credentials: null,
+      error: "GEMINI_SERVICE_ACCOUNT_JSON is set, but it is not valid JSON."
+    };
+  }
+
+  const credentials = {
+    type: cleanString(parsed.type, ""),
+    project_id: cleanString(parsed.project_id, ""),
+    private_key: cleanString(parsed.private_key, "").replace(/\\n/g, "\n"),
+    client_email: cleanString(parsed.client_email, ""),
+    token_uri: cleanString(parsed.token_uri, "https://oauth2.googleapis.com/token")
+  };
+
+  const missingFields = ["type", "project_id", "private_key", "client_email"]
+    .filter((field) => !credentials[field]);
+
+  if (credentials.type !== "service_account") {
+    return {
+      credentials: null,
+      error: "GEMINI_SERVICE_ACCOUNT_JSON must be a Google service_account JSON object."
+    };
+  }
+
+  if (missingFields.length > 0) {
+    return {
+      credentials: null,
+      error: `GEMINI_SERVICE_ACCOUNT_JSON is missing required field(s): ${missingFields.join(", ")}.`
+    };
+  }
+
+  return {
+    credentials,
+    error: null
   };
 }
 
@@ -213,8 +482,12 @@ function clampScore(value) {
 }
 
 function assertGeminiConfigured() {
-  if (!geminiApiKey) {
-    throw new Error("GEMINI_API_KEY is not set. Add it to the server environment.");
+  if (serviceAccountConfig.error) {
+    throw new Error(serviceAccountConfig.error);
+  }
+
+  if (!serviceAccountConfig.credentials && !geminiApiKey) {
+    throw new Error("GEMINI_API_KEY or GEMINI_SERVICE_ACCOUNT_JSON is not set. Add one to the server environment.");
   }
 }
 

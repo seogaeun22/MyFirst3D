@@ -20,8 +20,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private RectTransform _root;
         private RectTransform _meterFill;
+        private Image _meterFillImage;
         private Text _statusText;
         private Text _countdownText;
+        private Text _rankText;
         private Text _currentDbText;
         private Text _maxDbText;
         private Text _resultText;
@@ -134,7 +136,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             WordSentenceClickUi.Stretch(_root, 0f, 0f, 0f, 0f);
 
-            var background = WordSentenceClickUi.AddPanel("Background", _root, new Color(0.08f, 0.045f, 0.07f, 1f));
+            var background = WordSentenceClickUi.AddPanel("Background", _root, WordSentenceClickUi.Ink);
             WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
             var title = WordSentenceClickUi.AddText(
@@ -143,7 +145,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "\uc0ac\ub791\ud574!!",
                 82,
                 TextAnchor.MiddleCenter,
-                new Color(1f, 0.78f, 0.9f, 1f),
+                new Color(0.79f, 0.09f, 0.33f, 1f),
                 FontStyle.Bold);
             WordSentenceClickUi.Center(title.rectTransform, new Vector2(960f, 120f), new Vector2(0f, 268f));
 
@@ -167,10 +169,21 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             WordSentenceClickUi.Center(_countdownText.rectTransform, new Vector2(520f, 150f), new Vector2(0f, 32f));
 
-            var meterFrame = WordSentenceClickUi.AddPanel("Decibel Meter", _root, new Color(0.15f, 0.13f, 0.17f, 1f));
+            _rankText = WordSentenceClickUi.AddText(
+                "Shout Rank",
+                _root,
+                "준비",
+                42,
+                TextAnchor.MiddleCenter,
+                new Color(0.9f, 0.2f, 0.43f, 1f),
+                FontStyle.Bold);
+            WordSentenceClickUi.Center(_rankText.rectTransform, new Vector2(860f, 64f), new Vector2(0f, -54f));
+
+            var meterFrame = WordSentenceClickUi.AddRoundedPanel("Decibel Meter", _root, new Color(1f, 0.89f, 0.93f, 1f));
             WordSentenceClickUi.Center(meterFrame.rectTransform, new Vector2(MeterWidth, 62f), new Vector2(0f, -112f));
 
-            var meterFillImage = WordSentenceClickUi.AddPanel("Decibel Meter Fill", meterFrame.rectTransform, new Color(1f, 0.22f, 0.48f, 1f));
+            var meterFillImage = WordSentenceClickUi.AddRoundedPanel("Decibel Meter Fill", meterFrame.rectTransform, new Color(0.9f, 0.2f, 0.43f, 1f));
+            _meterFillImage = meterFillImage;
             _meterFill = meterFillImage.rectTransform;
             _meterFill.anchorMin = new Vector2(0f, 0.5f);
             _meterFill.anchorMax = new Vector2(0f, 0.5f);
@@ -194,7 +207,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 string.Empty,
                 34,
                 TextAnchor.MiddleCenter,
-                new Color(1f, 0.78f, 0.22f, 1f),
+                new Color(0.79f, 0.09f, 0.33f, 1f),
                 FontStyle.Bold);
             WordSentenceClickUi.Center(_maxDbText.rectTransform, new Vector2(1000f, 64f), new Vector2(0f, -258f));
 
@@ -204,10 +217,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "3\ucd08 \ub3d9\uc548 Windows \uae30\ubcf8 \ub9c8\uc774\ud06c\uc5d0 \ub300\uace0 \uc678\uccd0.",
                 22,
                 TextAnchor.MiddleCenter,
-                new Color(0.86f, 0.86f, 0.9f, 1f));
+                new Color(0.56f, 0.5f, 0.54f, 1f));
             WordSentenceClickUi.Center(hint.rectTransform, new Vector2(1200f, 48f), new Vector2(0f, -344f));
 
-            var resultImage = WordSentenceClickUi.AddPanel("Result Panel", _root, new Color(0.035f, 0.025f, 0.04f, 0.94f));
+            var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(780f, 310f), Vector2.zero);
             _resultPanel.SetActive(false);
@@ -268,6 +281,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (_countdownText != null)
             {
                 _countdownText.text = Mathf.Max(0f, _remainingTime).ToString("0.0");
+                var countdownPulse = 1f + Mathf.Clamp01(_currentGameDb / 100f) * 0.08f;
+                _countdownText.rectTransform.localScale = new Vector3(countdownPulse, countdownPulse, 1f);
             }
 
             if (_currentDbText != null)
@@ -280,6 +295,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _maxDbText.text = "\ucd5c\uace0 " + _maxGameDb.ToString("0.0") + " dB";
             }
 
+            if (_rankText != null)
+            {
+                _rankText.text = GetShoutRank(_maxGameDb);
+                _rankText.color = GetRankColor(_maxGameDb);
+                var rankPulse = 1f + Mathf.Clamp01(_maxGameDb / 100f) * 0.06f;
+                _rankText.rectTransform.localScale = new Vector3(rankPulse, rankPulse, 1f);
+            }
+
             SetMeter(_currentGameDb / 100f);
         }
 
@@ -290,7 +313,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            _meterFill.sizeDelta = new Vector2((MeterWidth - 16f) * Mathf.Clamp01(normalized), 46f);
+            var clamped = Mathf.Clamp01(normalized);
+            _meterFill.sizeDelta = new Vector2((MeterWidth - 16f) * clamped, Mathf.Lerp(46f, 56f, clamped));
+            if (_meterFillImage != null)
+            {
+                _meterFillImage.color = GetRankColor(clamped * 100f);
+            }
         }
 
         private void FinishRound()
@@ -304,8 +332,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _countdownText.text = "0.0";
             SetMeter(_maxGameDb / 100f);
 
+            var rank = GetShoutRank(_maxGameDb);
             _resultPanel.SetActive(true);
             _resultText.text =
+                rank + "\n\n" +
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\n" +
                 _maxGameDb.ToString("0.0") + " dB\n\n" +
                 "\ud638\uac10\ub3c4 +" + affection;
@@ -329,6 +359,46 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             yield return new WaitForSeconds(3f);
             Completed?.Invoke(resultKey);
+        }
+
+        private static string GetShoutRank(float value)
+        {
+            if (value >= 86f)
+            {
+                return "사랑 폭발";
+            }
+
+            if (value >= 68f)
+            {
+                return "좋음";
+            }
+
+            if (value >= 45f)
+            {
+                return "성공";
+            }
+
+            return "작게 말함";
+        }
+
+        private static Color GetRankColor(float value)
+        {
+            if (value >= 86f)
+            {
+                return new Color(0.79f, 0.09f, 0.33f, 1f);
+            }
+
+            if (value >= 68f)
+            {
+                return new Color(1f, 0.36f, 0.6f, 1f);
+            }
+
+            if (value >= 45f)
+            {
+                return new Color(0.96f, 0.48f, 0.63f, 1f);
+            }
+
+            return new Color(0.56f, 0.5f, 0.54f, 1f);
         }
 
         private void StopMicrophone()
