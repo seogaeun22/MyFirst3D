@@ -145,8 +145,8 @@
         "buttonLabel": "톡 확인",
         "successAffectionDelta": 0,
         "failureAffectionDelta": 0,
-        "successTargetId": "cafe_intro",
-        "failureTargetId": "cafe_intro",
+        "successTargetId": "chapter3_route_c",
+        "failureTargetId": "chapter3_route_b",
         "resultTargets": [
           {
             "resultKey": "chapter2_ignore_failure",
@@ -159,12 +159,12 @@
           },
           {
             "resultKey": "favorite_game_failure",
-            "targetId": "cafe_intro",
+            "targetId": "chapter3_route_b",
             "affectionDelta": -1
           },
           {
             "resultKey": "favorite_game_success",
-            "targetId": "cafe_intro",
+            "targetId": "chapter3_route_c",
             "affectionDelta": 3
           }
         ]
@@ -181,8 +181,8 @@
       "flowY": 180,
       "choices": [
         {
-          "label": "카페로",
-          "targetId": "cafe_intro"
+          "label": "챕터 3-a로",
+          "targetId": "chapter3_route_a"
         }
       ]
     },
@@ -211,6 +211,51 @@
       "flowY": 360,
       "choices": [
         {
+          "label": "챕터 3-a로",
+          "targetId": "chapter3_route_a"
+        }
+      ]
+    },
+    {
+      "id": "chapter3_route_c",
+      "chapter": "챕터 3-c",
+      "title": "좋은 답변 뒤의 좋은 아침",
+      "kind": "scene",
+      "video": "챕터3-c_자막.mp4",
+      "flowX": 80,
+      "flowY": -180,
+      "choices": [
+        {
+          "label": "카페로",
+          "targetId": "cafe_intro"
+        }
+      ]
+    },
+    {
+      "id": "chapter3_route_b",
+      "chapter": "챕터 3-b",
+      "title": "답장했지만 어색한 아침",
+      "kind": "scene",
+      "video": "챕터3-b_자막.mp4",
+      "flowX": 80,
+      "flowY": 40,
+      "choices": [
+        {
+          "label": "카페로",
+          "targetId": "cafe_intro"
+        }
+      ]
+    },
+    {
+      "id": "chapter3_route_a",
+      "chapter": "챕터 3-a",
+      "title": "무시하거나 상황보고한 다음날",
+      "kind": "scene",
+      "video": "챕터3-a_자막.mp4",
+      "flowX": 80,
+      "flowY": 280,
+      "choices": [
+        {
           "label": "카페로",
           "targetId": "cafe_intro"
         }
@@ -222,7 +267,7 @@
       "title": "카페와 빨대 선택",
       "kind": "scene",
       "video": "카페_자막.mp4",
-      "flowX": -200,
+      "flowX": 380,
       "flowY": 0,
       "choices": [
         {
@@ -248,7 +293,7 @@
       "title": "가은에게 빨대 주기",
       "kind": "scene",
       "video": "가은에게빨대주기_자막.mp4",
-      "flowX": 80,
+      "flowX": 660,
       "flowY": -140,
       "choices": [
         {
@@ -263,7 +308,7 @@
       "title": "민용에게 빨대 주기",
       "kind": "scene",
       "video": "민용에게빨대주기_자막.mp4",
-      "flowX": 80,
+      "flowX": 660,
       "flowY": 140,
       "choices": [
         {
@@ -278,7 +323,7 @@
       "title": "또 늦은 새벽, 누구에게 연락할까",
       "kind": "scene",
       "video": "늦은새벽의연락_자막.mp4",
-      "flowX": 400,
+      "flowX": 980,
       "flowY": 0,
       "choices": [
         {
@@ -301,7 +346,7 @@
       "title": "가은에게 선톡 LLM 미니게임",
       "kind": "scene",
       "video": "가은에게선톡_자막.mp4",
-      "flowX": 700,
+      "flowX": 1280,
       "flowY": -180,
       "miniGame": {
         "kind": "gaeunfirst",
@@ -331,7 +376,7 @@
       "title": "가은 선톡 실패",
       "kind": "scene",
       "video": "가은에게선톡개망_자막.mp4",
-      "flowX": 980,
+      "flowX": 1560,
       "flowY": -300,
       "choices": [
         {
@@ -346,7 +391,7 @@
       "title": "민용에게 선톡한다",
       "kind": "scene",
       "video": "민용에게선톡한다_자막.mp4",
-      "flowX": 700,
+      "flowX": 1280,
       "flowY": 180,
       "miniGame": {
         "kind": "minyongscript",
@@ -373,7 +418,7 @@
       "title": "가은과 새벽 산책",
       "kind": "scene",
       "video": "새벽산책_자막.mp4",
-      "flowX": 1040,
+      "flowX": 1620,
       "flowY": 0,
       "choices": [
         {
@@ -399,7 +444,7 @@
       "title": "민용에게 인사한다",
       "kind": "scene",
       "video": "민용에게인사한다_자막.mp4",
-      "flowX": 1320,
+      "flowX": 1900,
       "flowY": -210,
       "choices": [
         {
@@ -414,7 +459,7 @@
       "title": "민용을 지나친다",
       "kind": "scene",
       "video": "민용을무시한다_자막.mp4",
-      "flowX": 1320,
+      "flowX": 1900,
       "flowY": 0,
       "miniGame": {
         "kind": "thought",
@@ -444,7 +489,7 @@
       "title": "보름달이다",
       "kind": "badEnding",
       "video": "보름달이다_자막.mp4",
-      "flowX": 1320,
+      "flowX": 1900,
       "flowY": 230,
       "choices": []
     },
@@ -454,7 +499,7 @@
       "title": "산책 미니게임 성공",
       "kind": "scene",
       "video": "산책미니게임성공_자막.mp4",
-      "flowX": 1600,
+      "flowX": 2180,
       "flowY": -90,
       "choices": [
         {
@@ -469,7 +514,7 @@
       "title": "산책 미니게임 실패",
       "kind": "scene",
       "video": "산책미니게임실패_자막.mp4",
-      "flowX": 1600,
+      "flowX": 2180,
       "flowY": 90,
       "choices": [
         {
@@ -484,7 +529,7 @@
       "title": "게임잼 발표씬",
       "kind": "scene",
       "video": "발표씬_자막.mp4",
-      "flowX": 1900,
+      "flowX": 2480,
       "flowY": 0,
       "miniGame": {
         "kind": "presentation",
@@ -514,7 +559,7 @@
       "title": "발표 성공",
       "kind": "scene",
       "video": "발표성공_자막.mp4",
-      "flowX": 2180,
+      "flowX": 2760,
       "flowY": -120,
       "choices": [
         {
@@ -529,7 +574,7 @@
       "title": "발표 실패",
       "kind": "scene",
       "video": "발표실패_자막.mp4",
-      "flowX": 2180,
+      "flowX": 2760,
       "flowY": 120,
       "choices": [
         {
@@ -544,7 +589,7 @@
       "title": "가은에게 고백",
       "kind": "scene",
       "video": "고백씬_자막.mp4",
-      "flowX": 2480,
+      "flowX": 3060,
       "flowY": 0,
       "miniGame": {
         "kind": "love",
@@ -570,7 +615,7 @@
       "title": "고백 미니게임 성공",
       "kind": "scene",
       "video": "고백미니게임성공_자막.mp4",
-      "flowX": 2760,
+      "flowX": 3340,
       "flowY": -120,
       "choices": [
         {
@@ -587,7 +632,7 @@
       "title": "고백 미니게임 실패",
       "kind": "scene",
       "video": "고백미니게임실패_자막.mp4",
-      "flowX": 2760,
+      "flowX": 3340,
       "flowY": 120,
       "choices": [
         {
@@ -602,7 +647,7 @@
       "title": "고백이 조심스럽게 거절됨",
       "kind": "scene",
       "video": "고백미안히까임_자막.mp4",
-      "flowX": 3040,
+      "flowX": 3620,
       "flowY": -10,
       "choices": [
         {
@@ -619,7 +664,7 @@
       "title": "고백이 처참히 거절됨",
       "kind": "scene",
       "video": "고백처참히까임_자막.mp4",
-      "flowX": 3040,
+      "flowX": 3620,
       "flowY": 170,
       "choices": [
         {
@@ -636,7 +681,7 @@
       "title": "가은 트루 엔딩",
       "kind": "ending",
       "video": "고백받아줌_자막.mp4",
-      "flowX": 3340,
+      "flowX": 3920,
       "flowY": -180,
       "choices": []
     },
@@ -646,7 +691,7 @@
       "title": "민용 어나더 엔딩",
       "kind": "ending",
       "video": "솔로엔딩_자막.mp4",
-      "flowX": 3340,
+      "flowX": 3920,
       "flowY": 40,
       "choices": []
     },
@@ -656,7 +701,7 @@
       "title": "솔로 엔딩",
       "kind": "ending",
       "video": "솔로엔딩_자막.mp4",
-      "flowX": 3340,
+      "flowX": 3920,
       "flowY": 230,
       "choices": []
     }
