@@ -1,12 +1,25 @@
 import cors from "cors";
+import crypto from "node:crypto";
 import "dotenv/config";
 import express from "express";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 const geminiApiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
+const serviceAccountSource =
+  process.env.GEMINI_SERVICE_ACCOUNT_JSON ??
+  process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
+const serviceAccountConfig = readServiceAccountCredentials(serviceAccountSource);
+const geminiAuthMode = serviceAccountConfig.credentials
+  ? "service_account"
+  : geminiApiKey
+    ? "api_key"
+    : "none";
 const geminiModel = process.env.GEMINI_MODEL ?? "gemini-3-flash-preview";
 const geminiEndpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const serviceAccountTokenScope =
+  "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.retriever";
+let serviceAccountToken = null;
 const gaeunPersona = `
 너는 게임잼 스토리 속 인물 "서가은"이다.
 
@@ -54,8 +67,10 @@ const gaeunPersona = `
 지금부터 너는 서가은으로서 대화한다.
 `;
 
-if (!geminiApiKey) {
-  console.warn("GEMINI_API_KEY is not set. Requests will fail until the environment is configured.");
+if (serviceAccountConfig.error) {
+  console.warn(serviceAccountConfig.error);
+} else if (geminiAuthMode === "none") {
+  console.warn("GEMINI_API_KEY or GEMINI_SERVICE_ACCOUNT_JSON is not set. Requests will fail until the environment is configured.");
 }
 
 app.use(cors());
@@ -66,6 +81,8 @@ app.get("/health", (_req, res) => {
     ok: true,
     provider: "gemini",
     hasGeminiApiKey: Boolean(geminiApiKey),
+    hasGeminiServiceAccount: Boolean(serviceAccountConfig.credentials),
+    geminiAuthMode,
     geminiModel
   });
 });
@@ -216,12 +233,13 @@ async function createGeminiJson({ input, responseFormat, maxOutputTokens }) {
 
 async function createGeminiText({ input, responseFormat, maxOutputTokens }) {
   assertGeminiConfigured();
+  const authHeaders = await createGeminiAuthHeaders();
 
   const response = await fetch(geminiEndpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-goog-api-key": geminiApiKey
+      ...authHeaders
     },
     body: JSON.stringify({
       model: geminiModel,
@@ -260,6 +278,97 @@ async function createGeminiText({ input, responseFormat, maxOutputTokens }) {
   }
 
   return outputText.trim();
+}
+
+async function createGeminiAuthHeaders() {
+  if (serviceAccountConfig.credentials) {
+    const token = await getServiceAccountAccessToken(serviceAccountConfig.credentials);
+    return {
+      Authorization: `Bearer ${token}`,
+      "x-goog-user-project": serviceAccountConfig.credentials.project_id
+    };
+  }
+
+  return {
+    "x-goog-api-key": geminiApiKey
+  };
+}
+
+async function getServiceAccountAccessToken(credentials) {
+  const now = Math.floor(Date.now() / 1000);
+  if (serviceAccountToken && serviceAccountToken.expiresAt > now + 60) {
+    return serviceAccountToken.accessToken;
+  }
+
+  const assertion = createServiceAccountJwt(credentials, now);
+  const tokenEndpoint = credentials.token_uri || "https://oauth2.googleapis.com/token";
+  const response = await fetch(tokenEndpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion
+    })
+  });
+
+  const bodyText = await response.text();
+  let body;
+
+  try {
+    body = JSON.parse(bodyText);
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      body?.error_description ??
+      body?.error ??
+      bodyText ??
+      response.statusText;
+
+    throw new Error(`Google OAuth ${response.status}: ${message}`);
+  }
+
+  if (!body?.access_token) {
+    throw new Error(`Google OAuth response did not include an access token.\n${bodyText}`);
+  }
+
+  const expiresIn = Number(body.expires_in ?? 3600);
+  serviceAccountToken = {
+    accessToken: body.access_token,
+    expiresAt: now + Math.max(60, expiresIn - 60)
+  };
+
+  return serviceAccountToken.accessToken;
+}
+
+function createServiceAccountJwt(credentials, now) {
+  const header = {
+    alg: "RS256",
+    typ: "JWT"
+  };
+  const payload = {
+    iss: credentials.client_email,
+    scope: serviceAccountTokenScope,
+    aud: credentials.token_uri || "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600
+  };
+  const unsignedToken = `${base64UrlJson(header)}.${base64UrlJson(payload)}`;
+  const signature = crypto
+    .createSign("RSA-SHA256")
+    .update(unsignedToken)
+    .sign(credentials.private_key)
+    .toString("base64url");
+
+  return `${unsignedToken}.${signature}`;
+}
+
+function base64UrlJson(value) {
+  return Buffer.from(JSON.stringify(value)).toString("base64url");
 }
 
 function extractGeminiOutputText(body) {
@@ -308,6 +417,55 @@ function readChatHistory(source) {
     .filter((entry) => entry.role && entry.text);
 }
 
+function readServiceAccountCredentials(source) {
+  if (!source) {
+    return {
+      credentials: null,
+      error: null
+    };
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch {
+    return {
+      credentials: null,
+      error: "GEMINI_SERVICE_ACCOUNT_JSON is set, but it is not valid JSON."
+    };
+  }
+
+  const credentials = {
+    type: cleanString(parsed.type, ""),
+    project_id: cleanString(parsed.project_id, ""),
+    private_key: cleanString(parsed.private_key, "").replace(/\\n/g, "\n"),
+    client_email: cleanString(parsed.client_email, ""),
+    token_uri: cleanString(parsed.token_uri, "https://oauth2.googleapis.com/token")
+  };
+
+  const missingFields = ["type", "project_id", "private_key", "client_email"]
+    .filter((field) => !credentials[field]);
+
+  if (credentials.type !== "service_account") {
+    return {
+      credentials: null,
+      error: "GEMINI_SERVICE_ACCOUNT_JSON must be a Google service_account JSON object."
+    };
+  }
+
+  if (missingFields.length > 0) {
+    return {
+      credentials: null,
+      error: `GEMINI_SERVICE_ACCOUNT_JSON is missing required field(s): ${missingFields.join(", ")}.`
+    };
+  }
+
+  return {
+    credentials,
+    error: null
+  };
+}
+
 function cleanString(value, fallback) {
   const cleaned = String(value ?? "").trim();
   return cleaned.length > 0 ? cleaned : fallback;
@@ -324,8 +482,12 @@ function clampScore(value) {
 }
 
 function assertGeminiConfigured() {
-  if (!geminiApiKey) {
-    throw new Error("GEMINI_API_KEY is not set. Add it to the server environment.");
+  if (serviceAccountConfig.error) {
+    throw new Error(serviceAccountConfig.error);
+  }
+
+  if (!serviceAccountConfig.credentials && !geminiApiKey) {
+    throw new Error("GEMINI_API_KEY or GEMINI_SERVICE_ACCOUNT_JSON is not set. Add one to the server environment.");
   }
 }
 
