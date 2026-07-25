@@ -428,9 +428,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 hideFlags = HideFlags.HideAndDontSave
             };
             var pixels = new Color[width * height];
-            var top = new Color(1f, 0.89f, 0.93f, 1f);
-            var middle = new Color(1f, 0.97f, 0.98f, 1f);
-            var bottom = Color.white;
+            var top = new Color(1f, 0.72f, 0.77f, 1f);
+            var middle = new Color(1f, 0.82f, 0.85f, 1f);
+            var bottom = new Color(1f, 0.9f, 0.91f, 1f);
 
             for (var y = 0; y < height; y++)
             {
@@ -443,8 +443,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 {
                     var horizontal = (float)x / (width - 1);
                     var diagonal = Mathf.Clamp01((horizontal * 0.65f) + (vertical * 0.35f));
-                    var glow = Mathf.Sin((horizontal * 2.4f + vertical * 1.7f) * Mathf.PI) * 0.018f;
-                    var color = Color.Lerp(baseColor, new Color(1f, 0.97f, 0.98f, 1f), diagonal * 0.22f);
+                    var glow = Mathf.Sin((horizontal * 1.7f + vertical * 1.25f) * Mathf.PI) * 0.008f;
+                    var color = Color.Lerp(baseColor, new Color(1f, 0.86f, 0.88f, 1f), diagonal * 0.18f);
                     pixels[y * width + x] = new Color(
                         Mathf.Clamp01(color.r + glow),
                         Mathf.Clamp01(color.g + glow),
