@@ -23,14 +23,17 @@ Unity 메뉴에서 `Tools > MyFirst3D > Card Presentation Mini Game > Open Demo 
 
 ## 디자인 토큰
 
-- Background: `#FFF7FA`
-- Surface: `#FFFFFF`
-- Soft Pink: `#FFE3EC`
-- Main Pink: `#F47AA0`
-- Accent Pink: `#E6336D`
-- Deep Pink: `#C91855`
-- Ink: `#383238`
-- Muted: `#8F7F8A`
-- Border / Disabled: `#E9CEDA`
-- Success: `#76A88A`
-- Failure: `#DC6868`
+- Background Gradient: `#FFB8C4` → `#FFD1D9` → `#FFE6E8`
+- Surface: `#FFF9F0`
+- Soft Pink: `#FFC7D0`
+- Main Pink: `#FC6D77`
+- Accent Pink: `#D94358`
+- Deep Pink: `#A92A3E`
+- Logo Ivory: `#FDF7E5`
+- Logo Outline: `#671C19`
+- Ink: `#55252A`
+- Muted: `#76515A`
+- Border: `#87302D`
+- Disabled: `#D9A9B0`
+- Success: `#477454`
+- Failure: `#A92A3E`
