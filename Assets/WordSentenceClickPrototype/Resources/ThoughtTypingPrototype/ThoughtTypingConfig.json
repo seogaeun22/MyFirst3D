@@ -10,7 +10,7 @@
       "simultaneousThoughtCount": 16,
       "fadeInSeconds": 0.45,
       "fadeOutSeconds": 0.35,
-      "wordFontSize": 30,
+      "wordFontSize": 44,
       "successResultKey": "thought_success",
       "failureResultKey": "thought_failure",
       "harmfulThoughts": [

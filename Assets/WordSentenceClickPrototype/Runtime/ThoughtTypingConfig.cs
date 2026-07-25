@@ -37,7 +37,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                         thoughtLifetimeSeconds = 5.5f,
                         fadeInSeconds = 0.45f,
                         fadeOutSeconds = 0.35f,
-                        wordFontSize = 30,
+                        wordFontSize = 44,
                         successResultKey = "thought_success",
                         failureResultKey = "thought_failure",
                         harmfulThoughts = new List<string>

@@ -10,6 +10,7 @@ using UnityEditor.Experimental.GraphView;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 
 namespace MyFirst3D.InteractiveNovel.Editor
 {
@@ -30,6 +31,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
         private const string RuntimeRouteJsonPath = "Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/VisualNovelRouteScenario.json";
         private const string GeneratedRouteStoryPath = "Assets/InteractiveNovel/GeneratedJamRouteStory.asset";
+        private const string RouteVideoFolderPath = "Assets/video";
         private const float ImportedRouteXScale = 0.55f;
         private const float ImportedRouteYScale = 0.9f;
 
@@ -55,8 +57,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= HandleUndoRedo;
-            _propertyTree?.Dispose();
-            _propertyTree = null;
+            ClearInspector();
         }
 
         public void CreateGUI()
@@ -129,12 +130,16 @@ namespace MyFirst3D.InteractiveNovel.Editor
             validateButton.SetEnabled(story != null);
             toolbar.Add(validateButton);
 
+            var saveButton = new ToolbarButton(SaveStoryAssets) { text = "저장" };
+            saveButton.SetEnabled(story != null);
+            toolbar.Add(saveButton);
+
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1f;
             toolbar.Add(spacer);
 
             toolbar.Add(new ToolbarButton(() => _graphView?.FrameAll()) { text = "전체 보기" });
-            toolbar.userData = new[] { addButton, validateButton };
+            toolbar.userData = new[] { addButton, validateButton, saveButton };
 
             UpdateToolbar();
             return toolbar;
@@ -159,6 +164,11 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
         private void DrawInspector()
         {
+            if (_propertyTree != null && _inspectedObject == null)
+            {
+                Inspect(story);
+            }
+
             if (_propertyTree == null)
             {
                 EditorGUILayout.HelpBox(
@@ -168,10 +178,31 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             _inspectorScroll = EditorGUILayout.BeginScrollView(_inspectorScroll);
-            EditorGUI.BeginChangeCheck();
-            _propertyTree.Draw(false);
-            var changed = EditorGUI.EndChangeCheck();
-            EditorGUILayout.EndScrollView();
+            var changed = false;
+            var changeCheckStarted = false;
+            try
+            {
+                EditorGUI.BeginChangeCheck();
+                changeCheckStarted = true;
+                _propertyTree.Draw(false);
+                changed = EditorGUI.EndChangeCheck();
+                changeCheckStarted = false;
+            }
+            catch (Exception exception) when (IsDestroyedSerializedObjectException(exception))
+            {
+                if (changeCheckStarted)
+                {
+                    EditorGUI.EndChangeCheck();
+                }
+
+                Inspect(story);
+                Repaint();
+                return;
+            }
+            finally
+            {
+                EditorGUILayout.EndScrollView();
+            }
 
             if (!changed || _inspectedObject == null)
             {
@@ -202,7 +233,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
         private void Inspect(UnityEngine.Object target)
         {
-            if (_inspectedObject == target)
+            if (_inspectedObject == target && target != null)
             {
                 return;
             }
@@ -218,6 +249,25 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             _inspector?.MarkDirtyRepaint();
+        }
+
+        private void ClearInspector()
+        {
+            _propertyTree?.Dispose();
+            _propertyTree = null;
+            _inspectedObject = null;
+            _inspectorScroll = Vector2.zero;
+        }
+
+        private static bool IsDestroyedSerializedObjectException(Exception exception)
+        {
+            if (exception is MissingReferenceException)
+            {
+                return true;
+            }
+
+            return exception.Message?.IndexOf("SerializedObject target has been destroyed", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   exception.Message?.IndexOf("has been destroyed", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void ReloadGraph(bool frameAll = false)
@@ -304,7 +354,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             EditorUtility.SetDirty(story);
-            AssetDatabase.SaveAssets();
 
             _selectedNode = node;
             Inspect(node);
@@ -353,12 +402,11 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 story.StartNode = story.Nodes.FirstOrDefault(item => item != null);
             }
 
-            Undo.DestroyObjectImmediate(node);
-            EditorUtility.SetDirty(story);
-            AssetDatabase.SaveAssets();
-
             _selectedNode = null;
             Inspect(story);
+            Undo.DestroyObjectImmediate(node);
+            EditorUtility.SetDirty(story);
+
             ReloadGraph();
             UpdateToolbar();
         }
@@ -401,6 +449,23 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 "확인");
         }
 
+        private void SaveStoryAssets()
+        {
+            if (story == null)
+            {
+                return;
+            }
+
+            EditorUtility.SetDirty(story);
+            foreach (var node in story.Nodes.Where(item => item != null))
+            {
+                EditorUtility.SetDirty(node);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
         private void ImportRuntimeRouteScenario()
         {
             if (!File.Exists(RuntimeRouteJsonPath))
@@ -421,6 +486,9 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             var routeStory = GetOrCreateGeneratedRouteStory();
+            _selectedNode = null;
+            Inspect(routeStory);
+            _graphView?.ClearSelection();
             ClearGeneratedRouteStory(routeStory);
             routeStory.Id = string.IsNullOrWhiteSpace(scenario.startSceneId)
                 ? "jam_route"
@@ -454,13 +522,14 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 }
 
                 AddRouteChoiceTransitions(nodeBySceneId, source, scene);
-                AddRouteMiniGameTransitions(nodeBySceneId, source, scene.miniGame);
+                AddRouteMiniGameTransitions(
+                    nodeBySceneId,
+                    source,
+                    HasRouteMiniGame(scene) ? scene.miniGame : null);
                 EditorUtility.SetDirty(source);
             }
 
             EditorUtility.SetDirty(routeStory);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
 
             SetStory(routeStory);
             Selection.activeObject = routeStory;
@@ -525,20 +594,52 @@ namespace MyFirst3D.InteractiveNovel.Editor
             node.Id = scene.id.Trim();
             node.name = MakeRouteNodeAssetName(scene);
             node.DisplayName = MakeRouteNodeDisplayName(scene);
-            node.Type = scene.miniGame != null
-                ? StoryNodeType.MiniGame
-                : IsRouteEnding(scene)
-                    ? StoryNodeType.Ending
-                    : IsRouteNone(scene)
-                        ? StoryNodeType.None
-                        : StoryNodeType.Choice;
+            node.Type = IsRouteEnding(scene)
+                ? StoryNodeType.Ending
+                : IsRouteNone(scene) || IsAutoNoneScene(scene)
+                    ? StoryNodeType.None
+                    : StoryNodeType.Choice;
             node.EditorPosition = new Vector2(
                 scene.flowX * ImportedRouteXScale,
                 scene.flowY * ImportedRouteYScale);
+            node.Video = ResolveRouteVideoClip(scene);
 
             AssetDatabase.AddObjectToAsset(node, routeStory);
             EditorUtility.SetDirty(node);
             return node;
+        }
+
+        private static VideoClip ResolveRouteVideoClip(VisualNovelRouteScene scene)
+        {
+            if (scene == null || string.IsNullOrWhiteSpace(scene.video))
+            {
+                return null;
+            }
+
+            var fileName = scene.video.Trim();
+            if (!fileName.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase))
+            {
+                fileName += ".mp4";
+            }
+
+            var clip = AssetDatabase.LoadAssetAtPath<VideoClip>($"{RouteVideoFolderPath}/{fileName}");
+            if (clip != null)
+            {
+                return clip;
+            }
+
+            var stem = Path.GetFileNameWithoutExtension(fileName);
+            if (!stem.EndsWith("_자막", StringComparison.Ordinal))
+            {
+                clip = AssetDatabase.LoadAssetAtPath<VideoClip>($"{RouteVideoFolderPath}/{stem}_자막.mp4");
+                if (clip != null)
+                {
+                    return clip;
+                }
+            }
+
+            Debug.LogWarning($"Route video was not found: {scene.video}");
+            return null;
         }
 
         private static void AddRouteChoiceTransitions(
@@ -567,6 +668,15 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 if (!string.IsNullOrWhiteSpace(choice.fallbackTargetId))
                 {
                     AddRouteTransition(nodeBySceneId, source, label + " (조건 실패)", choice.fallbackTargetId);
+                }
+
+                if (!string.IsNullOrWhiteSpace(choice.zeroGaeunAffectionTargetId))
+                {
+                    AddRouteTransition(
+                        nodeBySceneId,
+                        source,
+                        label + " (호감도 최저)",
+                        choice.zeroGaeunAffectionTargetId);
                 }
             }
         }
@@ -632,9 +742,47 @@ namespace MyFirst3D.InteractiveNovel.Editor
             return string.Equals(scene.kind, "none", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool HasRouteMiniGame(VisualNovelRouteScene scene)
+        {
+            return scene?.miniGame != null &&
+                   !string.IsNullOrWhiteSpace(scene.miniGame.kind);
+        }
+
+        private static bool IsAutoNoneScene(VisualNovelRouteScene scene)
+        {
+            if (scene == null ||
+                HasRouteMiniGame(scene) ||
+                IsRouteEnding(scene) ||
+                scene.choices == null ||
+                scene.choices.Length != 1)
+            {
+                return false;
+            }
+
+            var choice = scene.choices[0];
+            if (choice == null ||
+                string.IsNullOrWhiteSpace(choice.targetId) ||
+                !string.IsNullOrWhiteSpace(choice.fallbackTargetId) ||
+                choice.affectionDelta != 0 ||
+                choice.gaeunAffectionDelta != 0 ||
+                choice.minyongAffectionDelta != 0 ||
+                choice.minAffection != 0 ||
+                choice.minGaeunAffection != 0 ||
+                choice.minMinyongAffection != 0)
+            {
+                return false;
+            }
+
+            var label = choice.label ?? string.Empty;
+            return label.Contains("챕터", StringComparison.Ordinal) ||
+                   label.Contains("다음", StringComparison.Ordinal) ||
+                   label.EndsWith("로", StringComparison.Ordinal) ||
+                   label.EndsWith("으로", StringComparison.Ordinal);
+        }
+
         private static bool HasNoOutputs(StoryNodeType type)
         {
-            return type == StoryNodeType.Ending || type == StoryNodeType.None;
+            return type == StoryNodeType.Ending;
         }
 
         private static string MakeRouteNodeDisplayName(VisualNovelRouteScene scene)
@@ -760,7 +908,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             EditorUtility.SetDirty(story);
-            AssetDatabase.SaveAssets();
         }
 
         private static string NewId()
@@ -1068,14 +1215,14 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 StoryNodeType.Choice => "객관식",
                 StoryNodeType.MiniGame => "미니게임",
                 StoryNodeType.Ending => "엔딩",
-                StoryNodeType.None => "없음",
+                StoryNodeType.None => "없음/자동",
                 _ => type.ToString()
             };
         }
 
         private static bool HasNoOutputs(StoryNodeType type)
         {
-            return type == StoryNodeType.Ending || type == StoryNodeType.None;
+            return type == StoryNodeType.Ending;
         }
     }
 }

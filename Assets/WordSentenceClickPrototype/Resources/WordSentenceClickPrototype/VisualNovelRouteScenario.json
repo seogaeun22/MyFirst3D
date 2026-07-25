@@ -1,800 +1,917 @@
 {
-  "startSceneId": "game_start",
+  "startSceneId": "prologue",
   "startingAffection": 0,
   "startingGaeunAffection": 0,
   "startingMinyongAffection": 0,
   "scenes": [
     {
-      "id": "game_start",
-      "chapter": "시작",
-      "title": "게임 시작",
-      "kind": "scene",
-      "flowX": -2300,
-      "flowY": 0,
-      "choices": [
-        { "label": "프롤로그로", "targetId": "prologue_arrival" }
-      ]
-    },
-    {
-      "id": "prologue_arrival",
+      "id": "prologue",
       "chapter": "프롤로그",
-      "title": "넥슨홀 도착",
+      "title": "넥슨홀 도착과 팀 결성",
       "kind": "scene",
-      "flowX": -2080,
+      "video": "프롤로그_자막.mp4",
+      "flowX": -2200,
       "flowY": 0,
+      "narration": {
+        "title": "CHAPTER 1\n자기소개",
+        "lines": [
+          "그날, 현빈은 게임잼에서 처음으로 말을 걸어준 사람을 만났다.",
+          "그 짧은 대화를 특별하게 생각한 사람이 현빈뿐이었다는 사실은 아직 알지 못했다.",
+          "우연히 시작된 만남은 세 사람의 팀으로 이어졌다."
+        ]
+      },
       "choices": [
-        { "label": "강당으로 들어간다", "targetId": "prologue_first_meet" }
+        {
+          "label": "자기소개로",
+          "targetId": "intro_choice"
+        }
       ]
     },
     {
-      "id": "prologue_first_meet",
-      "chapter": "프롤로그",
-      "title": "현빈과 가은 첫 만남",
-      "kind": "scene",
-      "flowX": -1860,
-      "flowY": 0,
-      "choices": [
-        { "label": "대화를 이어간다", "targetId": "prologue_figjam_talk" }
-      ]
-    },
-    {
-      "id": "prologue_figjam_talk",
-      "chapter": "프롤로그",
-      "title": "피그잼 이야기",
-      "kind": "scene",
-      "flowX": -1640,
-      "flowY": 0,
-      "choices": [
-        { "label": "팀 편성으로", "targetId": "prologue_team_formed" }
-      ]
-    },
-    {
-      "id": "prologue_team_formed",
-      "chapter": "프롤로그",
-      "title": "가은 민용 현빈 팀 결성",
-      "kind": "scene",
-      "flowX": -1420,
-      "flowY": 0,
-      "choices": [
-        { "label": "챕터1 시작", "targetId": "chapter1_start" }
-      ]
-    },
-    {
-      "id": "chapter1_start",
-      "chapter": "챕터1",
+      "id": "intro_choice",
+      "chapter": "챕터 1",
       "title": "자기소개와 게임 기획",
       "kind": "scene",
-      "flowX": -1200,
+      "video": "자기소개_자막.mp4",
+      "flowX": -1920,
       "flowY": 0,
       "choices": [
-        { "label": "자기소개를 한다", "targetId": "chapter1_intro_choice" }
+        {
+          "label": "자신 있게 소개한다",
+          "targetId": "intro_confident",
+          "affectionDelta": -1
+        },
+        {
+          "label": "소심하게 소개한다",
+          "targetId": "intro_shy",
+          "affectionDelta": 1
+        }
       ]
     },
     {
-      "id": "chapter1_intro_choice",
-      "chapter": "챕터1",
-      "title": "어떻게 자기소개할까?",
-      "kind": "scene",
-      "flowX": -980,
-      "flowY": 0,
-      "choices": [
-        { "label": "자신 있게 소개", "targetId": "chapter1_confident", "affectionDelta": -1 },
-        { "label": "소심하게 소개", "targetId": "chapter1_shy", "affectionDelta": 1 }
-      ]
-    },
-    {
-      "id": "chapter1_confident",
-      "chapter": "챕터1",
+      "id": "intro_confident",
+      "chapter": "챕터 1",
       "title": "과하게 자신 있는 자기소개",
       "kind": "scene",
-      "flowX": -760,
-      "flowY": 135,
+      "video": "자신있는자기소개_자막.mp4",
+      "flowX": -1640,
+      "flowY": -140,
+      "narration": {
+        "lines": [
+          "가은의 애매한 박수를, 현빈은 호감의 신호로 해석했다.",
+          "첫인상은 확실히 남겼다. 좋은 인상인지는 아무도 확신하지 못했다."
+        ]
+      },
       "choices": [
-        { "label": "물통 상황으로", "targetId": "chapter1_water" }
+        {
+          "label": "주제 정하기로",
+          "targetId": "topic_discussion"
+        }
       ]
     },
     {
-      "id": "chapter1_shy",
-      "chapter": "챕터1",
+      "id": "intro_shy",
+      "chapter": "챕터 1",
       "title": "조심스럽게 자기소개",
       "kind": "scene",
-      "flowX": -760,
-      "flowY": -135,
+      "video": "소심한자기소개_자막.mp4",
+      "flowX": -1640,
+      "flowY": 140,
+      "narration": {
+        "lines": [
+          "조심스러운 소개 덕분에 세 사람 사이의 긴장은 조금 누그러졌다.",
+          "현빈은 가은의 박수를 오래 기억해두기로 했다."
+        ]
+      },
       "choices": [
-        { "label": "물통 상황으로", "targetId": "chapter1_water" }
+        {
+          "label": "주제 정하기로",
+          "targetId": "topic_discussion"
+        }
       ]
     },
     {
-      "id": "chapter1_water",
-      "chapter": "챕터1",
-      "title": "가은의 물통이 비어 있음",
+      "id": "topic_discussion",
+      "chapter": "챕터 1",
+      "title": "디펜스 게임 주제 정하기",
       "kind": "scene",
-      "flowX": -540,
-      "flowY": 0,
-      "choices": [
-        { "label": "아이디어 논의로", "targetId": "chapter1_idea" }
-      ]
-    },
-    {
-      "id": "chapter1_idea",
-      "chapter": "챕터1",
-      "title": "디펜스 게임 아이디어 논의",
-      "kind": "scene",
-      "flowX": -320,
-      "flowY": 0,
-      "choices": [
-        { "label": "문장 만들기", "targetId": "chapter1_sentence" }
-      ]
-    },
-    {
-      "id": "chapter1_sentence",
-      "chapter": "챕터1",
-      "title": "문장 만들기 미니게임",
-      "kind": "scene",
-      "flowX": -100,
+      "video": "주제정하기_자막.mp4",
+      "flowX": -1360,
       "flowY": 0,
       "miniGame": {
         "kind": "word",
-        "title": "단어 골라 문장 만들기",
-        "description": "대본의 디펜스 게임 아이디어를 짧은 문장으로 완성하세요.",
-        "buttonLabel": "문장 만들기",
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
-        "successTargetId": "chapter1_sentence_success",
-        "failureTargetId": "chapter1_sentence_fail"
-      },
-      "choices": []
-    },
-    {
-      "id": "chapter1_sentence_success",
-      "chapter": "챕터1",
-      "title": "자연스러운 게임 아이디어",
-      "kind": "scene",
-      "flowX": 120,
-      "flowY": -110,
-      "choices": [
-        { "label": "챕터2로", "targetId": "chapter2_start" }
-      ]
-    },
-    {
-      "id": "chapter1_sentence_fail",
-      "chapter": "챕터1",
-      "title": "이상한 문장 완성",
-      "kind": "scene",
-      "flowX": 120,
-      "flowY": 110,
-      "choices": [
-        { "label": "챕터2로", "targetId": "chapter2_start" }
-      ]
-    },
-    {
-      "id": "chapter2_start",
-      "chapter": "챕터2",
-      "title": "늦은 새벽의 연락",
-      "kind": "scene",
-      "flowX": 360,
-      "flowY": 0,
-      "choices": [
-        { "label": "알림을 확인한다", "targetId": "chapter2_message" }
-      ]
-    },
-    {
-      "id": "chapter2_message",
-      "chapter": "챕터2",
-      "title": "카톡 알림 확인 미니게임",
-      "kind": "scene",
-      "flowX": 580,
-      "flowY": 0,
-      "miniGame": {
-        "kind": "message",
-        "title": "늦은 새벽의 톡",
-        "description": "가은의 톡을 확인하고, 대본 선택지는 톡 안의 작은 선택지로 고르세요. 마지막 질문만 직접 입력합니다.",
-        "buttonLabel": "톡 확인",
-        "successAffectionDelta": 0,
-        "failureAffectionDelta": 0,
-        "successTargetId": "chapter3_route_c",
-        "failureTargetId": "chapter3_route_b",
+        "successTargetId": "topic_success",
+        "failureTargetId": "topic_fail",
         "resultTargets": [
-          { "resultKey": "chapter2_ignore_failure", "targetId": "chapter3_route_a" },
-          { "resultKey": "chapter2_selfie_failure", "targetId": "chapter3_route_a", "affectionDelta": -2 },
-          { "resultKey": "favorite_game_failure", "targetId": "chapter3_route_b" },
-          { "resultKey": "favorite_game_success", "targetId": "chapter3_route_c", "affectionDelta": 3 }
+          {
+            "resultKey": "success",
+            "targetId": "topic_success"
+          },
+          {
+            "resultKey": "failure",
+            "targetId": "topic_fail"
+          }
         ]
       },
       "choices": []
     },
     {
-      "id": "chapter2_choice",
-      "chapter": "챕터2",
-      "title": "어떻게 반응할까?",
+      "id": "topic_success",
+      "chapter": "챕터 1",
+      "title": "차별점 있는 게임 아이디어 제안",
       "kind": "scene",
-      "flowX": 800,
+      "video": "주제성공_자막.mp4",
+      "flowX": -1080,
+      "flowY": -130,
+      "narration": {
+        "title": "CHAPTER 2\n밤이 끝나기 전에",
+        "lines": [
+          "아이디어를 정한 세 사람은 본격적으로 게임 제작을 시작했다.",
+          "기획은 계속 바뀌고 오류도 끊이지 않았지만, 현빈은 방금 얻은 자신감으로 밤을 버텼다.",
+          "어느새 시계는 늦은 밤을 지나 새벽을 향하고 있었다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "늦은 새벽 연락으로",
+          "targetId": "chapter2_message"
+        }
+      ]
+    },
+    {
+      "id": "topic_fail",
+      "chapter": "챕터 1",
+      "title": "이상한 문장 완성",
+      "kind": "scene",
+      "video": "주제실패_자막.mp4",
+      "flowX": -1080,
+      "flowY": 130,
+      "narration": {
+        "title": "CHAPTER 2\n밤이 끝나기 전에",
+        "lines": [
+          "현빈은 말을 잘하지 못했지만, 세 사람은 그래도 쓸 만한 아이디어를 건져냈다.",
+          "기획은 계속 바뀌고 오류도 끊이지 않았지만, 게임은 조금씩 형태를 갖춰갔다.",
+          "어느새 시계는 늦은 밤을 지나 새벽을 향하고 있었다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "밤이 끝나기 전에로",
+          "targetId": "chapter2_message"
+        }
+      ]
+    },
+    {
+      "id": "chapter2_message",
+      "chapter": "챕터 2",
+      "title": "밤이 끝나기 전에",
+      "kind": "scene",
+      "video": "늦은새벽의연락_자막.mp4",
+      "flowX": -760,
       "flowY": 0,
-      "choices": [
-        { "label": "답장한다", "targetId": "chapter2_reply", "affectionDelta": 1 },
-        { "label": "무시한다", "targetId": "chapter2_ignore" },
-        { "label": "상황 보고 셀카", "targetId": "chapter2_selfie", "affectionDelta": -2 }
-      ]
-    },
-    {
-      "id": "chapter2_reply",
-      "chapter": "챕터2",
-      "title": "가은의 기획 질문에 답장",
-      "kind": "scene",
-      "flowX": 1020,
-      "flowY": -150,
-      "choices": [
-        { "label": "사적인 질문으로", "targetId": "chapter2_game_question" }
-      ]
-    },
-    {
-      "id": "chapter2_ignore",
-      "chapter": "챕터2",
-      "title": "나중에 답장하려다 잠듦",
-      "kind": "scene",
-      "flowX": 1020,
-      "flowY": 0,
-      "choices": [
-        { "label": "다음 아침으로", "targetId": "chapter3_route_a" }
-      ]
-    },
-    {
-      "id": "chapter2_selfie",
-      "chapter": "챕터2",
-      "title": "누워 있는 셀카 전송",
-      "kind": "scene",
-      "flowX": 1020,
-      "flowY": 150,
-      "choices": [
-        { "label": "다음 아침으로", "targetId": "chapter3_route_a" }
-      ]
-    },
-    {
-      "id": "chapter2_game_question",
-      "chapter": "챕터2",
-      "title": "좋아하는 게임 질문",
-      "kind": "scene",
-      "flowX": 1240,
-      "flowY": -150,
+      "narration": {
+        "lines": [
+          "갑자기 알림 하나에, 현빈의 잠은 완전히 달아났다.",
+          "그는 아직 답장도 하지 않았지만 이미 상상하고 있었다."
+        ]
+      },
       "miniGame": {
-        "kind": "favorite",
-        "title": "좋아하는 게임 답변",
-        "description": "가은의 질문에 자연스럽게 답장하세요.",
-        "buttonLabel": "답장하기",
-        "successAffectionDelta": 2,
-        "failureAffectionDelta": -1,
-        "successTargetId": "chapter2_llm_success",
-        "failureTargetId": "chapter2_llm_fail"
+        "kind": "message",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": 0,
+        "successTargetId": "chapter3_route_c",
+        "failureTargetId": "chapter3_route_b",
+        "resultTargets": [
+          {
+            "resultKey": "chapter2_ignore_failure",
+            "targetId": "chapter2_ignore"
+          },
+          {
+            "resultKey": "chapter2_selfie_failure",
+            "targetId": "chapter2_situation",
+            "affectionDelta": -2
+          },
+          {
+            "resultKey": "favorite_game_failure",
+            "targetId": "chapter3_route_b",
+            "affectionDelta": -1,
+            "narration": {
+              "title": "다음 날 아침",
+              "lines": [
+                "대화는 무사히 끝났지만, 현빈은 자신이 어떤 인상을 남겼는지 알 수 없었다.",
+                "답장이 멈춘 뒤에도 현빈의 혼자만의 대화는 한참 더 이어졌다."
+              ]
+            }
+          },
+          {
+            "resultKey": "favorite_game_success",
+            "targetId": "chapter3_route_c",
+            "affectionDelta": 3,
+            "narration": {
+              "title": "다음 날 아침",
+              "lines": [
+                "게임 이야기로 시작된 대화는 조금씩 사적인 이야기로 이어졌다.",
+                "현빈은 두 사람의 거리가 가까워졌다고 확신했다."
+              ]
+            }
+          }
+        ]
       },
       "choices": []
     },
     {
-      "id": "chapter2_llm_success",
-      "chapter": "챕터2",
-      "title": "공통 관심사 형성",
+      "id": "chapter2_ignore",
+      "chapter": "챕터 2",
+      "title": "무시한다",
       "kind": "scene",
-      "flowX": 1460,
-      "flowY": -260,
+      "video": "무시한다_자막.mp4",
+      "flowX": -480,
+      "flowY": 180,
+      "narration": {
+        "title": "다음 날 아침",
+        "lines": [
+          "현빈이 답장을 망설이는 동안, 가은은 다른 사람에게 답을 구했다.",
+          "기회를 지켰다고 믿은 밤은, 아무 일도 없던 밤으로 끝났다."
+        ]
+      },
       "choices": [
-        { "label": "분위기 좋은 아침", "targetId": "chapter3_route_c" }
+        {
+          "label": "챕터 3-a로",
+          "targetId": "chapter3_route_a"
+        }
       ]
     },
     {
-      "id": "chapter2_llm_fail",
-      "chapter": "챕터2",
-      "title": "일방적인 게임 추천",
+      "id": "chapter2_situation",
+      "chapter": "챕터 2",
+      "title": "상황보고 셀카 전송",
       "kind": "scene",
-      "flowX": 1460,
-      "flowY": -90,
+      "video": "상황보고_자막.mp4",
+      "flowX": -480,
+      "flowY": 360,
       "choices": [
-        { "label": "어색한 아침", "targetId": "chapter3_route_b" }
+        {
+          "label": "결과 확인",
+          "targetId": "chapter2_situation_fail"
+        }
       ]
     },
     {
-      "id": "chapter3_route_a",
-      "chapter": "챕터3 도입 A",
-      "title": "가은이 민용과 대화 중",
+      "id": "chapter2_situation_fail",
+      "chapter": "챕터 2",
+      "title": "상황보고 실패",
       "kind": "scene",
-      "flowX": 1460,
-      "flowY": 150,
+      "video": "상황보고개망_자막.mp4",
+      "flowX": -200,
+      "flowY": 360,
+      "narration": {
+        "title": "다음 날 아침",
+        "lines": [
+          "현빈이 완벽하다고 믿은 사진은, 대화 대신 긴 침묵만 남겼다.",
+          "그가 답장을 기다리는 동안, 가은은 다른 사람에게 답을 구했다."
+        ]
+      },
       "choices": [
-        { "label": "카페로", "targetId": "chapter3_start" }
+        {
+          "label": "챕터 3-a로",
+          "targetId": "chapter3_route_a"
+        }
       ]
     },
     {
       "id": "chapter3_route_b",
-      "chapter": "챕터3 도입 B",
-      "title": "가은이 평범하게 인사",
+      "chapter": "챕터 3-b",
+      "title": "답장했지만 어색한 아침",
       "kind": "scene",
-      "flowX": 1680,
-      "flowY": -90,
+      "video": "챕터3-b_자막.mp4",
+      "flowX": 80,
+      "flowY": 40,
+      "narration": {
+        "title": "잠시 후 · 카페",
+        "lines": [
+          "현빈은 어색함의 이유를 아침 탓으로 돌리고 다시 작업에 집중하기로 했다."
+        ]
+      },
       "choices": [
-        { "label": "카페로", "targetId": "chapter3_start" }
+        {
+          "label": "카페로",
+          "targetId": "cafe_intro"
+        }
       ]
     },
     {
-      "id": "chapter3_route_c",
-      "chapter": "챕터3 도입 C",
-      "title": "가은이 반갑게 인사",
+      "id": "chapter3_route_a",
+      "chapter": "챕터 3-a",
+      "title": "무시하거나 상황보고한 다음날",
       "kind": "scene",
-      "flowX": 1680,
-      "flowY": -260,
+      "video": "챕터3-a_자막.mp4",
+      "flowX": 80,
+      "flowY": 280,
+      "narration": {
+        "title": "잠시 후 · 카페",
+        "lines": [
+          "현빈은 두 사람이 웃는 이유보다 자신만 그 이유를 모른다는 사실이 더 신경 쓰였다."
+        ]
+      },
       "choices": [
-        { "label": "카페로", "targetId": "chapter3_start" }
+        {
+          "label": "카페로",
+          "targetId": "cafe_intro"
+        }
       ]
     },
     {
-      "id": "chapter3_start",
-      "chapter": "챕터3",
-      "title": "카페",
+      "id": "cafe_intro",
+      "chapter": "챕터 3",
+      "title": "카페와 빨대 선택",
       "kind": "scene",
-      "flowX": 1900,
+      "video": "카페_자막.mp4",
+      "flowX": 380,
       "flowY": 0,
       "choices": [
-        { "label": "커피를 받는다", "targetId": "chapter3_order" }
+        {
+          "label": "가은 커피에 꽂는다",
+          "targetId": "straw_gaeun",
+          "affectionDelta": -1
+        },
+        {
+          "label": "민용 커피에 꽂는다",
+          "targetId": "straw_minyong",
+          "minyongAffectionDelta": 1
+        }
       ]
     },
     {
-      "id": "chapter3_order",
-      "chapter": "챕터3",
-      "title": "민용이 커피를 구매",
+      "id": "straw_gaeun",
+      "chapter": "챕터 3",
+      "title": "가은에게 빨대 주기",
       "kind": "scene",
-      "flowX": 2120,
+      "video": "가은에게빨대주기_자막.mp4",
+      "flowX": 660,
+      "flowY": -140,
+      "narration": {
+        "title": "CHAPTER 4\n잠들지 못하는 이유",
+        "lines": [
+          "호의를 보여주려던 손길은 커피보다 먼저 분위기를 식혔다.",
+          "세 사람은 다시 작업실로 돌아갔고, 커피는 금세 식었다.",
+          "게임잼의 두 번째 밤도 빠르게 깊어져 갔다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "새벽 연락으로",
+          "targetId": "chapter4_contact"
+        }
+      ]
+    },
+    {
+      "id": "straw_minyong",
+      "chapter": "챕터 3",
+      "title": "민용에게 빨대 주기",
+      "kind": "scene",
+      "video": "민용에게빨대주기_자막.mp4",
+      "flowX": 660,
+      "flowY": 140,
+      "narration": {
+        "title": "CHAPTER 4\n잠들지 못하는 이유",
+        "lines": [
+          "사소한 배려 하나에 민용의 시선이 오래 머물렀다.",
+          "세 사람은 다시 작업실로 돌아갔고, 커피는 금세 식었다.",
+          "게임잼의 두 번째 밤도 빠르게 깊어져 갔다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "밤이 끝나기 전에",
+          "targetId": "chapter4_contact"
+        }
+      ]
+    },
+    {
+      "id": "chapter4_contact",
+      "chapter": "챕터 4",
+      "title": "밤이 끝나기 전에, 누구에게 연락할까",
+      "kind": "scene",
+      "flowX": 980,
       "flowY": 0,
       "choices": [
-        { "label": "빨대를 가져온다", "targetId": "chapter3_straw" }
-      ]
-    },
-    {
-      "id": "chapter3_straw",
-      "chapter": "챕터3",
-      "title": "빨대를 어디에 꽂을까?",
-      "kind": "scene",
-      "flowX": 2340,
-      "flowY": 0,
-      "choices": [
-        { "label": "가은 커피", "targetId": "chapter3_gaeun_straw", "affectionDelta": -1 },
-        { "label": "민용 커피", "targetId": "chapter3_minyong_straw", "minyongAffectionDelta": 1 },
-        { "label": "내 커피", "targetId": "chapter3_self_straw", "affectionDelta": 1 }
-      ]
-    },
-    {
-      "id": "chapter3_gaeun_straw",
-      "chapter": "챕터3",
-      "title": "가은 커피에 빨대",
-      "kind": "scene",
-      "flowX": 2560,
-      "flowY": -130,
-      "choices": [
-        { "label": "챕터4로", "targetId": "chapter4_start" }
-      ]
-    },
-    {
-      "id": "chapter3_minyong_straw",
-      "chapter": "챕터3",
-      "title": "민용 커피에 빨대",
-      "kind": "scene",
-      "flowX": 2560,
-      "flowY": 0,
-      "choices": [
-        { "label": "챕터4로", "targetId": "chapter4_start" }
-      ]
-    },
-    {
-      "id": "chapter3_self_straw",
-      "chapter": "챕터3",
-      "title": "자기 커피에만 빨대",
-      "kind": "scene",
-      "flowX": 2560,
-      "flowY": 130,
-      "choices": [
-        { "label": "챕터4로", "targetId": "chapter4_start" }
-      ]
-    },
-    {
-      "id": "chapter4_start",
-      "chapter": "챕터4",
-      "title": "또 늦은 새벽의 연락",
-      "kind": "scene",
-      "flowX": 2780,
-      "flowY": 0,
-      "choices": [
-        { "label": "연락 상대를 고른다", "targetId": "chapter4_choice" }
-      ]
-    },
-    {
-      "id": "chapter4_choice",
-      "chapter": "챕터4",
-      "title": "누구에게 연락할까?",
-      "kind": "scene",
-      "flowX": 3000,
-      "flowY": 0,
-      "choices": [
-        { "label": "가은에게 선톡", "targetId": "chapter4_gaeun_text", "affectionDelta": -1 },
-        { "label": "민용에게 선톡", "targetId": "chapter4_minyong_text", "minyongAffectionDelta": 1 },
-        { "label": "그냥 잔다", "targetId": "chapter4_sleep" }
+        {
+          "label": "가은에게 선톡한다",
+          "targetId": "chapter4_gaeun_text"
+        },
+        {
+          "label": "민용에게 선톡한다",
+          "targetId": "chapter4_minyong_text"
+        },
+        {
+          "label": "그냥 잔다",
+          "targetId": "chapter4_sleep_gaeun_chat",
+          "narration": {
+            "lines": [
+              "현빈은 이번만큼은 먼저 연락하지 않고 조용히 잠들기로 했다.",
+              "그 결심은 카카오톡 알림이 울릴 때까지 정확히 몇 초만 유지되었다."
+            ]
+          }
+        }
       ]
     },
     {
       "id": "chapter4_gaeun_text",
-      "chapter": "챕터4",
-      "title": "달빛 메시지",
+      "chapter": "챕터 4",
+      "title": "가은에게 선톡한다",
       "kind": "scene",
-      "flowX": 3220,
-      "flowY": -150,
+      "video": "가은에게선톡_자막.mp4",
+      "flowX": 1280,
+      "flowY": -180,
+      "miniGame": {
+        "kind": "gaeunfirst",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter4_gaeun_bad",
+        "failureTargetId": "chapter4_gaeun_bad",
+        "resultTargets": [
+          {
+            "resultKey": "chat_failure",
+            "targetId": "chapter4_gaeun_bad"
+          }
+        ]
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter4_gaeun_bad",
+      "chapter": "챕터 4",
+      "title": "가은 선톡 실패",
+      "kind": "scene",
+      "video": "가은에게선톡개망_자막.mp4",
+      "flowX": 1560,
+      "flowY": -300,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "답장이 오지 않는 밤은 생각보다 길었다.",
+          "현빈은 달빛 대신 발표 대본을 붙잡은 채 아침을 맞았다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
-        { "label": "산책 이벤트 미해금", "targetId": "chapter4_skip" }
+        {
+          "label": "발표 준비로",
+          "targetId": "presentation_scene"
+        }
       ]
     },
     {
       "id": "chapter4_minyong_text",
-      "chapter": "챕터4",
-      "title": "민용과 샴푸 이야기",
+      "chapter": "챕터 4",
+      "title": "민용에게 선톡한다",
       "kind": "scene",
-      "flowX": 3220,
-      "flowY": 0,
-      "choices": [
-        { "label": "산책 이벤트 미해금", "targetId": "chapter4_skip" }
-      ]
+      "video": "민용에게선톡한다_자막.mp4",
+      "flowX": 1280,
+      "flowY": 180,
+      "miniGame": {
+        "kind": "minyongscript",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": 0,
+        "successTargetId": "presentation_scene",
+        "failureTargetId": "presentation_scene",
+        "resultTargets": [
+          {
+            "resultKey": "chat_minyong_success",
+            "targetId": "presentation_scene",
+            "minyongAffectionDelta": 2,
+            "narration": {
+              "title": "CHAPTER 6\n발표",
+              "lines": [
+                "민용과의 대화는 예상보다 빠르고 편안하게 이어졌다.",
+                "현빈이 웃으며 휴대전화를 내려놓았을 때, 창밖은 이미 밝아지고 있었다.",
+                "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+              ]
+            }
+          }
+        ]
+      },
+      "choices": []
     },
     {
-      "id": "chapter4_sleep",
-      "chapter": "챕터4",
-      "title": "가은이 먼저 연락함",
+      "id": "chapter4_sleep_gaeun_chat",
+      "chapter": "챕터 4",
+      "title": "잔다 - 가은의 선톡",
       "kind": "scene",
-      "flowX": 3220,
-      "flowY": 150,
-      "choices": [
-        { "label": "가은과 톡하기", "targetId": "chapter4_chat" }
-      ]
-    },
-    {
-      "id": "chapter4_chat",
-      "chapter": "챕터4",
-      "title": "가은과 제한 시간 카톡",
-      "kind": "scene",
-      "flowX": 3440,
-      "flowY": 150,
+      "flowX": 1280,
+      "flowY": 360,
       "miniGame": {
         "kind": "chat",
-        "title": "가은과 밤 톡",
-        "description": "가은과 자연스럽게 대화해서 산책 제안까지 이어지게 하세요.",
-        "buttonLabel": "톡 시작",
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
-        "successTargetId": "chapter4_chat_success",
-        "failureTargetId": "chapter4_chat_fail"
+        "successTargetId": "walk_start",
+        "failureTargetId": "presentation_scene",
+        "resultTargets": [
+          {
+            "resultKey": "chat_success",
+            "targetId": "walk_start",
+            "narration": {
+              "title": "새벽 2시 · 산책로",
+              "lines": [
+                "함께 보내는 시간이 늘어날수록 현빈의 고민도 많아졌다.",
+                "게임을 만들기 위해 만난 두 사람은 처음으로 게임이 아닌 이야기를 나누러 밖으로 나왔다."
+              ]
+            }
+          },
+          {
+            "resultKey": "chat_failure",
+            "targetId": "presentation_scene",
+            "narration": {
+              "title": "CHAPTER 6\n발표",
+              "lines": [
+                "가은: \"저 이제 자러 가볼게요. 현빈씨도 발표 준비 마무리하고 얼른 쉬세요!\"",
+                "짧은 대화는 그렇게 끝났고, 현빈은 아쉬움을 뒤로한 채 발표 자료를 다시 열었다.",
+                "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+              ]
+            }
+          }
+        ]
       },
       "choices": []
     },
     {
-      "id": "chapter4_chat_success",
-      "chapter": "챕터4",
-      "title": "가은이 산책을 제안",
-      "kind": "scene",
-      "flowX": 3660,
-      "flowY": 220,
-      "choices": [
-        { "label": "새벽 산책으로", "targetId": "chapter5_start" }
-      ]
-    },
-    {
-      "id": "chapter4_chat_fail",
-      "chapter": "챕터4",
-      "title": "가은이 대화를 끝냄",
-      "kind": "scene",
-      "flowX": 3660,
-      "flowY": 80,
-      "choices": [
-        { "label": "발표 준비로", "targetId": "chapter6_start" }
-      ]
-    },
-    {
-      "id": "chapter4_skip",
-      "chapter": "챕터4",
-      "title": "산책 이벤트 미해금",
-      "kind": "scene",
-      "flowX": 3440,
-      "flowY": -70,
-      "choices": [
-        { "label": "발표 준비로", "targetId": "chapter6_start" }
-      ]
-    },
-    {
-      "id": "chapter5_start",
-      "chapter": "챕터5",
+      "id": "walk_start",
+      "chapter": "챕터 5",
       "title": "가은과 새벽 산책",
       "kind": "scene",
-      "flowX": 3880,
-      "flowY": 220,
+      "video": "새벽산책_자막.mp4",
+      "flowX": 1620,
+      "flowY": 0,
       "choices": [
-        { "label": "팀 작업 이야기를 한다", "targetId": "chapter5_talk" }
+        {
+          "label": "민용에게 인사한다",
+          "targetId": "walk_greet",
+          "affectionDelta": -1,
+          "minyongAffectionDelta": 1
+        },
+        {
+          "label": "민용을 지나친다",
+          "targetId": "walk_avoid",
+          "affectionDelta": 1
+        },
+        {
+          "label": "보름달이다",
+          "targetId": "wolf_bad_end"
+        }
       ]
     },
     {
-      "id": "chapter5_talk",
-      "chapter": "챕터5",
-      "title": "게임잼과 팀 작업 대화",
+      "id": "walk_greet",
+      "chapter": "챕터 5",
+      "title": "민용에게 인사한다",
       "kind": "scene",
-      "flowX": 4100,
-      "flowY": 220,
+      "video": "민용에게인사한다_자막.mp4",
+      "flowX": 1900,
+      "flowY": -210,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "두 사람만의 산책은 예상보다 일찍 끝났다.",
+          "현빈은 아쉬움을 접어둔 채 다시 작업실로 향했다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
-        { "label": "민용을 발견한다", "targetId": "chapter5_minyong_found" }
+        {
+          "label": "발표 준비로",
+          "targetId": "presentation_scene"
+        }
       ]
     },
     {
-      "id": "chapter5_minyong_found",
-      "chapter": "챕터5",
-      "title": "벤치에 앉아 있는 민용",
+      "id": "walk_avoid",
+      "chapter": "챕터 5",
+      "title": "민용을 지나친다",
       "kind": "scene",
-      "flowX": 4320,
-      "flowY": 220,
-      "choices": [
-        { "label": "민용에게 인사", "targetId": "chapter5_greet", "affectionDelta": -1, "minyongAffectionDelta": 1 },
-        { "label": "민용을 지나친다", "targetId": "chapter5_avoid", "affectionDelta": 1 },
-        { "label": "보름달이다", "targetId": "chapter5_wolf" }
-      ]
-    },
-    {
-      "id": "chapter5_greet",
-      "chapter": "챕터5",
-      "title": "민용에게 다가감",
-      "kind": "scene",
-      "flowX": 4540,
-      "flowY": 80,
-      "choices": [
-        { "label": "발표 준비로", "targetId": "chapter6_start" }
-      ]
-    },
-    {
-      "id": "chapter5_avoid",
-      "chapter": "챕터5",
-      "title": "가은과 계속 산책",
-      "kind": "scene",
-      "flowX": 4540,
-      "flowY": 220,
-      "choices": [
-        { "label": "가은의 질문으로", "targetId": "chapter5_question" }
-      ]
-    },
-    {
-      "id": "chapter5_wolf",
-      "chapter": "챕터5",
-      "title": "늑대인간 개그 장면",
-      "kind": "scene",
-      "flowX": 4540,
-      "flowY": 360,
-      "choices": [
-        { "label": "발표 준비로", "targetId": "chapter6_start" }
-      ]
-    },
-    {
-      "id": "chapter5_question",
-      "chapter": "챕터5",
-      "title": "가장 기억에 남는 것",
-      "kind": "scene",
-      "flowX": 4760,
-      "flowY": 220,
-      "choices": [
-        { "label": "속마음을 정리한다", "targetId": "chapter5_typing" }
-      ]
-    },
-    {
-      "id": "chapter5_typing",
-      "chapter": "챕터5",
-      "title": "속마음 정리 타자 미니게임",
-      "kind": "scene",
-      "flowX": 4980,
-      "flowY": 220,
+      "video": "민용을무시한다_자막.mp4",
+      "flowX": 1900,
+      "flowY": 0,
       "miniGame": {
         "kind": "thought",
-        "title": "잡생각 정리",
-        "description": "쓸데없는 생각을 입력해서 지우고, 해야 할 말을 남기세요.",
-        "buttonLabel": "타자 시작",
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
-        "successTargetId": "chapter5_typing_success",
-        "failureTargetId": "chapter5_typing_fail"
+        "successTargetId": "walk_typing_success",
+        "failureTargetId": "walk_typing_fail",
+        "resultTargets": [
+          {
+            "resultKey": "thought_success",
+            "targetId": "walk_typing_success"
+          },
+          {
+            "resultKey": "thought_failure",
+            "targetId": "walk_typing_fail"
+          }
+        ]
       },
       "choices": []
     },
     {
-      "id": "chapter5_typing_success",
-      "chapter": "챕터5",
-      "title": "뜻깊었다고 전달",
+      "id": "wolf_bad_end",
+      "chapter": "챕터 5",
+      "title": "보름달이다",
+      "kind": "badEnding",
+      "video": "보름달이다_자막.mp4",
+      "flowX": 1900,
+      "flowY": 230,
+      "narration": {
+        "title": "BAD END",
+        "lines": [
+          "그날 새벽, 현빈은 사랑도 게임잼도 뒤로한 채 달빛 속으로 사라졌다.",
+          "가은은 끝내 그것이 농담이었는지 확인하지 못했다."
+        ]
+      },
+      "choices": []
+    },
+    {
+      "id": "walk_typing_success",
+      "chapter": "챕터 5",
+      "title": "산책 미니게임 성공",
       "kind": "scene",
-      "flowX": 5200,
-      "flowY": 150,
+      "video": "산책미니게임성공_자막.mp4",
+      "flowX": 2180,
+      "flowY": -90,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "짧은 산책이 끝난 뒤에도 현빈은 쉽게 잠들지 못했다.",
+          "하지만 게임잼의 마지막 날은 기다려주지 않았다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
-        { "label": "발표 준비로", "targetId": "chapter6_start" }
+        {
+          "label": "발표 준비로",
+          "targetId": "presentation_scene"
+        }
       ]
     },
     {
-      "id": "chapter5_typing_fail",
-      "chapter": "챕터5",
-      "title": "제대로 대답하지 못함",
+      "id": "walk_typing_fail",
+      "chapter": "챕터 5",
+      "title": "산책 미니게임 실패",
       "kind": "scene",
-      "flowX": 5200,
-      "flowY": 290,
+      "video": "산책미니게임실패_자막.mp4",
+      "flowX": 2180,
+      "flowY": 90,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "짧은 산책이 끝난 뒤에도 현빈은 하지 못한 말을 계속 떠올렸다.",
+          "하지만 게임잼의 마지막 날은 기다려주지 않았다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
-        { "label": "발표 준비로", "targetId": "chapter6_start" }
+        {
+          "label": "발표 준비로",
+          "targetId": "presentation_scene"
+        }
       ]
     },
     {
-      "id": "chapter6_start",
-      "chapter": "챕터6",
-      "title": "게임잼 발표",
+      "id": "presentation_scene",
+      "chapter": "챕터 6",
+      "title": "게임잼 발표씬",
       "kind": "scene",
-      "flowX": 5420,
-      "flowY": 0,
-      "choices": [
-        { "label": "발표 자료 준비", "targetId": "chapter6_prepare" }
-      ]
-    },
-    {
-      "id": "chapter6_prepare",
-      "chapter": "챕터6",
-      "title": "발표 자료 준비",
-      "kind": "scene",
-      "flowX": 5640,
-      "flowY": 0,
-      "choices": [
-        { "label": "발표 화면 배치", "targetId": "chapter6_game" }
-      ]
-    },
-    {
-      "id": "chapter6_game",
-      "chapter": "챕터6",
-      "title": "발표 화면 배치 미니게임",
-      "kind": "scene",
-      "flowX": 5860,
+      "video": "발표씬_자막.mp4",
+      "flowX": 2480,
       "flowY": 0,
       "miniGame": {
         "kind": "presentation",
-        "title": "발표 화면 배치",
-        "description": "게임 소개, 핵심 시스템, 플레이 영상을 알맞은 순서로 놓으세요.",
-        "buttonLabel": "배치 시작",
         "successAffectionDelta": 0,
         "failureAffectionDelta": 0,
-        "successMinyongAffectionDelta": 0,
-        "failureMinyongAffectionDelta": 0,
-        "successTargetId": "chapter6_success",
-        "failureTargetId": "chapter6_fail"
+        "successTargetId": "presentation_success",
+        "failureTargetId": "presentation_fail",
+        "resultTargets": [
+          {
+            "resultKey": "presentation_success",
+            "targetId": "presentation_success"
+          },
+          {
+            "resultKey": "presentation_failure",
+            "targetId": "presentation_fail"
+          }
+        ]
       },
       "choices": []
     },
     {
-      "id": "chapter6_success",
-      "chapter": "챕터6",
+      "id": "presentation_success",
+      "chapter": "챕터 6",
       "title": "발표 성공",
       "kind": "scene",
-      "flowX": 6080,
-      "flowY": -100,
+      "video": "발표성공_자막.mp4",
+      "flowX": 2760,
+      "flowY": -120,
+      "narration": {
+        "title": "CHAPTER 7\n고백",
+        "lines": [
+          "발표는 끝났고, 세 사람의 게임잼도 마지막 장면만을 남겨두고 있었다.",
+          "하지만 현빈에게는 아직 끝내지 못한 일이 하나 남아 있었다.",
+          "그는 가은이 넥슨홀을 떠나기 전에 마지막 용기를 내기로 했다."
+        ]
+      },
       "choices": [
-        { "label": "격려 장면으로", "targetId": "chapter6_after" }
+        {
+          "label": "고백씬으로",
+          "targetId": "confession_scene"
+        }
       ]
     },
     {
-      "id": "chapter6_fail",
-      "chapter": "챕터6",
-      "title": "발표가 매끄럽지 않음",
+      "id": "presentation_fail",
+      "chapter": "챕터 6",
+      "title": "발표 실패",
       "kind": "scene",
-      "flowX": 6080,
-      "flowY": 100,
+      "video": "발표실패_자막.mp4",
+      "flowX": 2760,
+      "flowY": 120,
+      "narration": {
+        "title": "CHAPTER 7\n고백",
+        "lines": [
+          "발표는 완벽하지 않았지만, 게임잼은 끝을 향해 가고 있었다.",
+          "현빈에게는 발표보다 더 오래 미뤄둔 일이 하나 남아 있었다.",
+          "그는 가은이 넥슨홀을 떠나기 전에 마지막 용기를 내기로 했다."
+        ]
+      },
       "choices": [
-        { "label": "격려 장면으로", "targetId": "chapter6_after" }
+        {
+          "label": "고백씬으로",
+          "targetId": "confession_scene"
+        }
       ]
     },
     {
-      "id": "chapter6_after",
-      "chapter": "챕터6",
-      "title": "가은과 민용의 격려",
-      "kind": "scene",
-      "flowX": 6300,
-      "flowY": 0,
-      "choices": [
-        { "label": "챕터7로", "targetId": "chapter7_start" }
-      ]
-    },
-    {
-      "id": "chapter7_start",
-      "chapter": "챕터7",
+      "id": "confession_scene",
+      "chapter": "챕터 7",
       "title": "가은에게 고백",
       "kind": "scene",
-      "flowX": 6520,
-      "flowY": 0,
-      "choices": [
-        { "label": "가은을 붙잡는다", "targetId": "chapter7_stop" }
-      ]
-    },
-    {
-      "id": "chapter7_stop",
-      "chapter": "챕터7",
-      "title": "떠나는 가은을 붙잡음",
-      "kind": "scene",
-      "flowX": 6740,
-      "flowY": 0,
-      "choices": [
-        { "label": "마음을 이야기한다", "targetId": "chapter7_confession" }
-      ]
-    },
-    {
-      "id": "chapter7_confession",
-      "chapter": "챕터7",
-      "title": "게임잼 동안 느낀 마음",
-      "kind": "scene",
-      "flowX": 6960,
-      "flowY": 0,
-      "choices": [
-        { "label": "좋아합니다를 외친다", "targetId": "chapter7_decibel" }
-      ]
-    },
-    {
-      "id": "chapter7_decibel",
-      "chapter": "챕터7",
-      "title": "데시벨 미니게임",
-      "kind": "scene",
-      "flowX": 7180,
+      "video": "고백씬_자막.mp4",
+      "flowX": 3060,
       "flowY": 0,
       "miniGame": {
         "kind": "love",
-        "title": "좋아합니다!",
-        "description": "3초 안에 마음을 크게 전하세요.",
-        "buttonLabel": "고백 시작",
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
-        "successTargetId": "chapter7_affinity_check",
-        "failureTargetId": "chapter7_affinity_check"
+        "successTargetId": "confession_love_success",
+        "failureTargetId": "confession_love_fail",
+        "resultTargets": [
+          {
+            "resultKey": "love_shout_no_mic",
+            "targetId": "confession_love_fail"
+          }
+        ]
       },
       "choices": []
     },
     {
-      "id": "chapter7_affinity_check",
-      "chapter": "챕터7",
-      "title": "가은의 마음 확인",
+      "id": "confession_love_success",
+      "chapter": "챕터 7",
+      "title": "고백 미니게임 성공",
       "kind": "scene",
-      "flowX": 7400,
-      "flowY": -90,
+      "video": "고백미니게임성공_자막.mp4",
+      "flowX": 3340,
+      "flowY": -120,
+      "narration": {
+        "lines": [
+          "며칠 동안 혼자 키워온 확신이 마침내 한 문장이 되어 밖으로 나왔다.",
+          "이제 대답은 가은의 몫이었다."
+        ]
+      },
       "choices": [
-        { "label": "고백 결과 확인", "targetId": "ending_true", "minGaeunAffection": 5, "fallbackTargetId": "chapter7_reject" }
+        {
+          "label": "고백 결과 확인",
+          "targetId": "ending_true",
+          "minGaeunAffection": 5,
+          "fallbackTargetId": "confession_reject_soft",
+          "requiredVisitedSceneId": "walk_start",
+          "zeroGaeunAffectionTargetId": "confession_reject_hard"
+        }
       ]
     },
     {
-      "id": "chapter7_reject",
-      "chapter": "챕터7",
-      "title": "고백이 닿지 않음",
+      "id": "confession_love_fail",
+      "chapter": "챕터 7",
+      "title": "고백 미니게임 실패",
       "kind": "scene",
-      "flowX": 7620,
-      "flowY": 90,
+      "video": "고백미니게임실패_자막.mp4",
+      "flowX": 3340,
+      "flowY": 120,
+      "narration": {
+        "lines": [
+          "용기와 목소리의 크기가 반드시 비례하는 것은 아니었다.",
+          "현빈의 고백은 끝났고, 이제 대답만이 남았다."
+        ]
+      },
       "choices": [
-        { "label": "마지막 장면 확인", "targetId": "ending_another", "minMinyongAffection": 2, "fallbackTargetId": "ending_lonely" }
+        {
+          "label": "고백 결과 확인",
+          "targetId": "ending_true",
+          "minGaeunAffection": 5,
+          "fallbackTargetId": "confession_reject_soft",
+          "requiredVisitedSceneId": "walk_start",
+          "zeroGaeunAffectionTargetId": "confession_reject_hard"
+        }
+      ]
+    },
+    {
+      "id": "confession_reject_soft",
+      "chapter": "챕터 7",
+      "title": "고백이 조심스럽게 거절됨",
+      "kind": "scene",
+      "video": "고백미안히까임_자막.mp4",
+      "flowX": 3620,
+      "flowY": -10,
+      "narration": {
+        "lines": [
+          "현빈은 웃으며 괜찮다고 말했지만, 준비한 다음 문장은 끝내 꺼내지 못했다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "마지막 장면 확인",
+          "targetId": "ending_another",
+          "minMinyongAffection": 2,
+          "fallbackTargetId": "ending_lonely"
+        }
+      ]
+    },
+    {
+      "id": "confession_reject_hard",
+      "chapter": "챕터 7",
+      "title": "고백이 처참히 거절됨",
+      "kind": "scene",
+      "video": "고백처참히까임_자막.mp4",
+      "flowX": 3620,
+      "flowY": 170,
+      "narration": {
+        "lines": [
+          "며칠 동안 쌓아 올린 현빈의 확신은 가은의 한마디 앞에서 조용히 무너졌다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "마지막 장면 확인",
+          "targetId": "ending_another",
+          "minMinyongAffection": 2,
+          "fallbackTargetId": "ending_lonely"
+        }
       ]
     },
     {
       "id": "ending_true",
-      "chapter": "트루 엔딩",
+      "chapter": "엔딩",
       "title": "가은 트루 엔딩",
       "kind": "ending",
-      "flowX": 7840,
+      "video": "고백받아줌_자막.mp4",
+      "flowX": 3920,
       "flowY": -180,
+      "narration": {
+        "title": "TRUE END",
+        "lines": [
+          "게임잼은 끝났지만, 두 사람의 이야기는 이제 막 시작되었다."
+        ]
+      },
       "choices": []
     },
     {
       "id": "ending_another",
-      "chapter": "어나더 엔딩",
-      "title": "민용이 현빈에게 다가옴",
+      "chapter": "엔딩",
+      "title": "민용 어나더 엔딩",
       "kind": "ending",
-      "flowX": 7840,
-      "flowY": 70,
+      "video": "솔로엔딩_자막.mp4",
+      "flowX": 3920,
+      "flowY": 40,
+      "narration": {
+        "title": "ANOTHER END",
+        "lines": [
+          "가은과의 이야기는 끝났지만, 현빈의 곁에는 예상하지 못한 사람이 남아 있었다."
+        ]
+      },
       "choices": []
     },
     {
       "id": "ending_lonely",
       "chapter": "엔딩",
-      "title": "외톨이 엔딩",
+      "title": "솔로 엔딩",
       "kind": "ending",
-      "flowX": 7840,
-      "flowY": 220,
+      "video": "솔로엔딩_자막.mp4",
+      "flowX": 3920,
+      "flowY": 230,
+      "narration": {
+        "title": "LONELY END",
+        "lines": [
+          "현빈은 혼자 넥슨홀을 나섰다.",
+          "다음 게임잼에서는 게임에만 집중하겠다고 다짐하면서."
+        ]
+      },
       "choices": []
     }
   ]

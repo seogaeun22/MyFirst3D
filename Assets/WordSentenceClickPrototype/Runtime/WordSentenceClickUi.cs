@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -122,6 +123,21 @@ namespace MyFirst3D.WordSentenceClickPrototype
             image.sprite = PillSprite;
             image.type = Image.Type.Sliced;
             return image;
+        }
+
+        public static WordSentenceClickSpeechBubble AddSpeechBubble(string name, Transform parent, Color color, bool tailOnRight)
+        {
+            var rect = AddRect(name, parent);
+            if (rect.gameObject.GetComponent<CanvasRenderer>() == null)
+            {
+                rect.gameObject.AddComponent<CanvasRenderer>();
+            }
+
+            var bubble = rect.gameObject.AddComponent<WordSentenceClickSpeechBubble>();
+            bubble.color = color;
+            bubble.raycastTarget = false;
+            bubble.TailOnRight = tailOnRight;
+            return bubble;
         }
 
         public static Image AddCircle(string name, Transform parent, Color color, bool soft = false)
@@ -458,6 +474,123 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
             sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
+        }
+    }
+
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class WordSentenceClickSpeechBubble : MaskableGraphic
+    {
+        [SerializeField] private bool _tailOnRight;
+
+        public bool TailOnRight
+        {
+            get => _tailOnRight;
+            set
+            {
+                if (_tailOnRight == value)
+                {
+                    return;
+                }
+
+                _tailOnRight = value;
+                SetVerticesDirty();
+            }
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            var rect = GetPixelAdjustedRect();
+            if (rect.width <= 0f || rect.height <= 0f)
+            {
+                return;
+            }
+
+            var radius = Mathf.Min(28f, rect.height * 0.46f, rect.width * 0.22f);
+            radius = Mathf.Max(4f, radius);
+            var tailWidth = Mathf.Min(34f, rect.width * 0.22f);
+            var tailHalfHeight = Mathf.Min(17f, rect.height * 0.28f);
+            var tailCenterY = rect.yMax - Mathf.Min(28f, rect.height * 0.44f);
+            var tailTop = Mathf.Clamp(tailCenterY + tailHalfHeight, rect.yMin + radius * 0.3f, rect.yMax - radius * 0.15f);
+            var tailBottom = Mathf.Clamp(tailCenterY - tailHalfHeight, rect.yMin + radius * 0.15f, rect.yMax - radius * 0.3f);
+            if (tailBottom > tailTop)
+            {
+                var swap = tailBottom;
+                tailBottom = tailTop;
+                tailTop = swap;
+            }
+
+            var points = new List<Vector2>(48);
+            BuildPerimeter(points, rect, radius, tailWidth, tailTop, tailBottom, _tailOnRight);
+            if (points.Count < 3)
+            {
+                return;
+            }
+
+            var vertex = UIVertex.simpleVert;
+            vertex.color = color;
+            vertex.position = rect.center;
+            vh.AddVert(vertex);
+
+            for (var i = 0; i < points.Count; i++)
+            {
+                vertex.position = points[i];
+                vh.AddVert(vertex);
+            }
+
+            for (var i = 0; i < points.Count; i++)
+            {
+                var current = i + 1;
+                var next = i == points.Count - 1 ? 1 : i + 2;
+                vh.AddTriangle(0, current, next);
+            }
+        }
+
+        private static void BuildPerimeter(
+            List<Vector2> points,
+            Rect rect,
+            float radius,
+            float tailWidth,
+            float tailTop,
+            float tailBottom,
+            bool tailOnRight)
+        {
+            points.Add(new Vector2(rect.xMin + radius, rect.yMax));
+            points.Add(new Vector2(rect.xMax - radius, rect.yMax));
+            AddArc(points, new Vector2(rect.xMax - radius, rect.yMax - radius), radius, 90f, 0f);
+
+            if (tailOnRight)
+            {
+                points.Add(new Vector2(rect.xMax, tailTop));
+                points.Add(new Vector2(rect.xMax + tailWidth, tailTop));
+                points.Add(new Vector2(rect.xMax, tailBottom));
+            }
+
+            points.Add(new Vector2(rect.xMax, rect.yMin + radius));
+            AddArc(points, new Vector2(rect.xMax - radius, rect.yMin + radius), radius, 0f, -90f);
+            points.Add(new Vector2(rect.xMin + radius, rect.yMin));
+            AddArc(points, new Vector2(rect.xMin + radius, rect.yMin + radius), radius, -90f, -180f);
+
+            if (!tailOnRight)
+            {
+                points.Add(new Vector2(rect.xMin, tailBottom));
+                points.Add(new Vector2(rect.xMin - tailWidth, tailTop));
+                points.Add(new Vector2(rect.xMin, tailTop));
+            }
+
+            points.Add(new Vector2(rect.xMin, rect.yMax - radius));
+            AddArc(points, new Vector2(rect.xMin + radius, rect.yMax - radius), radius, 180f, 90f);
+        }
+
+        private static void AddArc(List<Vector2> points, Vector2 center, float radius, float startDegrees, float endDegrees)
+        {
+            const int Segments = 8;
+            for (var i = 1; i <= Segments; i++)
+            {
+                var t = (float)i / Segments;
+                var angle = Mathf.Lerp(startDegrees, endDegrees, t) * Mathf.Deg2Rad;
+                points.Add(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+            }
         }
     }
 

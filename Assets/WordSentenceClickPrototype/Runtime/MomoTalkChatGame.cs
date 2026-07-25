@@ -24,6 +24,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float MessageInitialTop = 18f;
         private const float MessageViewportHeight = PhoneScreenHeight - MessageAreaTop - MessageAreaBottom;
         private const float MessageBubbleMaxWidth = 344f;
+        private const float IncomingBubbleX = 88f;
+        private const float OutgoingBubbleRightX = -48f;
         private const float InputViewportWidth = 248f;
         private const float BackspaceInitialRepeatDelay = 0.32f;
         private const float BackspaceRepeatInterval = 0.045f;
@@ -34,6 +36,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float RouteChatPassAverageScore = 6.5f;
         private const float MouseWheelScrollPixels = 180f;
         private const int SubmitInputSettleFrames = 2;
+        private const string Chapter2SituationReportPhotoResourcePath = "WordSentenceClickPrototype/Chapter2SituationReportPhoto";
         private const string InputPlaceholder = "\uBA54\uC2DC\uC9C0\uB97C \uC785\uB825\uD574\uC8FC\uC138\uC694.";
         private const string TotalScorePrefsKey = "MomoTalkChat.TotalScore";
         private const string ReplyCountPrefsKey = "MomoTalkChat.ReplyCount";
@@ -65,6 +68,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static Sprite _menuIconSprite;
         private static Sprite _homePhoneSprite;
         private static Sprite _chatPhoneSprite;
+        private static Sprite _chatPhoneMinyongSprite;
+        private static Sprite _chapter2SituationReportPhotoSprite;
         private static Font _chatTextFont;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -77,6 +82,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _menuIconSprite = null;
             _homePhoneSprite = null;
             _chatPhoneSprite = null;
+            _chatPhoneMinyongSprite = null;
+            _chapter2SituationReportPhotoSprite = null;
         }
 
         private readonly List<char> _pendingCharacters = new List<char>();
@@ -100,9 +107,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _scrollHandle;
         private RectTransform _typingIndicatorRow;
         private RectTransform _scriptChoicePanel;
+        private Image _inputBackgroundImage;
+        private CanvasGroup _inputReadyNoticeGroup;
         private Text _statusText;
         private CanvasGroup _homeGroup;
         private CanvasGroup _chatGroup;
+        private Image _chatReferenceImage;
         private Text _inputText;
         private Text _inputPlaceholderText;
         private Image _unreadBadge;
@@ -119,6 +129,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _chapter2ScriptMode;
         private bool _chapter2FavoriteAnswerReady;
         private bool _chapter4ContactSelectMode;
+        private bool _routeGaeunFirstTextMode;
+        private bool _routeMinyongScriptMode;
         private bool _routeGaeunChatMode;
         private bool _autoCompleteWhenFinal;
         private bool _suppressFinalScoreMessage;
@@ -193,6 +205,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
+            _routeGaeunFirstTextMode = false;
+            _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
             _autoCompleteWhenFinal = false;
             _suppressFinalScoreMessage = false;
@@ -212,6 +226,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
+            _routeGaeunFirstTextMode = false;
+            _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
             _autoCompleteWhenFinal = true;
             _suppressFinalScoreMessage = false;
@@ -237,6 +253,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = true;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
+            _routeGaeunFirstTextMode = false;
+            _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
             _autoCompleteWhenFinal = true;
             _suppressFinalScoreMessage = false;
@@ -262,6 +280,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
+            _routeGaeunFirstTextMode = false;
+            _routeMinyongScriptMode = false;
             _routeGaeunChatMode = true;
             _autoCompleteWhenFinal = true;
             _suppressFinalScoreMessage = true;
@@ -275,11 +295,36 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "가은은 사람처럼 짧고 따뜻하게 답장하고, 이전 대화 내용을 기억해 다음 답장에 반영한다.";
         }
 
+        public void ConfigureRouteChapter4GaeunFirstText(string scenarioMemory)
+        {
+            ConfigureLlmReplies(false);
+            _routeGaeunFirstTextMode = true;
+            _routeGaeunChatMode = false;
+            _routeMinyongScriptMode = false;
+            _activeContactName = "가은";
+            chatTurnLimit = 1;
+        }
+
+        public void ConfigureRouteChapter4MinyongScript()
+        {
+            ConfigureLlmReplies(false);
+            _routeMinyongScriptMode = true;
+            _activeContactName = "민용";
+            chatTurnLimit = 1;
+        }
+
         public void ConfigureChapter4ContactSelect(string scenarioMemory)
         {
             ConfigureRouteGaeunChat(scenarioMemory);
             _chapter4ContactSelectMode = true;
+            _routeGaeunFirstTextMode = false;
+            _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
+        }
+
+        public void ConfigureRouteChapter4ContactSelect(string scenarioMemory)
+        {
+            ConfigureChapter4ContactSelect(scenarioMemory);
         }
 
         public void ConfigureMessageCheck()
@@ -373,14 +418,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             AddPhoneReferenceImage(_homeScreen, "Momo Talk Home Reference", HomePhoneSprite);
 
-            if (_chapter4ContactSelectMode)
-            {
-                CreateHomeContactChoice("Chapter4 Gaeun Contact", "가은", "밤의 달빛을 보니 가은씨가...", 142f, StartChapter4GaeunFirstText);
-                CreateHomeContactChoice("Chapter4 Minyong Contact", "민용", "민용씨 뭐 하세요?", 238f, StartChapter4MinyongFirstText);
-                CreateHomeContactChoice("Chapter4 Sleep Contact", "그냥 잔다", "가은에게 먼저 톡이 옵니다", 334f, StartChapter4SleepGaeunChat);
-                return;
-            }
-
             _contactButton = WordSentenceClickUi.AddRoundedPanel("Incoming Talk Notification", _homeScreen, new Color(1f, 1f, 1f, 0.96f)).rectTransform;
             WordSentenceClickUi.StretchHorizontalFromTop(_contactButton, 22f, 22f, 168f, 82f);
             AddDefaultProfile("Home Notification Profile", _contactButton, 42f, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(40f, 0f));
@@ -408,6 +445,21 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (_chapter2ScriptMode || _messageCheckMode)
             {
                 return "현빈씨 지금 뭐해요??";
+            }
+
+            if (_chapter4ContactSelectMode)
+            {
+                return "늦은 새벽, 휴대폰을 확인한다";
+            }
+
+            if (_routeGaeunFirstTextMode)
+            {
+                return "가은에게 먼저 연락하기";
+            }
+
+            if (_routeMinyongScriptMode)
+            {
+                return "민용에게 먼저 연락하기";
             }
 
             if (_favoriteGameQuestionMode)
@@ -443,7 +495,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void BuildChatScreen()
         {
-            AddPhoneReferenceImage(_chatScreen, "Momo Talk Chat Reference", ChatPhoneSprite);
+            _chatReferenceImage = AddPhoneReferenceImage(_chatScreen, "Momo Talk Chat Reference", GetChatPhoneSpriteForActiveContact());
 
             _backButton = WordSentenceClickUi.AddRect("Back Button Hit Area", _chatScreen);
             SetAnchor(_backButton, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(70f, 74f), new Vector2(52f, -96f));
@@ -481,9 +533,29 @@ namespace MyFirst3D.WordSentenceClickPrototype
             SetAnchor(_statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(210f, 24f), new Vector2(0f, -108f));
 
             var inputBackground = WordSentenceClickUi.AddPillPanel("Message Input", _chatScreen, Color.white);
+            _inputBackgroundImage = inputBackground;
             _inputButton = inputBackground.rectTransform;
             SetAnchor(_inputButton, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(282f, 54f), new Vector2(78f, 70f));
             _inputButton.gameObject.AddComponent<RectMask2D>();
+
+            var inputReadyNotice = WordSentenceClickUi.AddPillPanel("Input Ready Notice", _chatScreen, new Color(0.96f, 0.36f, 0.6f, 0.94f));
+            inputReadyNotice.raycastTarget = false;
+            SetAnchor(inputReadyNotice.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(178f, 30f), new Vector2(0f, 124f));
+            _inputReadyNoticeGroup = inputReadyNotice.gameObject.AddComponent<CanvasGroup>();
+            _inputReadyNoticeGroup.alpha = 0f;
+            inputReadyNotice.gameObject.SetActive(false);
+
+            var inputReadyText = WordSentenceClickUi.AddText(
+                "Input Ready Notice Text",
+                inputReadyNotice.transform,
+                "지금 답장하세요",
+                14,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            inputReadyText.font = ChatTextFont;
+            inputReadyText.raycastTarget = false;
+            WordSentenceClickUi.Stretch(inputReadyText.rectTransform, 10f, 10f, 2f, 2f);
 
             _inputText = WordSentenceClickUi.AddText(
                 "Input Text",
@@ -520,10 +592,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sendButton = WordSentenceClickUi.AddRect("Send Button Hit Area", _chatScreen);
             SetAnchor(_sendButton, new Vector2(1f, 0f), new Vector2(0.5f, 0.5f), new Vector2(66f, 66f), new Vector2(-48f, 70f));
             UpdateStatusText();
-            if (!_chapter4ContactSelectMode)
-            {
-                AddOpeningMessages();
-            }
+            AddOpeningMessages();
 
             return;
         }
@@ -535,10 +604,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _backButton = AddHeaderIconImage(header.rectTransform, "Back Button", BackIconSprite, new Vector2(38f, -94f), new Vector2(42f, 42f));
 
-            var name = WordSentenceClickUi.AddText("Chat Name", header.transform, "가은", 30, TextAnchor.MiddleLeft, Color.white, FontStyle.Bold);
-            name.resizeTextForBestFit = false;
-            name.verticalOverflow = VerticalWrapMode.Overflow;
-            SetAnchor(name.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(190f, 60f), new Vector2(82f, -80f));
+            _chatNameText = WordSentenceClickUi.AddText("Chat Name", header.transform, _activeContactName, 30, TextAnchor.MiddleLeft, Color.white, FontStyle.Bold);
+            _chatNameText.resizeTextForBestFit = false;
+            _chatNameText.verticalOverflow = VerticalWrapMode.Overflow;
+            SetAnchor(_chatNameText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(190f, 60f), new Vector2(82f, -80f));
 
             var online = WordSentenceClickUi.AddText("Online Text", header.transform, "온라인", 18, TextAnchor.MiddleLeft, new Color(1f, 1f, 1f, 0.88f));
             online.resizeTextForBestFit = false;
@@ -615,7 +684,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
 #endif
 
-        private static void AddPhoneReferenceImage(RectTransform parent, string name, Sprite sprite)
+        private static Image AddPhoneReferenceImage(RectTransform parent, string name, Sprite sprite)
         {
             var image = WordSentenceClickUi.AddPanel(name, parent, Color.white);
             image.sprite = sprite;
@@ -623,6 +692,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             image.preserveAspect = false;
             image.raycastTarget = false;
             WordSentenceClickUi.Stretch(image.rectTransform, 0f, 0f, 0f, 0f);
+            return image;
         }
 
         private static Sprite HomePhoneSprite
@@ -648,6 +718,39 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
 
                 return _chatPhoneSprite;
+            }
+        }
+
+        private static Sprite ChatPhoneMinyongSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_chatPhoneMinyongSprite))
+                {
+                    _chatPhoneMinyongSprite = LoadPhoneReferenceSprite("WordSentenceClickPrototype/MomoTalkChatPhoneMinyong");
+                }
+
+                return _chatPhoneMinyongSprite;
+            }
+        }
+
+        private Sprite GetChatPhoneSpriteForActiveContact()
+        {
+            return string.Equals(_activeContactName, "민용", StringComparison.Ordinal)
+                ? ChatPhoneMinyongSprite
+                : ChatPhoneSprite;
+        }
+
+        private static Sprite Chapter2SituationReportPhotoSprite
+        {
+            get
+            {
+                if (!IsSpriteUsable(_chapter2SituationReportPhotoSprite))
+                {
+                    _chapter2SituationReportPhotoSprite = LoadPhoneReferenceSprite(Chapter2SituationReportPhotoResourcePath);
+                }
+
+                return _chapter2SituationReportPhotoSprite;
             }
         }
 
@@ -701,6 +804,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void AddOpeningMessages()
         {
+            if (_routeGaeunFirstTextMode)
+            {
+                StartRouteChapter4GaeunFirstText();
+                return;
+            }
+
+            if (_routeMinyongScriptMode)
+            {
+                StartRouteChapter4MinyongText();
+                return;
+            }
+
+            if (_chapter4ContactSelectMode)
+            {
+                AddSystemNotice("늦은 새벽, 누구에게 연락할까?");
+                ShowChapter4ContactChoices();
+                return;
+            }
+
             if (_chapter2ScriptMode)
             {
                 AddScriptMessage(false, "현빈씨 지금 뭐해요??");
@@ -718,9 +840,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_routeGaeunChatMode)
             {
-                AddScriptMessage(false, "현빈씨 오늘도 수고 많으셨어요~");
-                AddScriptMessage(true, "가은씨도 오늘 수고 많으셨어요!");
-                FocusMessageInput();
+                ShowRouteGaeunOpeningChoices();
                 return;
             }
 
@@ -741,6 +861,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private void SetActiveContact(string contactName)
         {
             _activeContactName = string.IsNullOrWhiteSpace(contactName) ? "가은" : contactName.Trim();
+            UpdateChatReferenceImage();
+        }
+
+        private void UpdateChatReferenceImage()
+        {
+            if (_chatReferenceImage != null)
+            {
+                _chatReferenceImage.sprite = GetChatPhoneSpriteForActiveContact();
+            }
         }
 
         private void ShowChapter2FirstChoices()
@@ -749,6 +878,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 new ScriptChoice("답장한다", () => StartCoroutine(Chapter2ReplyPath())),
                 new ScriptChoice("무시한다", () => StartCoroutine(Chapter2IgnorePath())),
                 new ScriptChoice("상황보고", () => StartCoroutine(Chapter2SelfiePath())));
+        }
+
+        private void ShowChapter4ContactChoices()
+        {
+            ShowScriptChoices(
+                new ScriptChoice("가은에게 선톡", StartChapter4GaeunFirstText),
+                new ScriptChoice("민용에게 선톡", StartChapter4MinyongFirstText),
+                new ScriptChoice("그냥 잔다", StartChapter4SleepGaeunChat));
         }
 
         private IEnumerator Chapter2ReplyPath()
@@ -799,24 +936,26 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _timeExpired = true;
             _scoreSaved = true;
             UpdateStatusText();
-            yield return new WaitForSeconds(0.6f);
+            yield return new WaitForSeconds(0.2f);
             _soundEffects?.PlayMessageFailed();
-            Completed?.Invoke("chapter2_ignore_failure");
+            ShowManualCompleteChoice("chapter2_ignore_failure");
         }
 
         private IEnumerator Chapter2SelfiePath()
         {
             ClearScriptChoices();
             AddScriptMessage(true, "저 이제 자려고요 ㅎㅎ");
+            AddPhotoMessage(true, Chapter2SituationReportPhotoSprite);
+            AddSystemNotice("가은은 메시지를 읽고 답장하지 않는다.");
             _timeExpired = true;
             _scoreSaved = true;
             UpdateStatusText();
-            yield return new WaitForSeconds(1.2f);
+            yield return new WaitForSeconds(0.6f);
             _soundEffects?.PlayMessageFailed();
-            Completed?.Invoke("chapter2_selfie_failure");
+            ShowManualCompleteChoice("chapter2_selfie_failure");
         }
 
-        private IEnumerator AddContactMessageAfterDelay(string message, float delay = 0.75f)
+        private IEnumerator AddContactMessageAfterDelay(string message, float delay = 1f)
         {
             _replyTypingActive = true;
             ShowTypingIndicator();
@@ -850,7 +989,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             for (var i = 0; i < choices.Length; i++)
             {
                 var choice = choices[i];
-                var buttonImage = WordSentenceClickUi.AddPillPanel("Script Choice " + i, _scriptChoicePanel, i == 0 ? TalkPink : new Color(1f, 0.82f, 0.89f, 1f));
+                var buttonImage = WordSentenceClickUi.AddPillPanel("Script Choice " + i, _scriptChoicePanel, new Color(1f, 0.82f, 0.89f, 1f));
                 var button = buttonImage.rectTransform;
                 WordSentenceClickUi.Center(button, new Vector2(302f, 38f), new Vector2(0f, startY - i * 46f));
 
@@ -860,7 +999,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     choice.Label,
                     14,
                     TextAnchor.MiddleCenter,
-                    i == 0 ? Color.white : TextDark,
+                    TextDark,
                     FontStyle.Bold);
                 label.font = ChatTextFont;
                 label.resizeTextForBestFit = true;
@@ -905,30 +1044,76 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             ClearScriptChoices();
             SetActiveContact("가은");
+            _chapter4ContactSelectMode = false;
+            StartCoroutine(Chapter4GaeunMoonlightFailurePath());
+        }
+
+        private void StartRouteChapter4GaeunFirstText()
+        {
+            ClearScriptChoices();
+            SetActiveContact("가은");
+            StartCoroutine(Chapter4GaeunMoonlightFailurePath());
+        }
+
+        private IEnumerator Chapter4GaeunMoonlightFailurePath()
+        {
             AddScriptMessage(true, "밤의 달빛을 보니 가은씨가 떠오르네요….");
-            StartTransition(OpenChatRoutine());
-            StartCoroutine(CompleteScriptPathAfterDelay("chat_failure", 1.8f));
+            AddScriptMessage(true, "^^;");
+            yield return new WaitForSeconds(1f);
+            AddSystemNotice("답장이 오지 않는다.");
+            _soundEffects?.PlayMessageFailed();
+            ShowManualCompleteChoice("chat_failure");
         }
 
         private void StartChapter4MinyongFirstText()
         {
             ClearScriptChoices();
             SetActiveContact("민용");
-            AddScriptMessage(true, "민용씨 뭐 하세요?");
-            StartTransition(OpenChatRoutine());
-            StartCoroutine(Chapter4MinyongScriptPath());
+            _chapter4ContactSelectMode = false;
+            ShowChapter4MinyongFirstMessageChoices();
         }
 
-        private IEnumerator Chapter4MinyongScriptPath()
+        private void ShowChapter4MinyongFirstMessageChoices()
         {
-            yield return new WaitForSeconds(0.35f);
-            yield return AddContactMessageAfterDelay("저 샤워하고 나서 머리 말리고 있어요~");
-            yield return AddContactMessageAfterDelay("현빈씨는 뭐 하세요?", 0.55f);
+            ShowScriptChoices(
+                new ScriptChoice("민용씨, 혹시 깨어 계세요?", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
+                    "민용씨, 혹시 깨어 계세요?",
+                    "어, 깨어있어요. 무슨 일이에요?"))),
+                new ScriptChoice("민용씨 뭐 하세요?", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
+                    "민용씨 뭐 하세요?",
+                    "저 샤워하고 나서 머리 말리고 있어요~"))),
+                new ScriptChoice("오늘 커피 고마웠어요.", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
+                    "오늘 커피 고마웠어요.",
+                    "별거 아니에요~ 현빈씨도 오늘 고생 많았어요."))));
+        }
+
+        private IEnumerator Chapter4MinyongFirstMessagePath(string playerMessage, string contactMessage)
+        {
+            ClearScriptChoices();
+            AddScriptMessage(true, playerMessage);
+            yield return AddContactMessageAfterDelay(contactMessage, 1f);
+            ShowScriptChoices(new ScriptChoice("씻으러 간다고 답한다", () => StartCoroutine(Chapter4MinyongWashChoicePath())));
+        }
+
+        private IEnumerator Chapter4MinyongWashChoicePath()
+        {
+            ClearScriptChoices();
             AddScriptMessage(true, "저도 이제 씻으려고요. 오늘 커피도 사주시고 고마웠어요.");
-            yield return AddContactMessageAfterDelay("아 그래요?? 제 샴푸 빌려드릴까요? 향 좋아요 ㅎㅎ");
+            yield return AddContactMessageAfterDelay("아 그래요?? 제 샴푸 빌려드릴까요? 향 좋아요 ㅎㅎ", 1f);
+            ShowScriptChoices(new ScriptChoice("샴푸를 부탁한다", () => StartCoroutine(Chapter4MinyongShampooChoicePath())));
+        }
+
+        private IEnumerator Chapter4MinyongShampooChoicePath()
+        {
+            ClearScriptChoices();
             AddScriptMessage(true, "어, 마침 안 가져왔는데 잘됐네요. 고마워요.");
-            yield return AddContactMessageAfterDelay("제가 가져다드릴게요.");
-            yield return CompleteScriptPathAfterDelay("chat_minyong_success", 1.2f);
+            yield return AddContactMessageAfterDelay("제가 가져다드릴게요.", 1f);
+            ShowManualCompleteChoice("chat_minyong_success");
+        }
+
+        private void StartRouteChapter4MinyongText()
+        {
+            StartChapter4MinyongFirstText();
         }
 
         private void StartChapter4SleepGaeunChat()
@@ -943,9 +1128,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _autoCompleteWhenFinal = true;
             _suppressFinalScoreMessage = true;
             chatTurnLimit = 5;
+            ShowRouteGaeunOpeningChoices();
+        }
+
+        private void ShowRouteGaeunOpeningChoices()
+        {
             AddScriptMessage(false, "현빈씨 오늘도 수고 많으셨어요~");
             AddScriptMessage(true, "가은씨도 오늘 수고 많으셨어요!");
-            StartTransition(OpenChatRoutine());
+            FocusMessageInput();
         }
 
         private IEnumerator CompleteScriptPathAfterDelay(string resultKey, float delay)
@@ -987,8 +1177,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (mine)
             {
-                var bubble = WordSentenceClickUi.AddRoundedPanel("Player Bubble", row, new Color(0.98f, 0.47f, 0.65f, 1f));
-                SetAnchor(bubble.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(-22f, -10f));
+                var bubbleColor = new Color(0.98f, 0.47f, 0.65f, 1f);
+                var bubble = WordSentenceClickUi.AddSpeechBubble("Player Bubble", row, bubbleColor, true);
+                SetAnchor(bubble.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(OutgoingBubbleRightX, -10f));
 
                 var text = WordSentenceClickUi.AddText("Player Message Text", bubble.transform, message, 21, GetBubbleTextAnchor(), Color.white, FontStyle.Bold);
                 ConfigureBubbleText(text, lineCount);
@@ -1002,8 +1193,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var speaker = WordSentenceClickUi.AddText("Contact Name", row, _activeContactName, 17, TextAnchor.MiddleLeft, TextSoft, FontStyle.Bold);
                 SetAnchor(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, 24f), new Vector2(82f, -8f));
 
-                var bubble = WordSentenceClickUi.AddRoundedPanel("Ga Eun Bubble", row, Color.white);
-                SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(82f, -38f));
+                var bubble = WordSentenceClickUi.AddSpeechBubble("Ga Eun Bubble", row, Color.white, false);
+                SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(IncomingBubbleX, -38f));
 
                 var text = WordSentenceClickUi.AddText("Ga Eun Message Text", bubble.transform, message, 21, GetBubbleTextAnchor(), TextDark, FontStyle.Bold);
                 ConfigureBubbleText(text, lineCount);
@@ -1012,6 +1203,85 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _nextMessageTop += rowHeight + 10f;
+            _contentHeight = _nextMessageTop + 14f;
+            SetMessageScroll(Mathf.Max(0f, _contentHeight - MessageViewportHeight));
+        }
+
+        private void AddPhotoMessage(bool mine, Sprite sprite)
+        {
+            if (!IsSpriteUsable(sprite))
+            {
+                AddScriptMessage(mine, "[사진]");
+                return;
+            }
+
+            var textureWidth = Mathf.Max(1f, sprite.rect.width);
+            var textureHeight = Mathf.Max(1f, sprite.rect.height);
+            var aspect = textureWidth / textureHeight;
+            var photoWidth = 286f;
+            var photoHeight = photoWidth / Mathf.Max(0.01f, aspect);
+            if (photoHeight > 286f)
+            {
+                photoHeight = 286f;
+                photoWidth = photoHeight * aspect;
+            }
+
+            photoWidth = Mathf.Clamp(photoWidth, 150f, 286f);
+            photoHeight = Mathf.Clamp(photoHeight, 150f, 286f);
+
+            var rowHeight = mine ? photoHeight + 32f : photoHeight + 70f;
+            var row = WordSentenceClickUi.AddRect(mine ? "Player Photo Row" : "Ga Eun Photo Row", _messageContent);
+            WordSentenceClickUi.StretchHorizontalFromTop(row, 0f, 0f, _nextMessageTop, rowHeight);
+
+            if (!mine)
+            {
+                AddDefaultProfile("Ga Eun Photo Profile", row, 48f, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(42f, -48f));
+                var speaker = WordSentenceClickUi.AddText("Photo Contact Name", row, _activeContactName, 17, TextAnchor.MiddleLeft, TextSoft, FontStyle.Bold);
+                SetAnchor(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, 24f), new Vector2(82f, -8f));
+            }
+
+            var maskImage = WordSentenceClickUi.AddRoundedPanel(mine ? "Player Photo Image Mask" : "Ga Eun Photo Image Mask", row, Color.white);
+            SetAnchor(
+                maskImage.rectTransform,
+                mine ? new Vector2(1f, 1f) : new Vector2(0f, 1f),
+                mine ? new Vector2(1f, 1f) : new Vector2(0f, 1f),
+                new Vector2(photoWidth, photoHeight),
+                mine ? new Vector2(OutgoingBubbleRightX, -14f) : new Vector2(IncomingBubbleX, -38f));
+            var mask = maskImage.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
+
+            var photo = WordSentenceClickUi.AddPanel("Photo Image", maskImage.rectTransform, Color.white);
+            photo.sprite = sprite;
+            photo.type = Image.Type.Simple;
+            photo.preserveAspect = true;
+            photo.raycastTarget = false;
+            WordSentenceClickUi.Stretch(photo.rectTransform, 0f, 0f, 0f, 0f);
+
+            AddHistory(mine ? "player" : GetActiveContactRole(), "[사진]");
+            _nextMessageTop += rowHeight + 10f;
+            _contentHeight = _nextMessageTop + 14f;
+            SetMessageScroll(Mathf.Max(0f, _contentHeight - MessageViewportHeight));
+        }
+
+        private void AddSystemNotice(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                return;
+            }
+
+            var rowHeight = 38f;
+            var row = WordSentenceClickUi.AddRect("Chat System Notice Row", _messageContent);
+            WordSentenceClickUi.StretchHorizontalFromTop(row, 0f, 0f, _nextMessageTop, rowHeight);
+
+            var text = WordSentenceClickUi.AddText("Chat System Notice", row, message, 13, TextAnchor.MiddleCenter, TextSoft, FontStyle.Bold);
+            text.font = ChatTextFont;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 10;
+            text.resizeTextMaxSize = 13;
+            WordSentenceClickUi.Stretch(text.rectTransform, 32f, 32f, 0f, 0f);
+
+            _nextMessageTop += rowHeight + 8f;
             _contentHeight = _nextMessageTop + 14f;
             SetMessageScroll(Mathf.Max(0f, _contentHeight - MessageViewportHeight));
         }
@@ -1898,7 +2168,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 AddScriptMessage(false, "아~ ㅎㅎ ;;");
                 AddScriptMessage(true, "가은씨, 저랑 방금 말한 게임 하실래요?");
-                AddScriptMessage(false, "읽음 1이 사라지지 않는다.");
             }
 
             _timeExpired = true;
@@ -1906,8 +2175,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
             UpdateStatusText();
             if (_autoCompleteWhenFinal)
             {
-                StartCoroutine(CompleteFavoriteGameAfterDelay(success ? "favorite_game_success" : "favorite_game_failure"));
+                var resultKey = success ? "favorite_game_success" : "favorite_game_failure";
+                if (_chapter2ScriptMode || _messageCheckMode)
+                {
+                    ShowManualCompleteChoice(resultKey);
+                }
+                else
+                {
+                    StartCoroutine(CompleteFavoriteGameAfterDelay(resultKey));
+                }
             }
+        }
+
+        private void ShowManualCompleteChoice(string resultKey)
+        {
+            ShowScriptChoices(new ScriptChoice("다음 챕터로", () =>
+            {
+                ClearScriptChoices();
+                Completed?.Invoke(resultKey);
+            }));
         }
 
         private static float ScoreFavoriteGameReply(string message)
@@ -1990,7 +2276,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 var averageScore = _scoredReplyCount > 0 ? _totalScore / _scoredReplyCount : 0f;
                 var resultKey = averageScore >= RouteChatPassAverageScore ? "chat_success" : "chat_failure";
-                StartCoroutine(CompleteFavoriteGameAfterDelay(resultKey));
+                ShowManualCompleteChoice(resultKey);
                 UpdateStatusText();
                 return;
             }
@@ -2020,10 +2306,60 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void UpdateInputInteractivity()
         {
-            var canType = _chatOpen && !_transitioning && !_submitQueued && !IsReplyInputLocked();
+            var canType = CanAcceptKeyboardInput();
+            UpdateInputReadyCue(canType);
             if (canType && _inputFocused)
             {
                 UpdateInputDisplay();
+            }
+        }
+
+        private bool CanAcceptKeyboardInput()
+        {
+            return _chatOpen &&
+                   !_transitioning &&
+                   !_submitQueued &&
+                   !IsReplyInputLocked();
+        }
+
+        private void UpdateInputReadyCue(bool visible)
+        {
+            if (_inputReadyNoticeGroup != null)
+            {
+                var noticeObject = _inputReadyNoticeGroup.gameObject;
+                if (visible)
+                {
+                    if (!noticeObject.activeSelf)
+                    {
+                        noticeObject.SetActive(true);
+                    }
+
+                    var pulse = 0.78f + Mathf.Sin(Time.unscaledTime * 6.8f) * 0.16f;
+                    _inputReadyNoticeGroup.alpha = Mathf.Clamp01(pulse);
+                    _inputReadyNoticeGroup.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 6.8f) * 0.018f);
+                }
+                else
+                {
+                    _inputReadyNoticeGroup.alpha = 0f;
+                    _inputReadyNoticeGroup.transform.localScale = Vector3.one;
+                    if (noticeObject.activeSelf)
+                    {
+                        noticeObject.SetActive(false);
+                    }
+                }
+            }
+
+            if (_inputBackgroundImage != null)
+            {
+                if (visible)
+                {
+                    var pulse = 0.5f + Mathf.Sin(Time.unscaledTime * 6.8f) * 0.5f;
+                    _inputBackgroundImage.color = Color.Lerp(Color.white, new Color(1f, 0.88f, 0.93f, 1f), pulse * 0.45f);
+                }
+                else
+                {
+                    _inputBackgroundImage.color = Color.white;
+                }
             }
         }
 
@@ -2045,8 +2381,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var speaker = WordSentenceClickUi.AddText("Contact Typing Name", _typingIndicatorRow, _activeContactName, 17, TextAnchor.MiddleLeft, TextSoft, FontStyle.Bold);
             SetAnchor(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, 24f), new Vector2(82f, -8f));
 
-            var bubble = WordSentenceClickUi.AddRoundedPanel("Ga Eun Typing Bubble", _typingIndicatorRow, Color.white);
-            SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(92f, 46f), new Vector2(82f, -36f));
+            var bubble = WordSentenceClickUi.AddSpeechBubble("Ga Eun Typing Bubble", _typingIndicatorRow, Color.white, false);
+            SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(92f, 46f), new Vector2(IncomingBubbleX, -36f));
 
             _typingDots.Clear();
             for (var i = 0; i < 3; i++)

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -14,6 +15,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
     {
         private const string RootName = "[Word Sentence Click Prototype]";
         private const string GaeunScenarioMemoryResourcePath = "WordSentenceClickPrototype/GaeunScenarioMemory";
+        private const string MiniGameBgmResourcePath = "WordSentenceClickPrototype/MiniGameBgm";
+
+        [Header("Mini Game Transition")]
+        [SerializeField, Tooltip("비어 있으면 Resources/WordSentenceClickPrototype/MiniGameBgm 오디오를 사용합니다.")]
+        private AudioClip miniGameBgm;
+        [SerializeField, Range(0f, 1f)] private float miniGameBgmVolume = 0.5f;
 
         private RectTransform _root;
         private GameObject _startPanel;
@@ -31,6 +38,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private CardPresentationMiniGame _cardPresentationGame;
         private VisualNovelRouteGame _routeGame;
         private bool _routeSuspendedByMiniGame;
+        private AudioSource _miniGameBgmSource;
+        private Coroutine _miniGameTransitionRoutine;
+        private GameObject _miniGameTransitionOverlay;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -66,6 +76,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
+            miniGameBgm ??= Resources.Load<AudioClip>(MiniGameBgmResourcePath);
             _wordConfig = WordSentenceClickConfigLoader.Load();
             _thoughtConfig = ThoughtTypingConfigLoader.Load();
             BuildStartScreen();
@@ -161,13 +172,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (_routeGame != null &&
-                    !_routeSuspendedByMiniGame &&
-                    _wordGame == null &&
-                    _thoughtGame == null &&
-                    _loveShoutGame == null &&
-                    _momoTalkGame == null &&
-                    _cardPresentationGame == null)
+                if (_routeGame != null)
                 {
                     return;
                 }
@@ -426,7 +431,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (useScenarioMemory)
             {
                 var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
-                _momoTalkGame.ConfigureChapter4ContactSelect(memory != null ? memory.text : string.Empty);
+                _momoTalkGame.ConfigureRouteChapter4GaeunFirstText(memory != null ? memory.text : string.Empty);
             }
             else
             {
@@ -498,8 +503,142 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _routeSuspendedByMiniGame = true;
-            _routeGame.gameObject.SetActive(false);
+            _routeGame.SetInputSuspended(true);
+            if (ShouldSuppressRouteMiniGameTransition(miniGameKind))
+            {
+                StartRouteMiniGame(miniGameKind);
+                Debug.Assert(
+                    _wordGame != null ||
+                    _thoughtGame != null ||
+                    _loveShoutGame != null ||
+                    _momoTalkGame != null ||
+                    _cardPresentationGame != null,
+                    $"{name}: '{miniGameKind}' 誘몃땲寃뚯엫???쒖옉?섏? 紐삵뻽?듬땲??");
+                return;
+            }
 
+            _miniGameTransitionRoutine = StartCoroutine(PlayMiniGameTransition(miniGameKind));
+        }
+
+        private static bool ShouldSuppressRouteMiniGameTransition(string miniGameKind)
+        {
+            switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "chapter4contact":
+                case "gaeunfirst":
+                case "minyongscript":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private IEnumerator PlayMiniGameTransition(string miniGameKind)
+        {
+            StartMiniGameBgm();
+
+            _miniGameTransitionOverlay = new GameObject(
+                "Mini Game Start Transition",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(GraphicRaycaster));
+            var transitionRect = _miniGameTransitionOverlay.GetComponent<RectTransform>();
+            transitionRect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(transitionRect, 0f, 0f, 0f, 0f);
+
+            var transitionCanvas = _miniGameTransitionOverlay.GetComponent<Canvas>();
+            transitionCanvas.overrideSorting = true;
+            transitionCanvas.sortingOrder = 7000;
+
+            var whiteFade = WordSentenceClickUi.AddPanel(
+                "White Fade",
+                transitionRect,
+                new Color(1f, 1f, 1f, 0f));
+            whiteFade.raycastTarget = true;
+            WordSentenceClickUi.Stretch(whiteFade.rectTransform, 0f, 0f, 0f, 0f);
+
+            var title = WordSentenceClickUi.AddText(
+                "Mini Game Start Text",
+                transitionRect,
+                "미니게임 스타트!",
+                92,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            title.resizeTextForBestFit = false;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Overflow;
+            WordSentenceClickUi.Center(title.rectTransform, new Vector2(1100f, 160f), Vector2.zero);
+
+            var outline = title.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.79f, 0.09f, 0.33f, 1f);
+            outline.effectDistance = new Vector2(6f, -6f);
+            var titleGroup = title.gameObject.AddComponent<CanvasGroup>();
+
+            const float slideInDuration = 0.5f;
+            const float holdDuration = 0.35f;
+            const float fadeToWhiteDuration = 0.45f;
+            const float revealDuration = 0.35f;
+            var travel = Mathf.Max(1200f, _root.rect.width * 0.75f);
+            var startPosition = new Vector2(-travel, 0f);
+            var exitPosition = new Vector2(travel, 0f);
+            title.rectTransform.anchoredPosition = startPosition;
+
+            var elapsed = 0f;
+            while (elapsed < slideInDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var progress = Mathf.SmoothStep(0f, 1f, elapsed / slideInDuration);
+                title.rectTransform.anchoredPosition =
+                    Vector2.LerpUnclamped(startPosition, Vector2.zero, progress);
+                yield return null;
+            }
+
+            title.rectTransform.anchoredPosition = Vector2.zero;
+            yield return new WaitForSecondsRealtime(holdDuration);
+
+            elapsed = 0f;
+            while (elapsed < fadeToWhiteDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var progress = Mathf.SmoothStep(0f, 1f, elapsed / fadeToWhiteDuration);
+                title.rectTransform.anchoredPosition =
+                    Vector2.LerpUnclamped(Vector2.zero, exitPosition, progress);
+                titleGroup.alpha = 1f - progress;
+                whiteFade.color = new Color(1f, 1f, 1f, progress);
+                yield return null;
+            }
+
+            titleGroup.alpha = 0f;
+            whiteFade.color = Color.white;
+
+            // 흰 화면 아래에서 UI를 먼저 만든 뒤 드러내야 첫 프레임 조립 과정이 보이지 않는다.
+            StartRouteMiniGame(miniGameKind);
+            Debug.Assert(
+                _wordGame != null ||
+                _thoughtGame != null ||
+                _loveShoutGame != null ||
+                _momoTalkGame != null ||
+                _cardPresentationGame != null,
+                $"{name}: '{miniGameKind}' 미니게임을 시작하지 못했습니다.");
+            yield return null;
+
+            elapsed = 0f;
+            while (elapsed < revealDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var progress = Mathf.SmoothStep(0f, 1f, elapsed / revealDuration);
+                whiteFade.color = new Color(1f, 1f, 1f, 1f - progress);
+                yield return null;
+            }
+
+            Destroy(_miniGameTransitionOverlay);
+            _miniGameTransitionOverlay = null;
+            _miniGameTransitionRoutine = null;
+        }
+
+        private void StartRouteMiniGame(string miniGameKind)
+        {
             switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
             {
                 case "word":
@@ -508,9 +647,23 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 case "thought":
                     StartThoughtGameFromRoute();
                     break;
+                case "chapter4contact":
+                case "contact":
+                case "contactselect":
+                    StartChapter4ContactSelectGameFromRoute();
+                    break;
+                case "gaeunfirst":
+                    StartChapter4GaeunFirstTalkGameFromRoute();
+                    break;
+                case "minyongscript":
+                case "minyong":
+                    StartChapter4MinyongScriptGameFromRoute();
+                    break;
                 case "chat":
                 case "gaeun":
                 case "gaeuntalk":
+                case "gaeunmemory":
+                case "memory":
                     StartGaeunMemoryTalkGameFromRoute();
                     break;
                 case "message":
@@ -536,14 +689,59 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
+        private void StartMiniGameBgm()
+        {
+            if (miniGameBgm == null)
+            {
+                Debug.LogWarning(
+                    $"{name}: 미니게임 BGM이 없습니다. 인스펙터에 지정하거나 " +
+                    $"Resources/{MiniGameBgmResourcePath}에 오디오 파일을 추가하세요.",
+                    this);
+                return;
+            }
+
+            _miniGameBgmSource ??= gameObject.AddComponent<AudioSource>();
+            _miniGameBgmSource.clip = miniGameBgm;
+            _miniGameBgmSource.loop = true;
+            _miniGameBgmSource.playOnAwake = false;
+            _miniGameBgmSource.spatialBlend = 0f;
+            _miniGameBgmSource.volume = miniGameBgmVolume;
+            _miniGameBgmSource.Play();
+        }
+
+        private void StopMiniGameBgm()
+        {
+            if (_miniGameBgmSource != null)
+            {
+                _miniGameBgmSource.Stop();
+            }
+        }
+
+        private void CancelMiniGameTransition()
+        {
+            if (_miniGameTransitionRoutine != null)
+            {
+                StopCoroutine(_miniGameTransitionRoutine);
+                _miniGameTransitionRoutine = null;
+            }
+
+            if (_miniGameTransitionOverlay != null)
+            {
+                Destroy(_miniGameTransitionOverlay);
+                _miniGameTransitionOverlay = null;
+            }
+        }
+
         private void HandleGameCompleted(string resultKey)
         {
+            StopMiniGameBgm();
+
             if (_routeSuspendedByMiniGame && _routeGame != null)
             {
-                _routeGame.ApplyMiniGameResult(resultKey);
                 CloseActiveMiniGame();
                 _routeSuspendedByMiniGame = false;
-                _routeGame.gameObject.SetActive(true);
+                _routeGame.SetInputSuspended(false);
+                _routeGame.ApplyMiniGameResult(resultKey);
                 return;
             }
 
@@ -607,6 +805,47 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _momoTalkGame.Begin();
         }
 
+        private void StartChapter4GaeunFirstTalkGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Chapter 4 Gaeun First Talk Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
+            _momoTalkGame.ConfigureRouteChapter4GaeunFirstText(memory != null ? memory.text : string.Empty);
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartChapter4MinyongScriptGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Chapter 4 Minyong Script Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            _momoTalkGame.ConfigureRouteChapter4MinyongScript();
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartChapter4ContactSelectGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Chapter 4 Contact Select Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
+            _momoTalkGame.ConfigureRouteChapter4ContactSelect(memory != null ? memory.text : string.Empty);
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
         private void StartMessageCheckGameFromRoute()
         {
             var gameRoot = new GameObject("Route Message Check Game", typeof(RectTransform));
@@ -652,6 +891,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void CloseGame(string resultKey)
         {
+            CancelMiniGameTransition();
+            StopMiniGameBgm();
             _routeSuspendedByMiniGame = false;
             CloseActiveMiniGame();
 
