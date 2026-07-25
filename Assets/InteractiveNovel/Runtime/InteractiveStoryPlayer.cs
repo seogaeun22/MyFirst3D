@@ -252,11 +252,27 @@ namespace MyFirst3D.InteractiveNovel
                     StoryEnded?.Invoke();
                     break;
                 case StoryNodeType.None:
-                    _phase = PlaybackPhase.Video;
+                    PlayFirstNoneTransitionOrHold();
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+        }
+
+        private void PlayFirstNoneTransitionOrHold()
+        {
+            foreach (var transition in CurrentNode.Transitions)
+            {
+                if (transition?.Target == null)
+                {
+                    continue;
+                }
+
+                PlayNode(transition.Target);
+                return;
+            }
+
+            _phase = PlaybackPhase.Video;
         }
 
         private void ShowChoices()

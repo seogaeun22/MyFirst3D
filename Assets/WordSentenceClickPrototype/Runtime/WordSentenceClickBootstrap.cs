@@ -602,7 +602,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (useScenarioMemory)
             {
                 var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
-                _momoTalkGame.ConfigureChapter4ContactSelect(memory != null ? memory.text : string.Empty);
+                _momoTalkGame.ConfigureRouteChapter4GaeunFirstText(memory != null ? memory.text : string.Empty);
             }
             else
             {
@@ -684,9 +684,23 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 case "thought":
                     StartThoughtGameFromRoute();
                     break;
+                case "chapter4contact":
+                case "contact":
+                case "contactselect":
+                    StartChapter4ContactSelectGameFromRoute();
+                    break;
+                case "gaeunfirst":
+                    StartChapter4GaeunFirstTalkGameFromRoute();
+                    break;
+                case "minyongscript":
+                case "minyong":
+                    StartChapter4MinyongScriptGameFromRoute();
+                    break;
                 case "chat":
                 case "gaeun":
                 case "gaeuntalk":
+                case "gaeunmemory":
+                case "memory":
                     StartGaeunMemoryTalkGameFromRoute();
                     break;
                 case "message":
@@ -779,6 +793,47 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
             var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
             _momoTalkGame.ConfigureRouteGaeunChat(memory != null ? memory.text : string.Empty);
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartChapter4GaeunFirstTalkGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Chapter 4 Gaeun First Talk Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
+            _momoTalkGame.ConfigureRouteChapter4GaeunFirstText(memory != null ? memory.text : string.Empty);
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartChapter4MinyongScriptGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Chapter 4 Minyong Script Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            _momoTalkGame.ConfigureRouteChapter4MinyongScript();
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartChapter4ContactSelectGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Chapter 4 Contact Select Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
+            _momoTalkGame.ConfigureRouteChapter4ContactSelect(memory != null ? memory.text : string.Empty);
             _momoTalkGame.Completed += HandleGameCompleted;
             _momoTalkGame.Begin();
         }

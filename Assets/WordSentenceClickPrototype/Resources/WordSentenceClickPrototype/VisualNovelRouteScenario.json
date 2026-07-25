@@ -410,62 +410,62 @@
       "flowX": 3000,
       "flowY": 0,
       "choices": [
-        { "label": "가은에게 선톡", "targetId": "chapter4_gaeun_text", "affectionDelta": -1 },
-        { "label": "민용에게 선톡", "targetId": "chapter4_minyong_text", "minyongAffectionDelta": 1 },
+        { "label": "가은에게 연락한다", "targetId": "chapter4_gaeun_text" },
+        { "label": "민용에게 연락한다", "targetId": "chapter4_minyong_text" },
         { "label": "그냥 잔다", "targetId": "chapter4_sleep" }
       ]
     },
     {
       "id": "chapter4_gaeun_text",
       "chapter": "챕터4",
-      "title": "달빛 메시지",
+      "title": "5번 가은 선톡 LLM 미니게임",
       "kind": "scene",
       "flowX": 3220,
       "flowY": -150,
-      "choices": [
-        { "label": "산책 이벤트 미해금", "targetId": "chapter4_skip" }
-      ]
-    },
-    {
-      "id": "chapter4_minyong_text",
-      "chapter": "챕터4",
-      "title": "민용과 샴푸 이야기",
-      "kind": "scene",
-      "flowX": 3220,
-      "flowY": 0,
-      "choices": [
-        { "label": "산책 이벤트 미해금", "targetId": "chapter4_skip" }
-      ]
-    },
-    {
-      "id": "chapter4_sleep",
-      "chapter": "챕터4",
-      "title": "가은이 먼저 연락함",
-      "kind": "scene",
-      "flowX": 3220,
-      "flowY": 150,
-      "choices": [
-        { "label": "가은과 톡하기", "targetId": "chapter4_chat" }
-      ]
-    },
-    {
-      "id": "chapter4_chat",
-      "chapter": "챕터4",
-      "title": "가은과 제한 시간 카톡",
-      "kind": "scene",
-      "flowX": 3440,
-      "flowY": 150,
       "miniGame": {
-        "kind": "chat",
-        "title": "가은과 밤 톡",
-        "description": "가은과 자연스럽게 대화해서 산책 제안까지 이어지게 하세요.",
-        "buttonLabel": "톡 시작",
+        "kind": "gaeunfirst",
+        "title": "5번 가은 선톡 LLM",
+        "description": "가은에게 먼저 연락한 뒤, 대본 기억을 가진 LLM 가은과 자연스럽게 대화하세요.",
+        "buttonLabel": "가은에게 톡하기",
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
         "successTargetId": "chapter4_chat_success",
         "failureTargetId": "chapter4_chat_fail"
       },
       "choices": []
+    },
+    {
+      "id": "chapter4_minyong_text",
+      "chapter": "챕터4",
+      "title": "민용 선톡 대본 채팅",
+      "kind": "scene",
+      "flowX": 3220,
+      "flowY": 0,
+      "miniGame": {
+        "kind": "minyongscript",
+        "title": "민용 선톡 대본 채팅",
+        "description": "민용에게 먼저 연락하면 정해진 대본 채팅으로 진행됩니다.",
+        "buttonLabel": "민용에게 톡하기",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": 0,
+        "successTargetId": "chapter4_skip",
+        "failureTargetId": "chapter4_skip",
+        "resultTargets": [
+          { "resultKey": "chat_minyong_success", "targetId": "chapter4_skip", "minyongAffectionDelta": 1 }
+        ]
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter4_sleep",
+      "chapter": "챕터4",
+      "title": "그냥 잠든 새벽",
+      "kind": "scene",
+      "flowX": 3220,
+      "flowY": 150,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter4_skip" }
+      ]
     },
     {
       "id": "chapter4_chat_success",

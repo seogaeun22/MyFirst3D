@@ -129,12 +129,16 @@ namespace MyFirst3D.InteractiveNovel.Editor
             validateButton.SetEnabled(story != null);
             toolbar.Add(validateButton);
 
+            var saveButton = new ToolbarButton(SaveStoryAssets) { text = "저장" };
+            saveButton.SetEnabled(story != null);
+            toolbar.Add(saveButton);
+
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1f;
             toolbar.Add(spacer);
 
             toolbar.Add(new ToolbarButton(() => _graphView?.FrameAll()) { text = "전체 보기" });
-            toolbar.userData = new[] { addButton, validateButton };
+            toolbar.userData = new[] { addButton, validateButton, saveButton };
 
             UpdateToolbar();
             return toolbar;
@@ -304,7 +308,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             EditorUtility.SetDirty(story);
-            AssetDatabase.SaveAssets();
 
             _selectedNode = node;
             Inspect(node);
@@ -355,7 +358,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
             Undo.DestroyObjectImmediate(node);
             EditorUtility.SetDirty(story);
-            AssetDatabase.SaveAssets();
 
             _selectedNode = null;
             Inspect(story);
@@ -399,6 +401,23 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 "Story Graph",
                 $"{errors.Count}개의 설정 오류가 있습니다. Console을 확인하세요.",
                 "확인");
+        }
+
+        private void SaveStoryAssets()
+        {
+            if (story == null)
+            {
+                return;
+            }
+
+            EditorUtility.SetDirty(story);
+            foreach (var node in story.Nodes.Where(item => item != null))
+            {
+                EditorUtility.SetDirty(node);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
         }
 
         private void ImportRuntimeRouteScenario()
@@ -454,13 +473,14 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 }
 
                 AddRouteChoiceTransitions(nodeBySceneId, source, scene);
-                AddRouteMiniGameTransitions(nodeBySceneId, source, scene.miniGame);
+                AddRouteMiniGameTransitions(
+                    nodeBySceneId,
+                    source,
+                    HasRouteMiniGame(scene) ? scene.miniGame : null);
                 EditorUtility.SetDirty(source);
             }
 
             EditorUtility.SetDirty(routeStory);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
 
             SetStory(routeStory);
             Selection.activeObject = routeStory;
@@ -525,11 +545,11 @@ namespace MyFirst3D.InteractiveNovel.Editor
             node.Id = scene.id.Trim();
             node.name = MakeRouteNodeAssetName(scene);
             node.DisplayName = MakeRouteNodeDisplayName(scene);
-            node.Type = scene.miniGame != null
+            node.Type = HasRouteMiniGame(scene)
                 ? StoryNodeType.MiniGame
                 : IsRouteEnding(scene)
                     ? StoryNodeType.Ending
-                    : IsRouteNone(scene)
+                    : IsRouteNone(scene) || IsAutoNoneScene(scene)
                         ? StoryNodeType.None
                         : StoryNodeType.Choice;
             node.EditorPosition = new Vector2(
@@ -632,9 +652,47 @@ namespace MyFirst3D.InteractiveNovel.Editor
             return string.Equals(scene.kind, "none", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool HasRouteMiniGame(VisualNovelRouteScene scene)
+        {
+            return scene?.miniGame != null &&
+                   !string.IsNullOrWhiteSpace(scene.miniGame.kind);
+        }
+
+        private static bool IsAutoNoneScene(VisualNovelRouteScene scene)
+        {
+            if (scene == null ||
+                HasRouteMiniGame(scene) ||
+                IsRouteEnding(scene) ||
+                scene.choices == null ||
+                scene.choices.Length != 1)
+            {
+                return false;
+            }
+
+            var choice = scene.choices[0];
+            if (choice == null ||
+                string.IsNullOrWhiteSpace(choice.targetId) ||
+                !string.IsNullOrWhiteSpace(choice.fallbackTargetId) ||
+                choice.affectionDelta != 0 ||
+                choice.gaeunAffectionDelta != 0 ||
+                choice.minyongAffectionDelta != 0 ||
+                choice.minAffection != 0 ||
+                choice.minGaeunAffection != 0 ||
+                choice.minMinyongAffection != 0)
+            {
+                return false;
+            }
+
+            var label = choice.label ?? string.Empty;
+            return label.Contains("챕터", StringComparison.Ordinal) ||
+                   label.Contains("다음", StringComparison.Ordinal) ||
+                   label.EndsWith("로", StringComparison.Ordinal) ||
+                   label.EndsWith("으로", StringComparison.Ordinal);
+        }
+
         private static bool HasNoOutputs(StoryNodeType type)
         {
-            return type == StoryNodeType.Ending || type == StoryNodeType.None;
+            return type == StoryNodeType.Ending;
         }
 
         private static string MakeRouteNodeDisplayName(VisualNovelRouteScene scene)
@@ -760,7 +818,6 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             EditorUtility.SetDirty(story);
-            AssetDatabase.SaveAssets();
         }
 
         private static string NewId()
@@ -1068,14 +1125,14 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 StoryNodeType.Choice => "객관식",
                 StoryNodeType.MiniGame => "미니게임",
                 StoryNodeType.Ending => "엔딩",
-                StoryNodeType.None => "없음",
+                StoryNodeType.None => "없음/자동",
                 _ => type.ToString()
             };
         }
 
         private static bool HasNoOutputs(StoryNodeType type)
         {
-            return type == StoryNodeType.Ending || type == StoryNodeType.None;
+            return type == StoryNodeType.Ending;
         }
     }
 }

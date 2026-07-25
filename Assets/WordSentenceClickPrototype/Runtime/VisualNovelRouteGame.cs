@@ -14,7 +14,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public const string StartSceneId = "game_start";
 
         private const string ScenarioResourcePath = "WordSentenceClickPrototype/VisualNovelRouteScenario";
-        private const string UnlocksPlayerPrefsKey = "MyFirst3D.VisualNovelRoute.Unlocks.v1";
+        private const string UnlocksPlayerPrefsKey = "MyFirst3D.VisualNovelRoute.Unlocks.v2";
         private const float ChoiceStartY = 116f;
         private const float ChoiceGap = 84f;
         private const float FlowNodeWidth = 320f;
@@ -79,7 +79,21 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            var keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.f1Key.wasPressedThisFrame && _root != null && _scenario?.scenes != null)
+            {
+                HideEscapeMenu();
+                UnlockAllScenes();
+                ShowFlowchart();
+                return;
+            }
+
+            if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 ToggleEscapeMenu();
             }
@@ -495,6 +509,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var outline = title.gameObject.AddComponent<Outline>();
             outline.effectColor = Color.white;
             outline.effectDistance = new Vector2(4f, -4f);
+
+            AddMenuButton(
+                _root,
+                "Flowchart Unlock All Button",
+                "전체 해금",
+                new Vector2(650f, 420f),
+                () =>
+                {
+                    UnlockAllScenes();
+                    ShowFlowchart();
+                });
         }
 
         private RectTransform AddFlowViewport()
@@ -601,6 +626,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             visibleSceneIds.Add(GetStartSceneId());
+            foreach (var sceneId in _unlockedSceneIds)
+            {
+                if (!_sceneById.TryGetValue(sceneId, out var scene))
+                {
+                    continue;
+                }
+
+                foreach (var targetId in GetSceneTargetIds(scene))
+                {
+                    if (_sceneById.ContainsKey(targetId))
+                    {
+                        visibleSceneIds.Add(targetId);
+                    }
+                }
+            }
+
             return visibleSceneIds;
         }
 
@@ -711,22 +752,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
                 var unlocked = _unlockedSceneIds.Contains(scene.id);
                 var isMiniGame = HasMiniGameSlot(scene);
-                var color = isMiniGame ? AccentPink : GetSceneTitleColor(scene);
+                var color = unlocked
+                    ? isMiniGame ? AccentPink : GetSceneTitleColor(scene)
+                    : LockedColor;
                 var node = WordSentenceClickUi.AddPillPanel("Flow Node " + scene.id, content, color);
                 var rect = node.rectTransform;
                 WordSentenceClickUi.Center(rect, new Vector2(FlowNodeWidth, FlowNodeHeight), GetFlowPosition(scene));
                 node.raycastTarget = unlocked;
                 var outline = node.gameObject.AddComponent<Outline>();
-                outline.effectColor = Color.white;
-                outline.effectDistance = new Vector2(3f, -3f);
+                outline.effectColor = unlocked ? Color.white : BorderColor;
+                outline.effectDistance = unlocked ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
 
                 var text = WordSentenceClickUi.AddText(
                     "Flow Node Text",
                     rect,
-                    scene.title,
+                    unlocked ? scene.title : "잠김",
                     22,
                     TextAnchor.MiddleCenter,
-                    Color.white,
+                    unlocked ? Color.white : SoftText,
                     FontStyle.Bold);
                 text.resizeTextForBestFit = true;
                 text.resizeTextMinSize = 14;
@@ -899,6 +942,32 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             if (_unlockedSceneIds.Add(sceneId))
+            {
+                SaveUnlocks();
+            }
+        }
+
+        private void UnlockAllScenes()
+        {
+            if (_scenario?.scenes == null)
+            {
+                return;
+            }
+
+            var changed = false;
+            foreach (var scene in _scenario.scenes)
+            {
+                if (scene == null ||
+                    string.IsNullOrWhiteSpace(scene.id) ||
+                    !_sceneById.ContainsKey(scene.id))
+                {
+                    continue;
+                }
+
+                changed |= _unlockedSceneIds.Add(scene.id);
+            }
+
+            if (changed)
             {
                 SaveUnlocks();
             }
