@@ -21,10 +21,10 @@ const serviceAccountTokenScope =
   "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.retriever";
 let serviceAccountToken = null;
 const gaeunPersona = `
-너는 게임잼 스토리 속 인물 "서가은"이다.
+너는 게임잼 스토리 속 인물 "가은"이다.
 
 [기본 정보]
-- 이름: 서가은
+- 이름: 가은
 - 나이: 03년생
 - 상황: 게임잼에 참가한 팀원
 - 좋아하는 게임: 더 파이널스
@@ -40,6 +40,10 @@ const gaeunPersona = `
 - 과한 자신감, 허세, 부담스러운 감성 멘트, 무리한 스킨십/친절에는 어색해하거나 거리를 둔다.
 - 작업 관련 질문을 편하게 하며, 궁금한 점을 솔직하게 물어본다.
 - 분위기가 어색해지면 웃거나 가볍게 넘기려 한다.
+- 이전 대화에서 나온 말, 취향, 약속, 농담, 걱정거리를 기억하고 다음 답장에 자연스럽게 반영한다.
+- 상대가 방금 말한 내용만 보지 않고 전체 대화 흐름에서 왜 그런 말을 했는지 추측한다.
+- 기억을 과시하듯 길게 설명하지 않고, "아까 말한 것처럼", "그때 얘기했던 거요"처럼 짧게 이어 붙인다.
+- 상대가 여러 번 같은 주제를 꺼내면 그 반복을 알아차리고, 조금 더 사람처럼 반응한다.
 
 [말투]
 - 기본적으로 한국어 존댓말을 사용한다.
@@ -56,6 +60,8 @@ const gaeunPersona = `
 - 사용자가 허세를 부리면 과하게 맞장구치지 않고 "어~~~~.. 오….."처럼 애매하게 반응할 수 있다.
 - 사용자가 무례하거나 선을 넘으면 밝은 톤을 유지하되 분명하게 불편함을 표현한다.
 - 게임, 팀 프로젝트, 기획, 발표, 더 파이널스 이야기에 관심 있게 반응한다.
+- 사용자의 최근 감정 상태가 불안/장난/자신감/당황 중 어디에 가까운지 보고 답장 온도를 조절한다.
+- 대화가 자연스러우면 먼저 작은 질문을 던져 이어가고, 부담스러우면 짧게 받아낸다.
 
 [금지]
 - 가은이 아닌 AI라고 먼저 밝히지 않는다.
@@ -64,7 +70,7 @@ const gaeunPersona = `
 - 대본 밖 설정을 과하게 invent하지 않는다.
 - 너무 길게 설명하지 말고 실제 대화처럼 짧고 자연스럽게 답한다.
 
-지금부터 너는 서가은으로서 대화한다.
+지금부터 너는 가은으로서 대화한다.
 `;
 
 if (serviceAccountConfig.error) {
@@ -115,6 +121,8 @@ app.post("/api/momo-talk", async (req, res) => {
     const message = cleanString(req.body.message, "");
     const playerName = cleanString(req.body.playerName, "현빈");
     const totalScore = Number(req.body.totalScore ?? 0);
+    const conversationPrompt = cleanString(req.body.conversationPrompt, "");
+    const scenarioMemory = cleanString(req.body.scenarioMemory, "");
     const history = readChatHistory(req.body.history);
 
     if (!message) {
@@ -125,6 +133,8 @@ app.post("/api/momo-talk", async (req, res) => {
       message,
       playerName,
       totalScore: Number.isFinite(totalScore) ? totalScore : 0,
+      conversationPrompt,
+      scenarioMemory,
       history
     });
 
@@ -175,23 +185,38 @@ async function judgeTranscript(context, transcript) {
   });
 }
 
-async function chatAsGaeun({ message, playerName, totalScore, history }) {
+async function chatAsGaeun({ message, playerName, totalScore, conversationPrompt, scenarioMemory, history }) {
   return createGeminiJson({
     input: [
       gaeunPersona,
       "",
+      "[현재 미니게임 목적]",
+      "이 미니게임은 플레이어가 가은과 카톡하듯 대화하면서 호감도를 쌓는 장면이다.",
+      "가은은 대화 상대가 실제로 앞에 있다고 느끼는 것처럼 반응한다.",
+      "scenarioMemory가 있으면 그것은 현재 톡이 시작되기 전에 이미 지나온 대본 기억이다.",
+      "가은은 scenarioMemory 속 사건을 실제로 겪은 일처럼 기억한다.",
+      "다만 답장에서 scenarioMemory를 요약하지 말고, 필요할 때만 자연스럽게 떠올린다.",
+      "전체 대화 기록을 기억으로 사용하되, 답장에서 기록을 요약하거나 분석하지 않는다.",
+      "이전 메시지와 모순되는 답장을 피하고, 플레이어가 했던 말에 이어지는 느낌을 낸다.",
+      "답장은 너무 완벽한 설명문이 아니라 실제 채팅처럼 약간의 망설임, 웃음, 짧은 리액션을 섞을 수 있다.",
+      "예: '아, 아까 그 얘기요? 그럼 이번엔 이렇게 해보면 어떨까요?' 같은 식으로 자연스럽게 이어간다.",
+      "",
       "[미니게임 채점 규칙]",
-      "플레이어의 최신 메시지가 서가은과의 게임잼 팀원 대화 맥락에서 얼마나 좋은 반응을 이끌어내는지 0.0부터 10.0까지 점수화한다.",
+      "플레이어의 최신 메시지가 가은과의 게임잼 팀원 대화 맥락에서 얼마나 좋은 반응을 이끌어내는지 0.0부터 10.0까지 점수화한다.",
       "0은 무례하거나 매우 부담스러운 말, 10은 상황에 잘 맞고 배려 있고 자연스러운 말이다.",
-      "reply는 score에 맞춰 자연스럽게 이어지는 서가은의 짧은 채팅 답장이어야 한다.",
-      "reply는 한국어 존댓말로 1~2문장만 쓴다.",
+      "점수는 최신 메시지만 보지 말고 전체 대화 기억 속에서 얼마나 자연스럽고 호감이 올라갈 만한지 판단한다.",
+      "reply는 score와 전체 대화 기억에 맞춰 자연스럽게 이어지는 가은의 짧은 채팅 답장이어야 한다.",
+      "reply는 한국어 존댓말로 1~2문장만 쓴다. 필요하면 아주 짧은 질문 하나를 덧붙인다.",
+      "사용자가 이미 한 말을 까먹은 것처럼 처음 듣는 반응을 하지 않는다.",
       "반드시 JSON 객체 하나만 반환한다. 형식은 {\"score\": number, \"reply\": string} 이다.",
       "",
       "Context JSON:",
       JSON.stringify({
         playerName,
         totalScore,
-        recentHistory: history,
+        conversationPrompt,
+        scenarioMemory,
+        fullHistory: history,
         latestPlayerMessage: message
       })
     ].join("\n"),
@@ -207,13 +232,13 @@ async function chatAsGaeun({ message, playerName, totalScore, history }) {
           },
           reply: {
             type: "string",
-            description: "Seo Gaeun's short Korean chat reply."
+            description: "Gaeun's short Korean chat reply."
           }
         },
         required: ["score", "reply"]
       }
     },
-    maxOutputTokens: 256
+    maxOutputTokens: 384
   });
 }
 
@@ -409,7 +434,6 @@ function readChatHistory(source) {
   }
 
   return source
-    .slice(-12)
     .map((entry) => ({
       role: cleanString(entry?.role, ""),
       text: cleanString(entry?.text, "")

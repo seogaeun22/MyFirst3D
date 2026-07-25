@@ -19,7 +19,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private readonly float[] _sampleBuffer = new float[SampleWindow];
 
         private RectTransform _root;
+        private RectTransform _auraRect;
         private RectTransform _meterFill;
+        private RectTransform _peakMarker;
+        private Image _auraImage;
         private Image _meterFillImage;
         private Text _statusText;
         private Text _countdownText;
@@ -139,6 +142,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var background = WordSentenceClickUi.AddPanel("Background", _root, WordSentenceClickUi.Ink);
             WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
+            var auraImage = WordSentenceClickUi.AddCircle("Voice Aura", _root, new Color(1f, 0.72f, 0.82f, 0.18f), true);
+            _auraImage = auraImage;
+            _auraRect = auraImage.rectTransform;
+            WordSentenceClickUi.Center(_auraRect, new Vector2(560f, 560f), new Vector2(0f, 28f));
+            _auraRect.SetSiblingIndex(1);
+
             var title = WordSentenceClickUi.AddText(
                 "Title",
                 _root,
@@ -181,6 +190,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             var meterFrame = WordSentenceClickUi.AddRoundedPanel("Decibel Meter", _root, new Color(1f, 0.89f, 0.93f, 1f));
             WordSentenceClickUi.Center(meterFrame.rectTransform, new Vector2(MeterWidth, 62f), new Vector2(0f, -112f));
+            var meterOutline = meterFrame.gameObject.AddComponent<Outline>();
+            meterOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.35f);
+            meterOutline.effectDistance = new Vector2(2f, -2f);
 
             var meterFillImage = WordSentenceClickUi.AddRoundedPanel("Decibel Meter Fill", meterFrame.rectTransform, new Color(0.9f, 0.2f, 0.43f, 1f));
             _meterFillImage = meterFillImage;
@@ -190,6 +202,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _meterFill.pivot = new Vector2(0f, 0.5f);
             _meterFill.anchoredPosition = new Vector2(8f, 0f);
             _meterFill.sizeDelta = new Vector2(0f, 46f);
+
+            _peakMarker = WordSentenceClickUi.AddPillPanel("Peak Marker", meterFrame.rectTransform, new Color(0.79f, 0.09f, 0.33f, 1f)).rectTransform;
+            WordSentenceClickUi.Center(_peakMarker, new Vector2(8f, 74f), new Vector2(-(MeterWidth - 16f) * 0.5f, 0f));
 
             _currentDbText = WordSentenceClickUi.AddText(
                 "Current Decibel",
@@ -223,6 +238,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(780f, 310f), Vector2.zero);
+            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
+            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
+            resultOutline.effectDistance = new Vector2(3f, -3f);
             _resultPanel.SetActive(false);
 
             _resultText = WordSentenceClickUi.AddText(
@@ -304,6 +322,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             SetMeter(_currentGameDb / 100f);
+            SetPeakMarker(_maxGameDb / 100f);
+            UpdateAura();
         }
 
         private void SetMeter(float normalized)
@@ -319,6 +339,34 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _meterFillImage.color = GetRankColor(clamped * 100f);
             }
+        }
+
+        private void SetPeakMarker(float normalized)
+        {
+            if (_peakMarker == null)
+            {
+                return;
+            }
+
+            var clamped = Mathf.Clamp01(normalized);
+            var x = Mathf.Lerp(-(MeterWidth - 16f) * 0.5f, (MeterWidth - 16f) * 0.5f, clamped);
+            _peakMarker.anchoredPosition = new Vector2(x, 0f);
+            _peakMarker.localScale = Vector3.one * Mathf.Lerp(0.82f, 1.12f, clamped);
+        }
+
+        private void UpdateAura()
+        {
+            if (_auraRect == null || _auraImage == null)
+            {
+                return;
+            }
+
+            var current = Mathf.Clamp01(_currentGameDb / 100f);
+            var peak = Mathf.Clamp01(_maxGameDb / 100f);
+            var pulse = Mathf.Sin(Time.unscaledTime * Mathf.Lerp(3f, 9f, current)) * 0.025f;
+            var scale = Mathf.Lerp(0.9f, 1.22f, current) + pulse;
+            _auraRect.localScale = new Vector3(scale, scale, 1f);
+            _auraImage.color = new Color(1f, 0.72f, 0.82f, Mathf.Lerp(0.1f, 0.34f, Mathf.Max(current, peak * 0.6f)));
         }
 
         private void FinishRound()
@@ -338,7 +386,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 rank + "\n\n" +
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\n" +
                 _maxGameDb.ToString("0.0") + " dB\n\n" +
-                "\ud638\uac10\ub3c4 +" + affection;
+                "\ubc18\uc751 \uae30\ub85d \uc644\ub8cc";
 
             _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_" + affection));
         }

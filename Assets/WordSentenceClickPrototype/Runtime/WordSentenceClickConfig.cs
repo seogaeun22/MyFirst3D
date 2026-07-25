@@ -27,10 +27,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 {
                     new WordSentenceClickRound
                     {
-                        title = "Word Sentence Prototype",
-                        instruction = "Click moving words to build a sentence.",
-                        wordSlotCount = 3,
-                        wordFontSize = 44,
+                        title = "디펜스 기획 대답 만들기",
+                        instruction = "맞는 단어만 순서대로 고르세요. 틀리면 목숨이 줄어듭니다.",
+                        wordSlotCount = 4,
+                        wordFontSize = 42,
                         timeLimitSeconds = 60f,
                         darknessEnabled = true,
                         darknessAlpha = 1f,
@@ -40,24 +40,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
                         failureResultKey = "failure",
                         answerSentences = new List<string>
                         {
-                            "\ub098\ub294 \uc9c4\uc2e4\uc744 \ucc3e\ub294\ub2e4",
-                            "\uc624\ub298 \uc99d\uac70\ub97c \ucc3e\ub294\ub2e4"
+                            "플레이가 다음 라운드에 남습니다",
+                            "선택이 다음 라운드에 남습니다"
                         },
                         fakeWords = new List<string>
                         {
-                            "\uac70\uc9d3",
-                            "\uc5b4\uc81c",
-                            "\uc228\uae34\ub2e4",
-                            "\ub3c4\ub9dd\uce5c\ub2e4",
-                            "\uce68\ubb35",
-                            "\uae30\uc5b5"
+                            "적이",
+                            "우리를",
+                            "디펜스하면",
+                            "저희가",
+                            "공격합니다",
+                            "단순히",
+                            "적을",
+                            "막는",
+                            "차별점이",
+                            "생깁니다",
+                            "모르겠습니다"
                         },
-                        wordCounts = new List<WordSentenceClickWordCount>
-                        {
-                            new WordSentenceClickWordCount { word = "\ucc3e\ub294\ub2e4", count = 2 },
-                            new WordSentenceClickWordCount { word = "\uac70\uc9d3", count = 2 },
-                            new WordSentenceClickWordCount { word = "\uce68\ubb35", count = 2 }
-                        }
+                        wordCounts = new List<WordSentenceClickWordCount>()
                     }
                 }
             };

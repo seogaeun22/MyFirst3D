@@ -10,6 +10,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
     [RequireComponent(typeof(RectTransform))]
     public sealed class WordSentenceClickGame : MonoBehaviour
     {
+        private const float PickBurstSeconds = 0.45f;
+        private const int MaxLives = 3;
+
         [SerializeField] private int roundIndex;
 
         private readonly List<WordToken> _tokens = new List<WordToken>();
@@ -35,6 +38,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private float _timeLimit;
         private float _feedbackPulseRemaining;
         private int _slotCount;
+        private int _remainingLives;
         private bool _running;
         private bool _finished;
         private Coroutine _completionRoutine;
@@ -85,7 +89,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_remainingTime <= 0f)
             {
-                Finish(false, "Time is up.");
+                Finish(false, "시간이 끝났습니다.");
             }
 
             UpdateHud();
@@ -173,7 +177,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _feedbackText = WordSentenceClickUi.AddText(
                 "Footer",
                 _root,
-                "칸을 모두 채우면 확인됩니다. 틀린 문장은 즉시 실패합니다.",
+                "목숨은 3개입니다. 틀린 단어를 누르면 바로 목숨이 줄어듭니다.",
                 17,
                 TextAnchor.MiddleCenter,
                 new Color(0.56f, 0.5f, 0.54f, 1f));
@@ -182,6 +186,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
+            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
+            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
+            resultOutline.effectDistance = new Vector2(3f, -3f);
             _resultPanel.SetActive(false);
 
             _resultText = WordSentenceClickUi.AddText(
@@ -220,6 +227,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _remainingTime = _timeLimit;
             _feedbackPulseRemaining = 0f;
             _slotCount = Mathf.Max(1, _round.GetSlotCount());
+            _remainingLives = MaxLives;
             _selectedWords.Clear();
             _answers.Clear();
             _answers.AddRange(_round.GetAnswers());
@@ -456,18 +464,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var scale = (hovered ? 1.18f : 1f) + pulse;
                 token.Rect.localScale = new Vector3(scale, scale, 1f);
                 token.Text.color = hovered
-                    ? new Color(1f, 0.9f, 0.34f, 1f)
+                    ? new Color(0.79f, 0.09f, 0.33f, 1f)
                     : WordSentenceClickUi.Paper;
             }
         }
 
         private void HandleClick(Vector2 screenPosition)
         {
-            if (_selectedWords.Count >= _slotCount)
-            {
-                return;
-            }
-
             for (var i = _tokens.Count - 1; i >= 0; i--)
             {
                 var token = _tokens[i];
@@ -489,18 +492,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void SelectToken(WordToken token)
         {
+            if (_selectedWords.Count >= _slotCount)
+            {
+                ApplyWrongPick(token, "이미 문장이 가득 찼습니다.");
+                return;
+            }
+
+            if (!IsValidNextWord(token.Word))
+            {
+                ApplyWrongPick(token, "틀린 단어입니다.");
+                return;
+            }
+
             _selectedWords.Add(token.Word);
+            SpawnPickBurst(token.Rect.anchoredPosition, token.Word);
             _tokens.Remove(token);
             Destroy(token.Rect.gameObject);
             _feedbackPulseRemaining = 0.28f;
-            _feedbackText.text = "PICKED: " + token.Word;
+            _feedbackText.text = "현재 칸에 들어갔습니다: " + token.Word;
             UpdateHud();
-
-            if (!IsValidAnswerPrefix())
-            {
-                Finish(false, WordSentenceClickRound.NormalizeSentence(string.Join(" ", _selectedWords)));
-                return;
-            }
 
             if (_selectedWords.Count >= _slotCount)
             {
@@ -508,11 +518,27 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
-        private bool IsValidAnswerPrefix()
+        private void ApplyWrongPick(WordToken token, string message)
         {
-            var sentence = WordSentenceClickRound.NormalizeSentence(string.Join(" ", _selectedWords));
+            _remainingLives = Mathf.Max(0, _remainingLives - 1);
+            SpawnPickBurst(token.Rect.anchoredPosition, "목숨 -1");
+            _feedbackPulseRemaining = 0.28f;
+            _feedbackText.text = $"{message} 목숨 {_remainingLives}/{MaxLives}";
+            UpdateHud();
+
+            if (_remainingLives <= 0)
+            {
+                Finish(false, "목숨을 모두 잃었습니다.");
+            }
+        }
+
+        private bool IsValidNextWord(string word)
+        {
+            var words = new List<string>(_selectedWords) { word };
+            var sentence = WordSentenceClickRound.NormalizeSentence(string.Join(" ", words));
             for (var i = 0; i < _answers.Count; i++)
             {
+                // Once a prefix is chosen, words from another answer path must count as wrong.
                 if (_answers[i] == sentence || _answers[i].StartsWith(sentence + " ", StringComparison.Ordinal))
                 {
                     return true;
@@ -546,6 +572,56 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
         }
 
+        private void SpawnPickBurst(Vector2 position, string word)
+        {
+            if (_playArea == null)
+            {
+                return;
+            }
+
+            var burst = WordSentenceClickUi.AddText(
+                "Pick Burst",
+                _playArea,
+                "+" + word,
+                27,
+                TextAnchor.MiddleCenter,
+                new Color(0.79f, 0.09f, 0.33f, 1f),
+                FontStyle.Bold);
+            burst.raycastTarget = false;
+            WordSentenceClickUi.Center(burst.rectTransform, new Vector2(320f, 56f), position);
+            var outline = burst.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2f, -2f);
+            StartCoroutine(AnimatePickBurst(burst));
+        }
+
+        private static IEnumerator AnimatePickBurst(Text burst)
+        {
+            if (burst == null)
+            {
+                yield break;
+            }
+
+            var rect = burst.rectTransform;
+            var startPosition = rect.anchoredPosition;
+            var elapsed = 0f;
+            while (elapsed < PickBurstSeconds && burst != null)
+            {
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / PickBurstSeconds);
+                var alpha = 1f - t;
+                rect.anchoredPosition = startPosition + new Vector2(0f, 34f * t);
+                rect.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.84f, t);
+                burst.color = new Color(0.79f, 0.09f, 0.33f, alpha);
+                yield return null;
+            }
+
+            if (burst != null)
+            {
+                Destroy(burst.gameObject);
+            }
+        }
+
         private IEnumerator CompleteAfterDelay(string resultKey)
         {
             yield return new WaitForSeconds(0.85f);
@@ -575,7 +651,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_progressText != null)
             {
-                _progressText.text = $"{_selectedWords.Count}/{_slotCount}";
+                _progressText.text = $"목숨 {_remainingLives}/{MaxLives}   칸 {_selectedWords.Count}/{_slotCount}";
             }
 
             if (_feedbackText != null && _feedbackPulseRemaining > 0f)
@@ -628,6 +704,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _tokens.Clear();
+            _selectedWords.Clear();
         }
 
         private static void Shuffle<T>(IList<T> values)

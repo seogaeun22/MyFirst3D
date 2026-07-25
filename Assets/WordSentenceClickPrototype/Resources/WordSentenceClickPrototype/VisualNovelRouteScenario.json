@@ -1,58 +1,252 @@
 {
-  "startSceneId": "prologue_nexon_hall",
+  "startSceneId": "game_start",
+  "startingAffection": 0,
+  "startingGaeunAffection": 0,
+  "startingMinyongAffection": 0,
   "scenes": [
     {
-      "id": "prologue_nexon_hall",
-      "chapter": "프롤로그",
-      "title": "넥슨홀 강당 도착",
+      "id": "game_start",
+      "chapter": "시작",
+      "title": "게임 시작",
       "kind": "scene",
-      "flowX": -800,
-      "flowY": 250,
+      "flowX": -2300,
+      "flowY": 0,
+      "choices": [
+        { "label": "프롤로그로", "targetId": "prologue_arrival" }
+      ]
+    },
+    {
+      "id": "prologue_arrival",
+      "chapter": "프롤로그",
+      "title": "넥슨홀 도착",
+      "kind": "scene",
+      "flowX": -2080,
+      "flowY": 0,
+      "choices": [
+        { "label": "강당으로 들어간다", "targetId": "prologue_first_meet" }
+      ]
+    },
+    {
+      "id": "prologue_first_meet",
+      "chapter": "프롤로그",
+      "title": "현빈과 가은 첫 만남",
+      "kind": "scene",
+      "flowX": -1860,
+      "flowY": 0,
+      "choices": [
+        { "label": "대화를 이어간다", "targetId": "prologue_figjam_talk" }
+      ]
+    },
+    {
+      "id": "prologue_figjam_talk",
+      "chapter": "프롤로그",
+      "title": "피그잼 이야기",
+      "kind": "scene",
+      "flowX": -1640,
+      "flowY": 0,
+      "choices": [
+        { "label": "팀 편성으로", "targetId": "prologue_team_formed" }
+      ]
+    },
+    {
+      "id": "prologue_team_formed",
+      "chapter": "프롤로그",
+      "title": "가은 민용 현빈 팀 결성",
+      "kind": "scene",
+      "flowX": -1420,
+      "flowY": 0,
+      "choices": [
+        { "label": "챕터1 시작", "targetId": "chapter1_start" }
+      ]
+    },
+    {
+      "id": "chapter1_start",
+      "chapter": "챕터1",
+      "title": "자기소개와 게임 기획",
+      "kind": "scene",
+      "flowX": -1200,
+      "flowY": 0,
+      "choices": [
+        { "label": "자기소개를 한다", "targetId": "chapter1_intro_choice" }
+      ]
+    },
+    {
+      "id": "chapter1_intro_choice",
+      "chapter": "챕터1",
+      "title": "어떻게 자기소개할까?",
+      "kind": "scene",
+      "flowX": -980,
+      "flowY": 0,
+      "choices": [
+        { "label": "자신 있게 소개", "targetId": "chapter1_confident", "affectionDelta": -1 },
+        { "label": "소심하게 소개", "targetId": "chapter1_shy", "affectionDelta": 1 }
+      ]
+    },
+    {
+      "id": "chapter1_confident",
+      "chapter": "챕터1",
+      "title": "과하게 자신 있는 자기소개",
+      "kind": "scene",
+      "flowX": -760,
+      "flowY": 135,
+      "choices": [
+        { "label": "물통 상황으로", "targetId": "chapter1_water" }
+      ]
+    },
+    {
+      "id": "chapter1_shy",
+      "chapter": "챕터1",
+      "title": "조심스럽게 자기소개",
+      "kind": "scene",
+      "flowX": -760,
+      "flowY": -135,
+      "choices": [
+        { "label": "물통 상황으로", "targetId": "chapter1_water" }
+      ]
+    },
+    {
+      "id": "chapter1_water",
+      "chapter": "챕터1",
+      "title": "가은의 물통이 비어 있음",
+      "kind": "scene",
+      "flowX": -540,
+      "flowY": 0,
+      "choices": [
+        { "label": "아이디어 논의로", "targetId": "chapter1_idea" }
+      ]
+    },
+    {
+      "id": "chapter1_idea",
+      "chapter": "챕터1",
+      "title": "디펜스 게임 아이디어 논의",
+      "kind": "scene",
+      "flowX": -320,
+      "flowY": 0,
+      "choices": [
+        { "label": "문장 만들기", "targetId": "chapter1_sentence" }
+      ]
+    },
+    {
+      "id": "chapter1_sentence",
+      "chapter": "챕터1",
+      "title": "문장 만들기 미니게임",
+      "kind": "scene",
+      "flowX": -100,
+      "flowY": 0,
       "miniGame": {
         "kind": "word",
-        "title": "예시 미니게임",
-        "description": "시나리오 중간에 넣을 미니게임 칸입니다.",
-        "buttonLabel": "미니게임 시작"
+        "title": "단어 골라 문장 만들기",
+        "description": "대본의 디펜스 게임 아이디어를 짧은 문장으로 완성하세요.",
+        "buttonLabel": "문장 만들기",
+        "successAffectionDelta": 1,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter1_sentence_success",
+        "failureTargetId": "chapter1_sentence_fail"
       },
-      "choices": [
-        { "label": "게임잼 교실로 이동", "targetId": "chapter1_intro" }
-      ]
+      "choices": []
     },
     {
-      "id": "chapter1_intro",
+      "id": "chapter1_sentence_success",
       "chapter": "챕터1",
-      "title": "자기소개",
+      "title": "자연스러운 게임 아이디어",
       "kind": "scene",
-      "flowX": -640,
-      "flowY": 250,
+      "flowX": 120,
+      "flowY": -110,
       "choices": [
-        { "label": "자신있게 자기소개 한다", "targetId": "chapter1_topic" },
-        { "label": "소심하게 자기소개 한다", "targetId": "chapter1_topic" }
+        { "label": "챕터2로", "targetId": "chapter2_start" }
       ]
     },
     {
-      "id": "chapter1_topic",
+      "id": "chapter1_sentence_fail",
       "chapter": "챕터1",
-      "title": "주제 정하기",
+      "title": "이상한 문장 완성",
       "kind": "scene",
-      "flowX": -480,
-      "flowY": 250,
+      "flowX": 120,
+      "flowY": 110,
       "choices": [
-        { "label": "문장 만들기 성공", "targetId": "chapter2_late_chat" },
-        { "label": "문장 만들기 실패", "targetId": "chapter2_late_chat" }
+        { "label": "챕터2로", "targetId": "chapter2_start" }
       ]
     },
     {
-      "id": "chapter2_late_chat",
+      "id": "chapter2_start",
       "chapter": "챕터2",
       "title": "늦은 새벽의 연락",
       "kind": "scene",
-      "flowX": -320,
-      "flowY": 250,
+      "flowX": 360,
+      "flowY": 0,
       "choices": [
-        { "label": "답장한다", "targetId": "chapter2_game_question" },
-        { "label": "무시한다", "targetId": "chapter3a_minyong_morning" },
-        { "label": "상황보고", "targetId": "chapter3a_minyong_morning" }
+        { "label": "알림을 확인한다", "targetId": "chapter2_message" }
+      ]
+    },
+    {
+      "id": "chapter2_message",
+      "chapter": "챕터2",
+      "title": "카톡 알림 확인 미니게임",
+      "kind": "scene",
+      "flowX": 580,
+      "flowY": 0,
+      "miniGame": {
+        "kind": "message",
+        "title": "늦은 새벽의 톡",
+        "description": "가은의 톡을 확인하고, 대본 선택지는 톡 안의 작은 선택지로 고르세요. 마지막 질문만 직접 입력합니다.",
+        "buttonLabel": "톡 확인",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": 0,
+        "successTargetId": "chapter3_route_c",
+        "failureTargetId": "chapter3_route_b",
+        "resultTargets": [
+          { "resultKey": "chapter2_ignore_failure", "targetId": "chapter3_route_a" },
+          { "resultKey": "chapter2_selfie_failure", "targetId": "chapter3_route_a", "affectionDelta": -2 },
+          { "resultKey": "favorite_game_failure", "targetId": "chapter3_route_b" },
+          { "resultKey": "favorite_game_success", "targetId": "chapter3_route_c", "affectionDelta": 3 }
+        ]
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter2_choice",
+      "chapter": "챕터2",
+      "title": "어떻게 반응할까?",
+      "kind": "scene",
+      "flowX": 800,
+      "flowY": 0,
+      "choices": [
+        { "label": "답장한다", "targetId": "chapter2_reply", "affectionDelta": 1 },
+        { "label": "무시한다", "targetId": "chapter2_ignore" },
+        { "label": "상황 보고 셀카", "targetId": "chapter2_selfie", "affectionDelta": -2 }
+      ]
+    },
+    {
+      "id": "chapter2_reply",
+      "chapter": "챕터2",
+      "title": "가은의 기획 질문에 답장",
+      "kind": "scene",
+      "flowX": 1020,
+      "flowY": -150,
+      "choices": [
+        { "label": "사적인 질문으로", "targetId": "chapter2_game_question" }
+      ]
+    },
+    {
+      "id": "chapter2_ignore",
+      "chapter": "챕터2",
+      "title": "나중에 답장하려다 잠듦",
+      "kind": "scene",
+      "flowX": 1020,
+      "flowY": 0,
+      "choices": [
+        { "label": "다음 아침으로", "targetId": "chapter3_route_a" }
+      ]
+    },
+    {
+      "id": "chapter2_selfie",
+      "chapter": "챕터2",
+      "title": "누워 있는 셀카 전송",
+      "kind": "scene",
+      "flowX": 1020,
+      "flowY": 150,
+      "choices": [
+        { "label": "다음 아침으로", "targetId": "chapter3_route_a" }
       ]
     },
     {
@@ -60,143 +254,538 @@
       "chapter": "챕터2",
       "title": "좋아하는 게임 질문",
       "kind": "scene",
-      "flowX": -160,
-      "flowY": 250,
-      "choices": [
-        { "label": "좋은 답변", "targetId": "chapter3c_good_morning" },
-        { "label": "별로인 답변", "targetId": "chapter3b_awkward_morning" }
-      ]
+      "flowX": 1240,
+      "flowY": -150,
+      "miniGame": {
+        "kind": "favorite",
+        "title": "좋아하는 게임 답변",
+        "description": "가은의 질문에 자연스럽게 답장하세요.",
+        "buttonLabel": "답장하기",
+        "successAffectionDelta": 2,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter2_llm_success",
+        "failureTargetId": "chapter2_llm_fail"
+      },
+      "choices": []
     },
     {
-      "id": "chapter3a_minyong_morning",
-      "chapter": "챕터3-1",
-      "title": "민용과 가까워진 아침",
+      "id": "chapter2_llm_success",
+      "chapter": "챕터2",
+      "title": "공통 관심사 형성",
       "kind": "scene",
-      "flowX": 0,
-      "flowY": 120,
+      "flowX": 1460,
+      "flowY": -260,
       "choices": [
-        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+        { "label": "분위기 좋은 아침", "targetId": "chapter3_route_c" }
       ]
     },
     {
-      "id": "chapter3b_awkward_morning",
-      "chapter": "챕터3-2",
-      "title": "어색한 좋은 아침",
+      "id": "chapter2_llm_fail",
+      "chapter": "챕터2",
+      "title": "일방적인 게임 추천",
       "kind": "scene",
-      "flowX": 0,
-      "flowY": 250,
+      "flowX": 1460,
+      "flowY": -90,
       "choices": [
-        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+        { "label": "어색한 아침", "targetId": "chapter3_route_b" }
       ]
     },
     {
-      "id": "chapter3c_good_morning",
-      "chapter": "챕터3-3",
-      "title": "분위기 좋은 아침",
+      "id": "chapter3_route_a",
+      "chapter": "챕터3 도입 A",
+      "title": "가은이 민용과 대화 중",
       "kind": "scene",
-      "flowX": 0,
-      "flowY": 380,
+      "flowX": 1460,
+      "flowY": 150,
       "choices": [
-        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+        { "label": "카페로", "targetId": "chapter3_start" }
       ]
     },
     {
-      "id": "chapter3_cafe",
+      "id": "chapter3_route_b",
+      "chapter": "챕터3 도입 B",
+      "title": "가은이 평범하게 인사",
+      "kind": "scene",
+      "flowX": 1680,
+      "flowY": -90,
+      "choices": [
+        { "label": "카페로", "targetId": "chapter3_start" }
+      ]
+    },
+    {
+      "id": "chapter3_route_c",
+      "chapter": "챕터3 도입 C",
+      "title": "가은이 반갑게 인사",
+      "kind": "scene",
+      "flowX": 1680,
+      "flowY": -260,
+      "choices": [
+        { "label": "카페로", "targetId": "chapter3_start" }
+      ]
+    },
+    {
+      "id": "chapter3_start",
       "chapter": "챕터3",
-      "title": "카페 실외",
+      "title": "카페",
       "kind": "scene",
-      "flowX": 160,
-      "flowY": 250,
+      "flowX": 1900,
+      "flowY": 0,
       "choices": [
-        { "label": "빨대를 가은씨 커피에 꽂아준다", "targetId": "chapter4_late_chat" },
-        { "label": "빨대를 민용씨 커피에 꽂아준다", "targetId": "chapter4_late_chat" },
-        { "label": "빨대를 내 커피에 꽂는다", "targetId": "chapter4_late_chat" }
+        { "label": "커피를 받는다", "targetId": "chapter3_order" }
       ]
     },
     {
-      "id": "chapter4_late_chat",
+      "id": "chapter3_order",
+      "chapter": "챕터3",
+      "title": "민용이 커피를 구매",
+      "kind": "scene",
+      "flowX": 2120,
+      "flowY": 0,
+      "choices": [
+        { "label": "빨대를 가져온다", "targetId": "chapter3_straw" }
+      ]
+    },
+    {
+      "id": "chapter3_straw",
+      "chapter": "챕터3",
+      "title": "빨대를 어디에 꽂을까?",
+      "kind": "scene",
+      "flowX": 2340,
+      "flowY": 0,
+      "choices": [
+        { "label": "가은 커피", "targetId": "chapter3_gaeun_straw", "affectionDelta": -1 },
+        { "label": "민용 커피", "targetId": "chapter3_minyong_straw", "minyongAffectionDelta": 1 },
+        { "label": "내 커피", "targetId": "chapter3_self_straw", "affectionDelta": 1 }
+      ]
+    },
+    {
+      "id": "chapter3_gaeun_straw",
+      "chapter": "챕터3",
+      "title": "가은 커피에 빨대",
+      "kind": "scene",
+      "flowX": 2560,
+      "flowY": -130,
+      "choices": [
+        { "label": "챕터4로", "targetId": "chapter4_start" }
+      ]
+    },
+    {
+      "id": "chapter3_minyong_straw",
+      "chapter": "챕터3",
+      "title": "민용 커피에 빨대",
+      "kind": "scene",
+      "flowX": 2560,
+      "flowY": 0,
+      "choices": [
+        { "label": "챕터4로", "targetId": "chapter4_start" }
+      ]
+    },
+    {
+      "id": "chapter3_self_straw",
+      "chapter": "챕터3",
+      "title": "자기 커피에만 빨대",
+      "kind": "scene",
+      "flowX": 2560,
+      "flowY": 130,
+      "choices": [
+        { "label": "챕터4로", "targetId": "chapter4_start" }
+      ]
+    },
+    {
+      "id": "chapter4_start",
       "chapter": "챕터4",
       "title": "또 늦은 새벽의 연락",
       "kind": "scene",
-      "flowX": 320,
-      "flowY": 250,
+      "flowX": 2780,
+      "flowY": 0,
       "choices": [
-        { "label": "가은에게 선톡한다", "targetId": "chapter6_presentation" },
-        { "label": "민용에게 선톡한다", "targetId": "chapter6_presentation" },
-        { "label": "잔다", "targetId": "chapter4_llm_chat" }
+        { "label": "연락 상대를 고른다", "targetId": "chapter4_choice" }
       ]
     },
     {
-      "id": "chapter4_llm_chat",
+      "id": "chapter4_choice",
       "chapter": "챕터4",
-      "title": "가은과 밤 톡",
+      "title": "누구에게 연락할까?",
       "kind": "scene",
-      "flowX": 480,
-      "flowY": 380,
+      "flowX": 3000,
+      "flowY": 0,
       "choices": [
-        { "label": "톡 미니게임 성공", "targetId": "chapter5_walk" },
-        { "label": "톡 미니게임 실패", "targetId": "chapter6_presentation" }
+        { "label": "가은에게 선톡", "targetId": "chapter4_gaeun_text", "affectionDelta": -1 },
+        { "label": "민용에게 선톡", "targetId": "chapter4_minyong_text", "minyongAffectionDelta": 1 },
+        { "label": "그냥 잔다", "targetId": "chapter4_sleep" }
       ]
     },
     {
-      "id": "chapter5_walk",
+      "id": "chapter4_gaeun_text",
+      "chapter": "챕터4",
+      "title": "달빛 메시지",
+      "kind": "scene",
+      "flowX": 3220,
+      "flowY": -150,
+      "choices": [
+        { "label": "산책 이벤트 미해금", "targetId": "chapter4_skip" }
+      ]
+    },
+    {
+      "id": "chapter4_minyong_text",
+      "chapter": "챕터4",
+      "title": "민용과 샴푸 이야기",
+      "kind": "scene",
+      "flowX": 3220,
+      "flowY": 0,
+      "choices": [
+        { "label": "산책 이벤트 미해금", "targetId": "chapter4_skip" }
+      ]
+    },
+    {
+      "id": "chapter4_sleep",
+      "chapter": "챕터4",
+      "title": "가은이 먼저 연락함",
+      "kind": "scene",
+      "flowX": 3220,
+      "flowY": 150,
+      "choices": [
+        { "label": "가은과 톡하기", "targetId": "chapter4_chat" }
+      ]
+    },
+    {
+      "id": "chapter4_chat",
+      "chapter": "챕터4",
+      "title": "가은과 제한 시간 카톡",
+      "kind": "scene",
+      "flowX": 3440,
+      "flowY": 150,
+      "miniGame": {
+        "kind": "chat",
+        "title": "가은과 밤 톡",
+        "description": "가은과 자연스럽게 대화해서 산책 제안까지 이어지게 하세요.",
+        "buttonLabel": "톡 시작",
+        "successAffectionDelta": 1,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter4_chat_success",
+        "failureTargetId": "chapter4_chat_fail"
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter4_chat_success",
+      "chapter": "챕터4",
+      "title": "가은이 산책을 제안",
+      "kind": "scene",
+      "flowX": 3660,
+      "flowY": 220,
+      "choices": [
+        { "label": "새벽 산책으로", "targetId": "chapter5_start" }
+      ]
+    },
+    {
+      "id": "chapter4_chat_fail",
+      "chapter": "챕터4",
+      "title": "가은이 대화를 끝냄",
+      "kind": "scene",
+      "flowX": 3660,
+      "flowY": 80,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter6_start" }
+      ]
+    },
+    {
+      "id": "chapter4_skip",
+      "chapter": "챕터4",
+      "title": "산책 이벤트 미해금",
+      "kind": "scene",
+      "flowX": 3440,
+      "flowY": -70,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter6_start" }
+      ]
+    },
+    {
+      "id": "chapter5_start",
       "chapter": "챕터5",
-      "title": "서늘한 새벽 산책",
+      "title": "가은과 새벽 산책",
       "kind": "scene",
-      "flowX": 640,
-      "flowY": 380,
+      "flowX": 3880,
+      "flowY": 220,
       "choices": [
-        { "label": "민용에게 인사한다", "targetId": "chapter6_presentation" },
-        { "label": "민용을 무시한다", "targetId": "chapter5_thought" },
-        { "label": "보름달이다", "targetId": "ending_wolf_bad" }
+        { "label": "팀 작업 이야기를 한다", "targetId": "chapter5_talk" }
       ]
     },
     {
-      "id": "chapter5_thought",
+      "id": "chapter5_talk",
       "chapter": "챕터5",
-      "title": "머릿속 잡생각 정리",
+      "title": "게임잼과 팀 작업 대화",
       "kind": "scene",
-      "flowX": 800,
-      "flowY": 380,
+      "flowX": 4100,
+      "flowY": 220,
       "choices": [
-        { "label": "잡생각 정리 성공", "targetId": "chapter6_presentation" },
-        { "label": "잡생각 정리 실패", "targetId": "chapter6_presentation" }
+        { "label": "민용을 발견한다", "targetId": "chapter5_minyong_found" }
       ]
     },
     {
-      "id": "chapter6_presentation",
+      "id": "chapter5_minyong_found",
+      "chapter": "챕터5",
+      "title": "벤치에 앉아 있는 민용",
+      "kind": "scene",
+      "flowX": 4320,
+      "flowY": 220,
+      "choices": [
+        { "label": "민용에게 인사", "targetId": "chapter5_greet", "affectionDelta": -1, "minyongAffectionDelta": 1 },
+        { "label": "민용을 지나친다", "targetId": "chapter5_avoid", "affectionDelta": 1 },
+        { "label": "보름달이다", "targetId": "chapter5_wolf" }
+      ]
+    },
+    {
+      "id": "chapter5_greet",
+      "chapter": "챕터5",
+      "title": "민용에게 다가감",
+      "kind": "scene",
+      "flowX": 4540,
+      "flowY": 80,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter6_start" }
+      ]
+    },
+    {
+      "id": "chapter5_avoid",
+      "chapter": "챕터5",
+      "title": "가은과 계속 산책",
+      "kind": "scene",
+      "flowX": 4540,
+      "flowY": 220,
+      "choices": [
+        { "label": "가은의 질문으로", "targetId": "chapter5_question" }
+      ]
+    },
+    {
+      "id": "chapter5_wolf",
+      "chapter": "챕터5",
+      "title": "늑대인간 개그 장면",
+      "kind": "scene",
+      "flowX": 4540,
+      "flowY": 360,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter6_start" }
+      ]
+    },
+    {
+      "id": "chapter5_question",
+      "chapter": "챕터5",
+      "title": "가장 기억에 남는 것",
+      "kind": "scene",
+      "flowX": 4760,
+      "flowY": 220,
+      "choices": [
+        { "label": "속마음을 정리한다", "targetId": "chapter5_typing" }
+      ]
+    },
+    {
+      "id": "chapter5_typing",
+      "chapter": "챕터5",
+      "title": "속마음 정리 타자 미니게임",
+      "kind": "scene",
+      "flowX": 4980,
+      "flowY": 220,
+      "miniGame": {
+        "kind": "thought",
+        "title": "잡생각 정리",
+        "description": "쓸데없는 생각을 입력해서 지우고, 해야 할 말을 남기세요.",
+        "buttonLabel": "타자 시작",
+        "successAffectionDelta": 1,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter5_typing_success",
+        "failureTargetId": "chapter5_typing_fail"
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter5_typing_success",
+      "chapter": "챕터5",
+      "title": "뜻깊었다고 전달",
+      "kind": "scene",
+      "flowX": 5200,
+      "flowY": 150,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter6_start" }
+      ]
+    },
+    {
+      "id": "chapter5_typing_fail",
+      "chapter": "챕터5",
+      "title": "제대로 대답하지 못함",
+      "kind": "scene",
+      "flowX": 5200,
+      "flowY": 290,
+      "choices": [
+        { "label": "발표 준비로", "targetId": "chapter6_start" }
+      ]
+    },
+    {
+      "id": "chapter6_start",
       "chapter": "챕터6",
-      "title": "발표씬",
+      "title": "게임잼 발표",
       "kind": "scene",
-      "flowX": 640,
-      "flowY": 120,
+      "flowX": 5420,
+      "flowY": 0,
       "choices": [
-        { "label": "발표 배치 성공", "targetId": "chapter7_confession" },
-        { "label": "발표 배치 실패", "targetId": "chapter7_confession" }
+        { "label": "발표 자료 준비", "targetId": "chapter6_prepare" }
+      ]
+    },
+    {
+      "id": "chapter6_prepare",
+      "chapter": "챕터6",
+      "title": "발표 자료 준비",
+      "kind": "scene",
+      "flowX": 5640,
+      "flowY": 0,
+      "choices": [
+        { "label": "발표 화면 배치", "targetId": "chapter6_game" }
+      ]
+    },
+    {
+      "id": "chapter6_game",
+      "chapter": "챕터6",
+      "title": "발표 화면 배치 미니게임",
+      "kind": "scene",
+      "flowX": 5860,
+      "flowY": 0,
+      "miniGame": {
+        "kind": "presentation",
+        "title": "발표 화면 배치",
+        "description": "게임 소개, 핵심 시스템, 플레이 영상을 알맞은 순서로 놓으세요.",
+        "buttonLabel": "배치 시작",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": 0,
+        "successMinyongAffectionDelta": 0,
+        "failureMinyongAffectionDelta": 0,
+        "successTargetId": "chapter6_success",
+        "failureTargetId": "chapter6_fail"
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter6_success",
+      "chapter": "챕터6",
+      "title": "발표 성공",
+      "kind": "scene",
+      "flowX": 6080,
+      "flowY": -100,
+      "choices": [
+        { "label": "격려 장면으로", "targetId": "chapter6_after" }
+      ]
+    },
+    {
+      "id": "chapter6_fail",
+      "chapter": "챕터6",
+      "title": "발표가 매끄럽지 않음",
+      "kind": "scene",
+      "flowX": 6080,
+      "flowY": 100,
+      "choices": [
+        { "label": "격려 장면으로", "targetId": "chapter6_after" }
+      ]
+    },
+    {
+      "id": "chapter6_after",
+      "chapter": "챕터6",
+      "title": "가은과 민용의 격려",
+      "kind": "scene",
+      "flowX": 6300,
+      "flowY": 0,
+      "choices": [
+        { "label": "챕터7로", "targetId": "chapter7_start" }
+      ]
+    },
+    {
+      "id": "chapter7_start",
+      "chapter": "챕터7",
+      "title": "가은에게 고백",
+      "kind": "scene",
+      "flowX": 6520,
+      "flowY": 0,
+      "choices": [
+        { "label": "가은을 붙잡는다", "targetId": "chapter7_stop" }
+      ]
+    },
+    {
+      "id": "chapter7_stop",
+      "chapter": "챕터7",
+      "title": "떠나는 가은을 붙잡음",
+      "kind": "scene",
+      "flowX": 6740,
+      "flowY": 0,
+      "choices": [
+        { "label": "마음을 이야기한다", "targetId": "chapter7_confession" }
       ]
     },
     {
       "id": "chapter7_confession",
-      "chapter": "챕터7-0",
-      "title": "고백씬",
+      "chapter": "챕터7",
+      "title": "게임잼 동안 느낀 마음",
       "kind": "scene",
-      "flowX": 800,
-      "flowY": 120,
+      "flowX": 6960,
+      "flowY": 0,
       "choices": [
-        { "label": "가은 엔딩", "targetId": "ending_gaeun" },
-        { "label": "외톨이 엔딩", "targetId": "ending_lonely" },
-        { "label": "어나더 엔딩", "targetId": "ending_another" },
-        { "label": "추가 엔딩", "targetId": "ending_bonus" },
-        { "label": "쿠키영상", "targetId": "ending_cookie" }
+        { "label": "좋아합니다를 외친다", "targetId": "chapter7_decibel" }
       ]
     },
     {
-      "id": "ending_wolf_bad",
-      "chapter": "배드엔딩",
-      "title": "보름달의 늑대",
-      "kind": "badEnding",
-      "flowX": 800,
-      "flowY": 250,
+      "id": "chapter7_decibel",
+      "chapter": "챕터7",
+      "title": "데시벨 미니게임",
+      "kind": "scene",
+      "flowX": 7180,
+      "flowY": 0,
+      "miniGame": {
+        "kind": "love",
+        "title": "좋아합니다!",
+        "description": "3초 안에 마음을 크게 전하세요.",
+        "buttonLabel": "고백 시작",
+        "successAffectionDelta": 1,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter7_affinity_check",
+        "failureTargetId": "chapter7_affinity_check"
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter7_affinity_check",
+      "chapter": "챕터7",
+      "title": "가은의 마음 확인",
+      "kind": "scene",
+      "flowX": 7400,
+      "flowY": -90,
+      "choices": [
+        { "label": "고백 결과 확인", "targetId": "ending_true", "minGaeunAffection": 5, "fallbackTargetId": "chapter7_reject" }
+      ]
+    },
+    {
+      "id": "chapter7_reject",
+      "chapter": "챕터7",
+      "title": "고백이 닿지 않음",
+      "kind": "scene",
+      "flowX": 7620,
+      "flowY": 90,
+      "choices": [
+        { "label": "마지막 장면 확인", "targetId": "ending_another", "minMinyongAffection": 2, "fallbackTargetId": "ending_lonely" }
+      ]
+    },
+    {
+      "id": "ending_true",
+      "chapter": "트루 엔딩",
+      "title": "가은 트루 엔딩",
+      "kind": "ending",
+      "flowX": 7840,
+      "flowY": -180,
+      "choices": []
+    },
+    {
+      "id": "ending_another",
+      "chapter": "어나더 엔딩",
+      "title": "민용이 현빈에게 다가옴",
+      "kind": "ending",
+      "flowX": 7840,
+      "flowY": 70,
       "choices": []
     },
     {
@@ -204,44 +793,8 @@
       "chapter": "엔딩",
       "title": "외톨이 엔딩",
       "kind": "ending",
-      "flowX": 640,
-      "flowY": -60,
-      "choices": []
-    },
-    {
-      "id": "ending_another",
-      "chapter": "엔딩",
-      "title": "어나더 엔딩",
-      "kind": "ending",
-      "flowX": 800,
-      "flowY": -60,
-      "choices": []
-    },
-    {
-      "id": "ending_gaeun",
-      "chapter": "엔딩",
-      "title": "가은 엔딩",
-      "kind": "ending",
-      "flowX": 480,
-      "flowY": -60,
-      "choices": []
-    },
-    {
-      "id": "ending_bonus",
-      "chapter": "엔딩",
-      "title": "추가 엔딩",
-      "kind": "ending",
-      "flowX": 480,
-      "flowY": -180,
-      "choices": []
-    },
-    {
-      "id": "ending_cookie",
-      "chapter": "쿠키영상",
-      "title": "안민용의 여장",
-      "kind": "ending",
-      "flowX": 640,
-      "flowY": -180,
+      "flowX": 7840,
+      "flowY": 220,
       "choices": []
     }
   ]
