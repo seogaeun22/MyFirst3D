@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MyFirst3D.WordSentenceClickPrototype
@@ -23,13 +24,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float FlowContentMinWidth = 2320f;
         private const float FlowContentPadding = 360f;
 
-        private static readonly Color TitlePink = new Color(0.95f, 0.07f, 0.46f, 1f);
-        private static readonly Color DarkText = new Color(0.2f, 0.16f, 0.24f, 1f);
-        private static readonly Color SoftText = new Color(0.46f, 0.38f, 0.5f, 1f);
-        private static readonly Color LockedColor = new Color(0.56f, 0.52f, 0.58f, 0.62f);
-        private static readonly Color UnlockedColor = new Color(1f, 0.38f, 0.62f, 1f);
-        private static readonly Color BadEndingColor = new Color(0.78f, 0.12f, 0.2f, 1f);
-        private static readonly Color EndingColor = new Color(0.42f, 0.64f, 1f, 1f);
+        private static readonly Color Surface = Color.white;
+        private static readonly Color SoftPink = new Color(1f, 0.89f, 0.93f, 1f);
+        private static readonly Color MainPink = new Color(0.96f, 0.48f, 0.63f, 1f);
+        private static readonly Color AccentPink = new Color(0.9f, 0.2f, 0.43f, 1f);
+        private static readonly Color DeepPink = new Color(0.79f, 0.09f, 0.33f, 1f);
+        private static readonly Color DarkText = new Color(0.22f, 0.2f, 0.22f, 1f);
+        private static readonly Color SoftText = new Color(0.56f, 0.5f, 0.54f, 1f);
+        private static readonly Color BorderColor = new Color(0.91f, 0.81f, 0.85f, 1f);
+        private static readonly Color LockedColor = new Color(0.98f, 0.88f, 0.92f, 0.94f);
 
         private readonly Dictionary<string, VisualNovelRouteScene> _sceneById = new Dictionary<string, VisualNovelRouteScene>();
         private readonly HashSet<string> _unlockedSceneIds = new HashSet<string>();
@@ -38,8 +41,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private VisualNovelRouteScenarioConfig _scenario;
         private string _currentSceneId;
         private bool _flowchartFromTitle;
+        private bool _showingFlowchart;
+        private RectTransform _escapeMenu;
 
         public event Action ExitRequested;
+        public event Action<string> MiniGameRequested;
 
         public void Begin(string sceneId, bool showFlowchart)
         {
@@ -56,6 +62,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             ShowScene(string.IsNullOrWhiteSpace(sceneId) ? GetStartSceneId() : sceneId);
+        }
+
+        private void Update()
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                ToggleEscapeMenu();
+            }
         }
 
         private void LoadScenario()
@@ -126,18 +140,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _currentSceneId = scene.id;
             _flowchartFromTitle = false;
+            _showingFlowchart = false;
             UnlockScene(scene.id);
             ClearChildren();
             BuildBackground();
-            AddTopButton("타이틀", new Vector2(720f, 466f), ReturnToTitle);
-            if (!IsEnding(scene))
-            {
-                AddTopButton("흐름도", new Vector2(520f, 466f), () =>
-                {
-                    _flowchartFromTitle = false;
-                    ShowFlowchart();
-                });
-            }
 
             var chapterText = WordSentenceClickUi.AddText(
                 "Route Chapter",
@@ -163,7 +169,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Center(title.rectTransform, new Vector2(1120f, 92f), new Vector2(0f, 246f));
             var titleOutline = title.gameObject.AddComponent<Outline>();
             titleOutline.effectColor = Color.white;
-            titleOutline.effectDistance = new Vector2(4f, -4f);
+            titleOutline.effectDistance = new Vector2(3f, -3f);
 
             if (IsEnding(scene))
             {
@@ -171,11 +177,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            AddMiniGameSlot(scene);
             AddChoiceList(scene);
         }
 
         private void AddChoiceList(VisualNovelRouteScene scene)
         {
+            var choiceStartY = HasMiniGameSlot(scene) ? -22f : ChoiceStartY;
             var heading = WordSentenceClickUi.AddText(
                 "Choices Heading",
                 _root,
@@ -185,11 +193,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 DarkText,
                 FontStyle.Bold);
             heading.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, ChoiceStartY + 54f));
+            WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, choiceStartY + 54f));
 
             if (scene.choices == null || scene.choices.Length == 0)
             {
-                AddRouteButton("Main Return Button", "메인화면으로", new Vector2(0f, 0f), new Color(0.62f, 0.46f, 1f, 1f), ReturnToTitle);
+                AddRouteButton("Main Return Button", "메인화면으로", new Vector2(0f, 0f), MainPink, ReturnToTitle);
                 return;
             }
 
@@ -206,10 +214,79 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 AddRouteButton(
                     "Choice " + (choiceIndex + 1),
                     $"{choiceIndex + 1}. {choice.label}",
-                    new Vector2(0f, ChoiceStartY - (choiceIndex + 1) * ChoiceGap),
+                    new Vector2(0f, choiceStartY - (choiceIndex + 1) * ChoiceGap),
                     PickChoiceColor(choiceIndex),
                     () => Choose(targetId));
             }
+        }
+
+        private void AddMiniGameSlot(VisualNovelRouteScene scene)
+        {
+            if (!HasMiniGameSlot(scene))
+            {
+                return;
+            }
+
+            var slot = scene.miniGame;
+            var shadow = WordSentenceClickUi.AddRoundedPanel("Route Mini Game Slot Shadow", _root, new Color(0.79f, 0.09f, 0.33f, 0.1f));
+            WordSentenceClickUi.Center(shadow.rectTransform, new Vector2(880f, 148f), new Vector2(0f, 106f));
+
+            var panel = WordSentenceClickUi.AddRoundedPanel("Route Mini Game Slot", _root, Surface);
+            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(872f, 142f), new Vector2(0f, 116f));
+            var outline = panel.gameObject.AddComponent<Outline>();
+            outline.effectColor = BorderColor;
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var accent = WordSentenceClickUi.AddPillPanel("Route Mini Game Slot Accent", panel.rectTransform, MainPink);
+            WordSentenceClickUi.Center(accent.rectTransform, new Vector2(12f, 98f), new Vector2(-408f, 0f));
+
+            var title = WordSentenceClickUi.AddText(
+                "Route Mini Game Slot Title",
+                panel.rectTransform,
+                string.IsNullOrWhiteSpace(slot.title) ? "예시 미니게임" : slot.title,
+                30,
+                TextAnchor.MiddleLeft,
+                DarkText,
+                FontStyle.Bold);
+            title.resizeTextForBestFit = false;
+            WordSentenceClickUi.Stretch(title.rectTransform, 40f, 270f, 20f, 72f);
+
+            var description = WordSentenceClickUi.AddText(
+                "Route Mini Game Slot Description",
+                panel.rectTransform,
+                string.IsNullOrWhiteSpace(slot.description) ? "분기 사이에 끼워 넣을 수 있는 미니게임 칸" : slot.description,
+                21,
+                TextAnchor.MiddleLeft,
+                SoftText);
+            WordSentenceClickUi.UseLightFont(description);
+            description.resizeTextForBestFit = false;
+            WordSentenceClickUi.Stretch(description.rectTransform, 40f, 270f, 72f, 20f);
+
+            var buttonImage = WordSentenceClickUi.AddPillPanel("Route Mini Game Slot Button", panel.rectTransform, AccentPink);
+            var button = buttonImage.rectTransform;
+            WordSentenceClickUi.Center(button, new Vector2(220f, 62f), new Vector2(294f, 0f));
+            var buttonText = WordSentenceClickUi.AddText(
+                "Route Mini Game Slot Button Text",
+                button,
+                string.IsNullOrWhiteSpace(slot.buttonLabel) ? "미니게임 시작" : slot.buttonLabel,
+                23,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            buttonText.resizeTextForBestFit = true;
+            buttonText.resizeTextMinSize = 15;
+            buttonText.resizeTextMaxSize = 23;
+            WordSentenceClickUi.Stretch(buttonText.rectTransform, 18f, 18f, 6f, 6f);
+
+            WordSentenceClickUi.AddPressFeedback(button);
+            AddClick(button, () => RequestMiniGame(slot.kind));
+        }
+
+        private static bool HasMiniGameSlot(VisualNovelRouteScene scene)
+        {
+            return scene != null &&
+                   scene.miniGame != null &&
+                   !string.IsNullOrWhiteSpace(scene.miniGame.kind);
         }
 
         private void AddEndingReturnButton(VisualNovelRouteScene scene)
@@ -230,8 +307,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ShowScene(targetId);
         }
 
+        private void RequestMiniGame(string miniGameKind)
+        {
+            if (string.IsNullOrWhiteSpace(miniGameKind))
+            {
+                return;
+            }
+
+            HideEscapeMenu();
+            MiniGameRequested?.Invoke(miniGameKind.Trim());
+        }
+
         private void ShowFlowchart()
         {
+            _showingFlowchart = true;
             ClearChildren();
             BuildBackground();
             var visibleSceneIds = BuildFlowVisibleSceneIds();
@@ -240,19 +329,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
             DrawFlowLines(content, visibleSceneIds);
             DrawFlowNodes(content, visibleSceneIds);
 
-            AddTopButton("타이틀", new Vector2(720f, 466f), ReturnToTitle);
-            if (!_flowchartFromTitle && !string.IsNullOrWhiteSpace(_currentSceneId))
-            {
-                AddTopButton("돌아가기", new Vector2(520f, 466f), () => ShowScene(_currentSceneId));
-            }
-
             var title = WordSentenceClickUi.AddText(
                 "Flowchart Title",
                 _root,
-                "흐름도",
+                "FLOWCHART",
                 58,
                 TextAnchor.MiddleCenter,
-                TitlePink,
+                DeepPink,
                 FontStyle.Bold);
             title.resizeTextForBestFit = false;
             WordSentenceClickUi.Center(title.rectTransform, new Vector2(680f, 82f), new Vector2(0f, 420f));
@@ -397,8 +480,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
                     var targetUnlocked = _unlockedSceneIds.Contains(targetId);
                     var color = targetUnlocked
-                        ? new Color(1f, 0.42f, 0.64f, 0.72f)
-                        : new Color(0.52f, 0.48f, 0.56f, 0.26f);
+                        ? new Color(0.9f, 0.2f, 0.43f, 0.62f)
+                        : new Color(0.91f, 0.81f, 0.85f, 0.55f);
                     AddLine(content, from, new Vector2(target.flowX, target.flowY), color);
                 }
             }
@@ -420,7 +503,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 WordSentenceClickUi.Center(rect, new Vector2(FlowNodeWidth, FlowNodeHeight), new Vector2(scene.flowX, scene.flowY));
                 node.raycastTarget = unlocked;
                 var outline = node.gameObject.AddComponent<Outline>();
-                outline.effectColor = unlocked ? Color.white : new Color(1f, 1f, 1f, 0.34f);
+                outline.effectColor = unlocked ? Color.white : BorderColor;
                 outline.effectDistance = new Vector2(2f, -2f);
 
                 var text = WordSentenceClickUi.AddText(
@@ -429,7 +512,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     unlocked ? scene.title : "?",
                     15,
                     TextAnchor.MiddleCenter,
-                    Color.white,
+                    unlocked ? Color.white : SoftText,
                     FontStyle.Bold);
                 text.resizeTextForBestFit = true;
                 text.resizeTextMinSize = 10;
@@ -446,9 +529,105 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
+        private void ToggleEscapeMenu()
+        {
+            if (_escapeMenu != null)
+            {
+                HideEscapeMenu();
+                return;
+            }
+
+            ShowEscapeMenu();
+        }
+
+        private void ShowEscapeMenu()
+        {
+            if (_escapeMenu != null)
+            {
+                return;
+            }
+
+            var overlay = WordSentenceClickUi.AddPanel("Route Escape Menu Overlay", _root, new Color(1f, 0.97f, 0.98f, 0.58f));
+            overlay.raycastTarget = true;
+            _escapeMenu = overlay.rectTransform;
+            WordSentenceClickUi.Stretch(_escapeMenu, 0f, 0f, 0f, 0f);
+
+            var panel = WordSentenceClickUi.AddRoundedPanel("Route Escape Menu Panel", _escapeMenu, Surface);
+            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(430f, 390f), new Vector2(570f, 86f));
+            var panelOutline = panel.gameObject.AddComponent<Outline>();
+            panelOutline.effectColor = BorderColor;
+            panelOutline.effectDistance = new Vector2(2f, -2f);
+
+            var title = WordSentenceClickUi.AddText(
+                "Route Escape Menu Title",
+                panel.rectTransform,
+                "MENU",
+                36,
+                TextAnchor.MiddleCenter,
+                DeepPink,
+                FontStyle.Bold);
+            title.resizeTextForBestFit = false;
+            WordSentenceClickUi.Center(title.rectTransform, new Vector2(360f, 54f), new Vector2(0f, 132f));
+
+            var y = 58f;
+            AddMenuButton(panel.rectTransform, "Route Menu Title Button", "TITLE", new Vector2(0f, y), ReturnToTitle);
+            y -= 78f;
+
+            if (_showingFlowchart)
+            {
+                if (!_flowchartFromTitle && !string.IsNullOrWhiteSpace(_currentSceneId))
+                {
+                    AddMenuButton(panel.rectTransform, "Route Menu Back Button", "BACK", new Vector2(0f, y), () =>
+                    {
+                        HideEscapeMenu();
+                        ShowScene(_currentSceneId);
+                    });
+                    y -= 78f;
+                }
+            }
+            else
+            {
+                AddMenuButton(panel.rectTransform, "Route Menu Flowchart Button", "FLOWCHART", new Vector2(0f, y), () =>
+                {
+                    _flowchartFromTitle = false;
+                    HideEscapeMenu();
+                    ShowFlowchart();
+                });
+                y -= 78f;
+            }
+
+            AddMenuButton(panel.rectTransform, "Route Menu Close Button", "CLOSE", new Vector2(0f, y), HideEscapeMenu);
+        }
+
+        private void HideEscapeMenu()
+        {
+            if (_escapeMenu == null)
+            {
+                return;
+            }
+
+            Destroy(_escapeMenu.gameObject);
+            _escapeMenu = null;
+        }
+
+        private RectTransform AddMenuButton(RectTransform parent, string name, string label, Vector2 offset, Action onClick)
+        {
+            var image = WordSentenceClickUi.AddPillPanel(name, parent, MainPink);
+            var button = image.rectTransform;
+            WordSentenceClickUi.Center(button, new Vector2(322f, 58f), offset);
+
+            var text = WordSentenceClickUi.AddText(name + " Text", button, label, 24, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
+            text.resizeTextForBestFit = false;
+            WordSentenceClickUi.Stretch(text.rectTransform, 18f, 18f, 6f, 6f);
+
+            WordSentenceClickUi.AddPressFeedback(button);
+            AddClick(button, onClick);
+            return button;
+        }
+
         private RectTransform AddRouteButton(string name, string label, Vector2 offset, Color color, Action onClick)
         {
-            var shadow = WordSentenceClickUi.AddPillPanel(name + " Shadow", _root, new Color(0.26f, 0.1f, 0.22f, 0.22f));
+            var shadow = WordSentenceClickUi.AddPillPanel(name + " Shadow", _root, new Color(0.79f, 0.09f, 0.33f, 0.12f));
             WordSentenceClickUi.Center(shadow.rectTransform, new Vector2(780f, 72f), offset + new Vector2(0f, -8f));
 
             var buttonImage = WordSentenceClickUi.AddPillPanel(name, _root, color);
@@ -464,23 +643,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             text.resizeTextMaxSize = 26;
             WordSentenceClickUi.Stretch(text.rectTransform, 30f, 30f, 8f, 8f);
             var textOutline = text.gameObject.AddComponent<Outline>();
-            textOutline.effectColor = new Color(0.18f, 0.06f, 0.18f, 0.86f);
+            textOutline.effectColor = new Color(0.2f, 0.08f, 0.13f, 0.7f);
             textOutline.effectDistance = new Vector2(2f, -2f);
-
-            WordSentenceClickUi.AddPressFeedback(button);
-            AddClick(button, onClick);
-            return button;
-        }
-
-        private RectTransform AddTopButton(string label, Vector2 offset, Action onClick)
-        {
-            var image = WordSentenceClickUi.AddPillPanel("Route Top " + label, _root, new Color(0.34f, 0.2f, 0.48f, 0.96f));
-            var button = image.rectTransform;
-            WordSentenceClickUi.Center(button, new Vector2(170f, 50f), offset);
-
-            var text = WordSentenceClickUi.AddText("Route Top " + label + " Text", button, label, 20, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
-            text.resizeTextForBestFit = false;
-            WordSentenceClickUi.Stretch(text.rectTransform, 12f, 12f, 4f, 4f);
 
             WordSentenceClickUi.AddPressFeedback(button);
             AddClick(button, onClick);
@@ -504,14 +668,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var background = WordSentenceClickUi.AddTitleGradient("Route Background", _root);
             background.raycastTarget = false;
             WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
-
-            var leftGlow = WordSentenceClickUi.AddCircle("Route Left Glow", _root, new Color(1f, 0.42f, 0.64f, 0.1f), true);
-            leftGlow.raycastTarget = false;
-            WordSentenceClickUi.Center(leftGlow.rectTransform, new Vector2(780f, 780f), new Vector2(-690f, 260f));
-
-            var rightGlow = WordSentenceClickUi.AddCircle("Route Right Glow", _root, new Color(0.42f, 0.72f, 1f, 0.1f), true);
-            rightGlow.raycastTarget = false;
-            WordSentenceClickUi.Center(rightGlow.rectTransform, new Vector2(840f, 840f), new Vector2(720f, -260f));
         }
 
         private void UnlockScene(string sceneId)
@@ -547,25 +703,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (IsBadEnding(scene))
             {
-                return BadEndingColor;
+                return DeepPink;
             }
 
             if (IsEnding(scene))
             {
-                return EndingColor;
+                return AccentPink;
             }
 
-            return UnlockedColor;
+            return MainPink;
         }
 
         private static Color PickChoiceColor(int index)
         {
             return (index % 4) switch
             {
-                0 => new Color(1f, 0.38f, 0.62f, 1f),
-                1 => new Color(0.36f, 0.74f, 0.82f, 1f),
-                2 => new Color(0.56f, 0.74f, 0.42f, 1f),
-                _ => new Color(0.62f, 0.46f, 1f, 1f)
+                0 => MainPink,
+                1 => new Color(0.98f, 0.58f, 0.7f, 1f),
+                2 => new Color(0.94f, 0.42f, 0.58f, 1f),
+                _ => AccentPink
             };
         }
 
@@ -584,6 +740,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ClearChildren()
         {
+            _escapeMenu = null;
             for (var i = transform.childCount - 1; i >= 0; i--)
             {
                 Destroy(transform.GetChild(i).gameObject);
@@ -628,7 +785,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public string kind;
         public float flowX;
         public float flowY;
+        public VisualNovelRouteMiniGame miniGame;
         public VisualNovelRouteChoice[] choices;
+    }
+
+    [Serializable]
+    public sealed class VisualNovelRouteMiniGame
+    {
+        public string kind;
+        public string title;
+        public string description;
+        public string buttonLabel;
     }
 
     [Serializable]

@@ -7,11 +7,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 {
     internal static class WordSentenceClickUi
     {
-        public static readonly Color Ink = new Color(0.08f, 0.09f, 0.12f, 1f);
-        public static readonly Color Panel = new Color(0.12f, 0.13f, 0.17f, 0.94f);
-        public static readonly Color Accent = new Color(0.95f, 0.16f, 0.25f, 1f);
-        public static readonly Color Gold = new Color(1f, 0.72f, 0.22f, 1f);
-        public static readonly Color Paper = new Color(0.95f, 0.95f, 0.9f, 1f);
+        public static readonly Color Ink = new Color(1f, 0.97f, 0.98f, 1f);
+        public static readonly Color Panel = Color.white;
+        public static readonly Color Accent = new Color(0.9f, 0.2f, 0.43f, 1f);
+        public static readonly Color Gold = new Color(0.79f, 0.09f, 0.33f, 1f);
+        public static readonly Color Paper = new Color(0.22f, 0.2f, 0.22f, 1f);
 
         private static Font _font;
         private static Font _lightFont;
@@ -428,9 +428,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 hideFlags = HideFlags.HideAndDontSave
             };
             var pixels = new Color[width * height];
-            var top = new Color(1f, 0.78f, 0.9f, 1f);
-            var middle = new Color(0.86f, 0.96f, 1f, 1f);
-            var bottom = new Color(1f, 0.88f, 0.58f, 1f);
+            var top = new Color(1f, 0.89f, 0.93f, 1f);
+            var middle = new Color(1f, 0.97f, 0.98f, 1f);
+            var bottom = Color.white;
 
             for (var y = 0; y < height; y++)
             {
@@ -444,7 +444,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     var horizontal = (float)x / (width - 1);
                     var diagonal = Mathf.Clamp01((horizontal * 0.65f) + (vertical * 0.35f));
                     var glow = Mathf.Sin((horizontal * 2.4f + vertical * 1.7f) * Mathf.PI) * 0.018f;
-                    var color = Color.Lerp(baseColor, new Color(1f, 0.96f, 0.99f, 1f), diagonal * 0.22f);
+                    var color = Color.Lerp(baseColor, new Color(1f, 0.97f, 0.98f, 1f), diagonal * 0.22f);
                     pixels[y * width + x] = new Color(
                         Mathf.Clamp01(color.r + glow),
                         Mathf.Clamp01(color.g + glow),

@@ -200,7 +200,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (CountActiveThoughts(false) == 0 && !HasRemovingThought(false))
             {
-                Finish(true, "Bad thoughts cleared.");
+                Finish(true, "잡생각을 모두 지웠습니다.");
             }
 
             if (_remainingTime <= 0f)
@@ -219,7 +219,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             WordSentenceClickUi.Stretch(_root, 0f, 0f, 0f, 0f);
 
-            var background = WordSentenceClickUi.AddPanel("Background", _root, new Color(0.07f, 0.06f, 0.09f, 1f));
+            var background = WordSentenceClickUi.AddPanel("Background", _root, WordSentenceClickUi.Ink);
             WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
             var header = WordSentenceClickUi.AddPanel("Header", _root, WordSentenceClickUi.Panel);
@@ -251,7 +251,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "HP 3/3",
                 24,
                 TextAnchor.MiddleRight,
-                new Color(1f, 0.33f, 0.38f, 1f),
+                new Color(0.9f, 0.2f, 0.43f, 1f),
                 FontStyle.Bold);
             WordSentenceClickUi.Stretch(_healthText.rectTransform, 18f, 18f, 56f, 34f);
 
@@ -261,7 +261,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _round.instruction,
                 20,
                 TextAnchor.MiddleLeft,
-                new Color(0.86f, 0.88f, 0.92f, 1f));
+                new Color(0.56f, 0.5f, 0.54f, 1f));
             WordSentenceClickUi.Stretch(instruction.rectTransform, 18f, 340f, 60f, 18f);
 
             _bubble = WordSentenceClickUi.AddRect("Thought Bubble", _root);
@@ -280,7 +280,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _clickMarkerText = WordSentenceClickUi.AddText(
                 "Click Marker",
                 _bubble,
-                "SELECTED",
+                "선택됨",
                 20,
                 TextAnchor.MiddleCenter,
                 new Color(0.95f, 0.16f, 0.25f, 1f),
@@ -288,7 +288,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Center(_clickMarkerText.rectTransform, new Vector2(180f, 42f), Vector2.zero);
             _clickMarkerText.gameObject.SetActive(false);
 
-            var inputPanel = WordSentenceClickUi.AddPanel("Typing Panel", _root, new Color(0.11f, 0.12f, 0.16f, 0.96f));
+            var inputPanel = WordSentenceClickUi.AddRoundedPanel("Typing Panel", _root, Color.white);
             WordSentenceClickUi.StretchHorizontalFromBottom(inputPanel.rectTransform, 34f, 34f, 42f, 122f);
 
             _targetText = WordSentenceClickUi.AddText(
@@ -301,7 +301,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             WordSentenceClickUi.Stretch(_targetText.rectTransform, 24f, 780f, 14f, 68f);
 
-            _inputImage = WordSentenceClickUi.AddPanel("Typing Input Display", inputPanel.transform, new Color(0.05f, 0.055f, 0.075f, 1f));
+            _inputImage = WordSentenceClickUi.AddRoundedPanel("Typing Input Display", inputPanel.transform, new Color(1f, 0.89f, 0.93f, 1f));
             _inputRect = _inputImage.rectTransform;
             WordSentenceClickUi.Stretch(_inputRect, 24f, 780f, 62f, 16f);
 
@@ -328,13 +328,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _feedbackText = WordSentenceClickUi.AddText(
                 "Feedback",
                 inputPanel.transform,
-                "Type, then press Enter to check.",
+                "입력 후 Enter로 확인",
                 19,
                 TextAnchor.MiddleRight,
-                new Color(0.86f, 0.88f, 0.92f, 1f));
+                new Color(0.56f, 0.5f, 0.54f, 1f));
             WordSentenceClickUi.Stretch(_feedbackText.rectTransform, 800f, 24f, 62f, 18f);
 
-            var warningImage = WordSentenceClickUi.AddPanel("Warning Panel", _root, new Color(0.02f, 0f, 0.02f, 0.82f));
+            var warningImage = WordSentenceClickUi.AddPanel("Warning Panel", _root, new Color(1f, 0.89f, 0.93f, 0.88f));
             _warningPanel = warningImage.gameObject;
             WordSentenceClickUi.Stretch(warningImage.rectTransform, 0f, 0f, 0f, 0f);
 
@@ -344,14 +344,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _round.warningText,
                 78,
                 TextAnchor.MiddleCenter,
-                new Color(1f, 0.16f, 0.24f, 1f),
+                new Color(0.79f, 0.09f, 0.33f, 1f),
                 FontStyle.Bold);
             WordSentenceClickUi.Center(_warningText.rectTransform, new Vector2(1100f, 180f), Vector2.zero);
             var warningOutline = _warningText.gameObject.AddComponent<Outline>();
             warningOutline.effectColor = Color.white;
             warningOutline.effectDistance = new Vector2(3f, -3f);
 
-            var resultImage = WordSentenceClickUi.AddPanel("Result Panel", _root, new Color(0.03f, 0.03f, 0.04f, 0.92f));
+            var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
             _resultPanel.SetActive(false);
@@ -563,7 +563,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _protectedHitCount++;
                 _combo = 0;
                 ApplyMistakeTimePenalty();
-                DamageHealth("Protected word typed. HP -1.");
+                DamageHealth("보호 단어를 입력했습니다. HP -1.");
                 RemoveActiveThought(matchedThought);
                 return;
             }
@@ -577,11 +577,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             RemoveActiveThought(matchedThought);
             if (CountActiveThoughts(false) == 0)
             {
-                _feedbackText.text = $"+{gainedScore}  Combo x{_combo}";
+                _feedbackText.text = $"+{gainedScore}  콤보 x{_combo}";
                 return;
             }
 
-            _feedbackText.text = $"+{gainedScore}  Combo x{_combo}";
+            _feedbackText.text = $"+{gainedScore}  콤보 x{_combo}";
         }
 
         private void ApplyMistakeTimePenalty()
@@ -796,7 +796,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     if (!thought.isProtected)
                     {
                         _combo = 0;
-                        DamageHealth("Bad thought escaped. HP -1.");
+                        DamageHealth("잡생각을 놓쳤습니다. HP -1.");
                     }
 
                     RemoveActiveThoughtAt(i);
@@ -917,7 +917,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_targetText != null)
             {
-                _targetText.text = $"Bad {CountActiveThoughts(false)}  Protected {CountActiveThoughts(true)}";
+                _targetText.text = $"잡생각 {CountActiveThoughts(false)}  보호 {CountActiveThoughts(true)}";
             }
 
             if (_inputText != null)
@@ -925,13 +925,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var visibleText = GetVisibleTypedText();
                 _inputText.text = string.IsNullOrEmpty(visibleText) ? "_" : EscapeRichText(visibleText);
                 _inputText.color = _wrongFlashRemaining > 0f
-                    ? new Color(1f, 0.22f, 0.24f, 1f)
+                    ? new Color(0.9f, 0.2f, 0.43f, 1f)
                     : WordSentenceClickUi.Gold;
             }
 
             if (_progressText != null)
             {
-                _progressText.text = $"Score {_score}  Combo x{_combo}  Mistakes {_protectedHitCount}";
+                _progressText.text = $"점수 {_score}  콤보 x{_combo}  실수 {_protectedHitCount}";
             }
         }
 
@@ -944,13 +944,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_wrongFlashRemaining > 0f)
             {
-                _inputImage.color = new Color(0.36f, 0.04f, 0.06f, 1f);
+                _inputImage.color = new Color(1f, 0.78f, 0.84f, 1f);
                 return;
             }
 
             _inputImage.color = _clickPulseRemaining > 0f
-                ? new Color(0.13f, 0.16f, 0.25f, 1f)
-                : new Color(0.05f, 0.055f, 0.075f, 1f);
+                ? new Color(1f, 0.8f, 0.87f, 1f)
+                : new Color(1f, 0.89f, 0.93f, 1f);
         }
 
         private int CountActiveThoughts(bool protectedThought)
@@ -991,8 +991,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _running = false;
             _resultPanel.SetActive(true);
             _resultText.text = success
-                ? $"CLEAR\n{detail}\nScore {_score}\nBest Combo x{_bestCombo}"
-                : $"FAILED\n{detail}\nScore {_score}\nBest Combo x{_bestCombo}";
+                ? $"성공\n{detail}\n점수 {_score}\n최고 콤보 x{_bestCombo}"
+                : $"실패\n{detail}\n점수 {_score}\n최고 콤보 x{_bestCombo}";
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
@@ -1156,7 +1156,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static Color GetThoughtColor(bool isProtected, float alpha)
         {
             return isProtected
-                ? new Color(1f, 0.78f, 0.18f, alpha)
+                ? new Color(0.9f, 0.2f, 0.43f, alpha)
                 : new Color(0.95f, 0.16f, 0.25f, alpha);
         }
 

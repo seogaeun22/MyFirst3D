@@ -8,6 +8,12 @@
       "kind": "scene",
       "flowX": -800,
       "flowY": 250,
+      "miniGame": {
+        "kind": "word",
+        "title": "예시 미니게임",
+        "description": "시나리오 중간에 넣을 미니게임 칸입니다.",
+        "buttonLabel": "미니게임 시작"
+      },
       "choices": [
         { "label": "게임잼 교실로 이동", "targetId": "chapter1_intro" }
       ]

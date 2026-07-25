@@ -121,7 +121,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             WordSentenceClickUi.Stretch(_timerText.rectTransform, 18f, 18f, 12f, 80f);
 
-            var timerFrame = WordSentenceClickUi.AddPanel("Timer Gauge", header.transform, new Color(0.05f, 0.055f, 0.075f, 1f));
+            var timerFrame = WordSentenceClickUi.AddPanel("Timer Gauge", header.transform, new Color(1f, 0.89f, 0.93f, 1f));
             timerFrame.rectTransform.anchorMin = new Vector2(1f, 1f);
             timerFrame.rectTransform.anchorMax = new Vector2(1f, 1f);
             timerFrame.rectTransform.pivot = new Vector2(1f, 1f);
@@ -164,7 +164,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             WordSentenceClickUi.StretchHorizontalFromTop(_progressText.rectTransform, 38f, 38f, 164f, 40f);
 
-            var playAreaImage = WordSentenceClickUi.AddPanel("Word Play Area", _root, new Color(0.18f, 0.19f, 0.24f, 0.88f));
+            var playAreaImage = WordSentenceClickUi.AddPanel("Word Play Area", _root, new Color(1f, 0.89f, 0.93f, 0.88f));
             _playArea = playAreaImage.rectTransform;
             WordSentenceClickUi.Stretch(_playArea, 34f, 34f, 216f, 92f);
             _playArea.gameObject.AddComponent<RectMask2D>();
@@ -173,13 +173,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _feedbackText = WordSentenceClickUi.AddText(
                 "Footer",
                 _root,
-                "Fill every slot to finish. A wrong sentence fails the round.",
+                "칸을 모두 채우면 확인됩니다. 틀린 문장은 즉시 실패합니다.",
                 17,
                 TextAnchor.MiddleCenter,
-                new Color(0.82f, 0.84f, 0.88f, 1f));
+                new Color(0.56f, 0.5f, 0.54f, 1f));
             WordSentenceClickUi.StretchHorizontalFromBottom(_feedbackText.rectTransform, 34f, 34f, 24f, 42f);
 
-            var resultImage = WordSentenceClickUi.AddPanel("Result Panel", _root, new Color(0.03f, 0.03f, 0.04f, 0.9f));
+            var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
             _resultPanel.SetActive(false);
@@ -539,8 +539,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _running = false;
             _resultPanel.SetActive(true);
             _resultText.text = success
-                ? $"CORRECT\n{detail}"
-                : $"FAILED\n{detail}";
+                ? $"성공\n{detail}"
+                : $"실패\n{detail}";
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
