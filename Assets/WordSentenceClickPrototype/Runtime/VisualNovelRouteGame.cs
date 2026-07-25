@@ -63,6 +63,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private string _sceneVideoSceneId;
         private bool _skippingSceneVideo;
         private bool _playingNarration;
+        private Coroutine _sceneVideoSkipRoutine;
         private readonly HashSet<string> _completedMiniGameSceneIds = new HashSet<string>();
 
         public event Action ExitRequested;
@@ -616,6 +617,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void AddChoiceList(VisualNovelRouteScene scene, bool buttonsOnly = false)
         {
+            if (scene.choices == null || scene.choices.Length == 0)
+            {
+                return;
+            }
+
             if (!buttonsOnly)
             {
                 var heading = WordSentenceClickUi.AddText(
@@ -628,12 +634,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     FontStyle.Bold);
                 heading.resizeTextForBestFit = false;
                 WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, ChoiceStartY + 54f));
-            }
-
-            if (scene.choices == null || scene.choices.Length == 0)
-            {
-                AddRouteButton("Main Return Button", "메인화면으로", new Vector2(0f, 0f), MainPink, ReturnToTitle);
-                return;
             }
 
             for (var i = 0; i < scene.choices.Length; i++)
@@ -1290,34 +1290,129 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             HideEscapeMenu();
-            _skippingSceneVideo = true;
-            var source = _sceneVideoPlayer;
-
-            if (_sceneVideoStatusText != null)
+            if (_sceneVideoSkipRoutine == null)
             {
-                _sceneVideoStatusText.text = "마지막 장면으로 이동 중...";
+                _skippingSceneVideo = true;
+                if (_sceneVideoStatusText != null)
+                {
+                    _sceneVideoStatusText.text = "마지막 장면으로 이동 중...";
+                }
+
+                _sceneVideoSkipRoutine = StartCoroutine(SkipCurrentSceneRoutine());
+            }
+        }
+
+        private IEnumerator SkipCurrentSceneRoutine()
+        {
+            var player = _sceneVideoPlayer;
+            if (player == null)
+            {
+                _skippingSceneVideo = false;
+                _sceneVideoSkipRoutine = null;
+                yield break;
             }
 
-            if (source.canSetTime &&
-                source.length > 0d &&
-                !double.IsInfinity(source.length))
+            player.loopPointReached -= HandleSceneVideoEnded;
+            if (!player.isPrepared)
             {
-                var frameDuration = source.frameRate > 0f ? 1d / source.frameRate : 0.05d;
-                source.time = Math.Max(0d, source.length - Math.Max(0.1d, frameDuration * 2d));
-                source.Play();
-                return;
+                var waitUntil = Time.realtimeSinceStartup + 2f;
+                while (player == _sceneVideoPlayer &&
+                       !player.isPrepared &&
+                       Time.realtimeSinceStartup < waitUntil)
+                {
+                    yield return null;
+                }
             }
 
-            if (source.frameCount > 1)
+            if (player == _sceneVideoPlayer && player.isPrepared)
             {
-                var lastFrame = source.frameCount - 2UL;
-                source.frame = lastFrame > (ulong)long.MaxValue ? long.MaxValue : (long)lastFrame;
-                source.Play();
-                return;
+                if (player.isPlaying)
+                {
+                    player.Pause();
+                }
+
+                var seekCompleted = false;
+                void HandleSkipSeekCompleted(VideoPlayer source)
+                {
+                    if (source == player)
+                    {
+                        seekCompleted = true;
+                    }
+                }
+
+                player.seekCompleted += HandleSkipSeekCompleted;
+                if (player.canSetTime)
+                {
+                    player.time = GetSceneVideoEndSeekTime(player);
+                }
+                else if (player.frameCount > 1)
+                {
+                    player.frame = (long)Math.Min(player.frameCount - 1, long.MaxValue);
+                }
+
+                var waitUntil = Time.realtimeSinceStartup + 1f;
+                while (player == _sceneVideoPlayer &&
+                       !seekCompleted &&
+                       Time.realtimeSinceStartup < waitUntil)
+                {
+                    yield return null;
+                }
+
+                player.seekCompleted -= HandleSkipSeekCompleted;
+                if (player == _sceneVideoPlayer)
+                {
+                    if (player.canStep)
+                    {
+                        player.StepForward();
+                        yield return new WaitForEndOfFrame();
+                    }
+                    else
+                    {
+                        player.Play();
+                        var renderUntil = Time.realtimeSinceStartup + 0.12f;
+                        while (player == _sceneVideoPlayer &&
+                               Time.realtimeSinceStartup < renderUntil)
+                        {
+                            yield return null;
+                        }
+                    }
+
+                    if (player == _sceneVideoPlayer && player.isPlaying)
+                    {
+                        player.Pause();
+                    }
+
+                    yield return new WaitForEndOfFrame();
+                }
             }
 
-            _skippingSceneVideo = false;
-            CompleteSceneVideo();
+            var shouldComplete = player == _sceneVideoPlayer;
+            _sceneVideoSkipRoutine = null;
+            if (shouldComplete)
+            {
+                CompleteSceneVideo();
+            }
+            else
+            {
+                _skippingSceneVideo = false;
+            }
+        }
+
+        private static double GetSceneVideoEndSeekTime(VideoPlayer player)
+        {
+            var frameRate = player != null && player.frameRate > 1.0
+                ? player.frameRate
+                : 30.0;
+            var endFrameOffsetSeconds = 1.0 / frameRate;
+            if (player == null ||
+                double.IsNaN(player.length) ||
+                double.IsInfinity(player.length) ||
+                player.length <= endFrameOffsetSeconds)
+            {
+                return 0.0;
+            }
+
+            return Math.Max(0.0, player.length - endFrameOffsetSeconds);
         }
 
         private void HideEscapeMenu()
@@ -1507,6 +1602,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ReleaseSceneVideo()
         {
+            if (_sceneVideoSkipRoutine != null)
+            {
+                StopCoroutine(_sceneVideoSkipRoutine);
+                _sceneVideoSkipRoutine = null;
+            }
+
             RemoveSceneVideoControls();
 
             if (_sceneVideoPlayer != null)

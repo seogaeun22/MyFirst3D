@@ -361,19 +361,6 @@
           "label": "민용 커피에 꽂는다",
           "targetId": "straw_minyong",
           "minyongAffectionDelta": 1
-        },
-        {
-          "label": "내 커피에만 꽂는다",
-          "targetId": "chapter4_contact",
-          "affectionDelta": 1,
-          "narration": {
-            "title": "CHAPTER 4\n잠들지 못하는 이유",
-            "lines": [
-              "각자 커피를 챙긴 세 사람은 다시 작업실로 돌아갔다.",
-              "커피는 금세 식었고, 게임잼의 두 번째 밤도 빠르게 깊어져 갔다.",
-              "함께 보내는 시간이 늘어날수록 현빈의 고민도 많아졌다."
-            ]
-          }
         }
       ]
     },

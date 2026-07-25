@@ -504,7 +504,33 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _routeSuspendedByMiniGame = true;
             _routeGame.SetInputSuspended(true);
+            if (ShouldSuppressRouteMiniGameTransition(miniGameKind))
+            {
+                StartRouteMiniGame(miniGameKind);
+                Debug.Assert(
+                    _wordGame != null ||
+                    _thoughtGame != null ||
+                    _loveShoutGame != null ||
+                    _momoTalkGame != null ||
+                    _cardPresentationGame != null,
+                    $"{name}: '{miniGameKind}' 誘몃땲寃뚯엫???쒖옉?섏? 紐삵뻽?듬땲??");
+                return;
+            }
+
             _miniGameTransitionRoutine = StartCoroutine(PlayMiniGameTransition(miniGameKind));
+        }
+
+        private static bool ShouldSuppressRouteMiniGameTransition(string miniGameKind)
+        {
+            switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "chapter4contact":
+                case "gaeunfirst":
+                case "minyongscript":
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private IEnumerator PlayMiniGameTransition(string miniGameKind)

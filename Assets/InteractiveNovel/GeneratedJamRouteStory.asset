@@ -334,8 +334,6 @@ MonoBehaviour:
     Target: {fileID: 100015}
   - Key: "민용 커피에 꽂는다"
     Target: {fileID: 100016}
-  - Key: "내 커피에만 꽂는다"
-    Target: {fileID: 100017}
   EditorPosition: {x: 209, y: 0}
 --- !u!114 &100015
 MonoBehaviour:

@@ -24,6 +24,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float MessageInitialTop = 18f;
         private const float MessageViewportHeight = PhoneScreenHeight - MessageAreaTop - MessageAreaBottom;
         private const float MessageBubbleMaxWidth = 344f;
+        private const float IncomingBubbleX = 88f;
+        private const float OutgoingBubbleRightX = -48f;
         private const float InputViewportWidth = 248f;
         private const float BackspaceInitialRepeatDelay = 0.32f;
         private const float BackspaceRepeatInterval = 0.045f;
@@ -105,6 +107,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _scrollHandle;
         private RectTransform _typingIndicatorRow;
         private RectTransform _scriptChoicePanel;
+        private Image _inputBackgroundImage;
+        private CanvasGroup _inputReadyNoticeGroup;
         private Text _statusText;
         private CanvasGroup _homeGroup;
         private CanvasGroup _chatGroup;
@@ -529,9 +533,29 @@ namespace MyFirst3D.WordSentenceClickPrototype
             SetAnchor(_statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(210f, 24f), new Vector2(0f, -108f));
 
             var inputBackground = WordSentenceClickUi.AddPillPanel("Message Input", _chatScreen, Color.white);
+            _inputBackgroundImage = inputBackground;
             _inputButton = inputBackground.rectTransform;
             SetAnchor(_inputButton, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(282f, 54f), new Vector2(78f, 70f));
             _inputButton.gameObject.AddComponent<RectMask2D>();
+
+            var inputReadyNotice = WordSentenceClickUi.AddPillPanel("Input Ready Notice", _chatScreen, new Color(0.96f, 0.36f, 0.6f, 0.94f));
+            inputReadyNotice.raycastTarget = false;
+            SetAnchor(inputReadyNotice.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(178f, 30f), new Vector2(0f, 124f));
+            _inputReadyNoticeGroup = inputReadyNotice.gameObject.AddComponent<CanvasGroup>();
+            _inputReadyNoticeGroup.alpha = 0f;
+            inputReadyNotice.gameObject.SetActive(false);
+
+            var inputReadyText = WordSentenceClickUi.AddText(
+                "Input Ready Notice Text",
+                inputReadyNotice.transform,
+                "지금 답장하세요",
+                14,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            inputReadyText.font = ChatTextFont;
+            inputReadyText.raycastTarget = false;
+            WordSentenceClickUi.Stretch(inputReadyText.rectTransform, 10f, 10f, 2f, 2f);
 
             _inputText = WordSentenceClickUi.AddText(
                 "Input Text",
@@ -1153,8 +1177,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (mine)
             {
-                var bubble = WordSentenceClickUi.AddRoundedPanel("Player Bubble", row, new Color(0.98f, 0.47f, 0.65f, 1f));
-                SetAnchor(bubble.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(-22f, -10f));
+                var bubbleColor = new Color(0.98f, 0.47f, 0.65f, 1f);
+                var bubble = WordSentenceClickUi.AddSpeechBubble("Player Bubble", row, bubbleColor, true);
+                SetAnchor(bubble.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(OutgoingBubbleRightX, -10f));
 
                 var text = WordSentenceClickUi.AddText("Player Message Text", bubble.transform, message, 21, GetBubbleTextAnchor(), Color.white, FontStyle.Bold);
                 ConfigureBubbleText(text, lineCount);
@@ -1168,8 +1193,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var speaker = WordSentenceClickUi.AddText("Contact Name", row, _activeContactName, 17, TextAnchor.MiddleLeft, TextSoft, FontStyle.Bold);
                 SetAnchor(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, 24f), new Vector2(82f, -8f));
 
-                var bubble = WordSentenceClickUi.AddRoundedPanel("Ga Eun Bubble", row, Color.white);
-                SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(82f, -38f));
+                var bubble = WordSentenceClickUi.AddSpeechBubble("Ga Eun Bubble", row, Color.white, false);
+                SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(bubbleWidth, bubbleHeight), new Vector2(IncomingBubbleX, -38f));
 
                 var text = WordSentenceClickUi.AddText("Ga Eun Message Text", bubble.transform, message, 21, GetBubbleTextAnchor(), TextDark, FontStyle.Bold);
                 ConfigureBubbleText(text, lineCount);
@@ -1204,24 +1229,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
             photoWidth = Mathf.Clamp(photoWidth, 150f, 286f);
             photoHeight = Mathf.Clamp(photoHeight, 150f, 286f);
 
-            var rowHeight = photoHeight + 32f;
+            var rowHeight = mine ? photoHeight + 32f : photoHeight + 70f;
             var row = WordSentenceClickUi.AddRect(mine ? "Player Photo Row" : "Ga Eun Photo Row", _messageContent);
             WordSentenceClickUi.StretchHorizontalFromTop(row, 0f, 0f, _nextMessageTop, rowHeight);
 
-            var holderSize = new Vector2(photoWidth + 8f, photoHeight + 8f);
-            var holder = WordSentenceClickUi.AddRoundedPanel(mine ? "Player Photo Bubble" : "Ga Eun Photo Bubble", row, mine ? new Color(0.98f, 0.47f, 0.65f, 1f) : Color.white);
-            SetAnchor(
-                holder.rectTransform,
-                mine ? new Vector2(1f, 1f) : new Vector2(0f, 1f),
-                new Vector2(0.5f, 0.5f),
-                holderSize,
-                mine ? new Vector2(-22f - holderSize.x * 0.5f, -14f - holderSize.y * 0.5f) : new Vector2(82f + holderSize.x * 0.5f, -38f - holderSize.y * 0.5f));
-            var outline = holder.gameObject.AddComponent<Outline>();
-            outline.effectColor = mine ? new Color(1f, 1f, 1f, 0.92f) : new Color(0.9f, 0.84f, 0.88f, 0.85f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            if (!mine)
+            {
+                AddDefaultProfile("Ga Eun Photo Profile", row, 48f, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(42f, -48f));
+                var speaker = WordSentenceClickUi.AddText("Photo Contact Name", row, _activeContactName, 17, TextAnchor.MiddleLeft, TextSoft, FontStyle.Bold);
+                SetAnchor(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, 24f), new Vector2(82f, -8f));
+            }
 
-            var maskImage = WordSentenceClickUi.AddRoundedPanel("Photo Mask", holder.rectTransform, Color.white);
-            WordSentenceClickUi.Stretch(maskImage.rectTransform, 4f, 4f, 4f, 4f);
+            var maskImage = WordSentenceClickUi.AddRoundedPanel(mine ? "Player Photo Image Mask" : "Ga Eun Photo Image Mask", row, Color.white);
+            SetAnchor(
+                maskImage.rectTransform,
+                mine ? new Vector2(1f, 1f) : new Vector2(0f, 1f),
+                mine ? new Vector2(1f, 1f) : new Vector2(0f, 1f),
+                new Vector2(photoWidth, photoHeight),
+                mine ? new Vector2(OutgoingBubbleRightX, -14f) : new Vector2(IncomingBubbleX, -38f));
             var mask = maskImage.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = false;
 
@@ -2143,7 +2168,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 AddScriptMessage(false, "아~ ㅎㅎ ;;");
                 AddScriptMessage(true, "가은씨, 저랑 방금 말한 게임 하실래요?");
-                AddScriptMessage(false, "읽음 1이 사라지지 않는다.");
             }
 
             _timeExpired = true;
@@ -2282,10 +2306,60 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void UpdateInputInteractivity()
         {
-            var canType = _chatOpen && !_transitioning && !_submitQueued && !IsReplyInputLocked();
+            var canType = CanAcceptKeyboardInput();
+            UpdateInputReadyCue(canType);
             if (canType && _inputFocused)
             {
                 UpdateInputDisplay();
+            }
+        }
+
+        private bool CanAcceptKeyboardInput()
+        {
+            return _chatOpen &&
+                   !_transitioning &&
+                   !_submitQueued &&
+                   !IsReplyInputLocked();
+        }
+
+        private void UpdateInputReadyCue(bool visible)
+        {
+            if (_inputReadyNoticeGroup != null)
+            {
+                var noticeObject = _inputReadyNoticeGroup.gameObject;
+                if (visible)
+                {
+                    if (!noticeObject.activeSelf)
+                    {
+                        noticeObject.SetActive(true);
+                    }
+
+                    var pulse = 0.78f + Mathf.Sin(Time.unscaledTime * 6.8f) * 0.16f;
+                    _inputReadyNoticeGroup.alpha = Mathf.Clamp01(pulse);
+                    _inputReadyNoticeGroup.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 6.8f) * 0.018f);
+                }
+                else
+                {
+                    _inputReadyNoticeGroup.alpha = 0f;
+                    _inputReadyNoticeGroup.transform.localScale = Vector3.one;
+                    if (noticeObject.activeSelf)
+                    {
+                        noticeObject.SetActive(false);
+                    }
+                }
+            }
+
+            if (_inputBackgroundImage != null)
+            {
+                if (visible)
+                {
+                    var pulse = 0.5f + Mathf.Sin(Time.unscaledTime * 6.8f) * 0.5f;
+                    _inputBackgroundImage.color = Color.Lerp(Color.white, new Color(1f, 0.88f, 0.93f, 1f), pulse * 0.45f);
+                }
+                else
+                {
+                    _inputBackgroundImage.color = Color.white;
+                }
             }
         }
 
@@ -2307,8 +2381,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var speaker = WordSentenceClickUi.AddText("Contact Typing Name", _typingIndicatorRow, _activeContactName, 17, TextAnchor.MiddleLeft, TextSoft, FontStyle.Bold);
             SetAnchor(speaker.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, 24f), new Vector2(82f, -8f));
 
-            var bubble = WordSentenceClickUi.AddRoundedPanel("Ga Eun Typing Bubble", _typingIndicatorRow, Color.white);
-            SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(92f, 46f), new Vector2(82f, -36f));
+            var bubble = WordSentenceClickUi.AddSpeechBubble("Ga Eun Typing Bubble", _typingIndicatorRow, Color.white, false);
+            SetAnchor(bubble.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(92f, 46f), new Vector2(IncomingBubbleX, -36f));
 
             _typingDots.Clear();
             for (var i = 0; i < 3; i++)
