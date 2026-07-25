@@ -13,7 +13,7 @@
       "flowX": -2200,
       "flowY": 0,
       "narration": {
-        "title": "CHAPTER 1\n자기소개와 주제 정하기",
+        "title": "CHAPTER 1\n자기소개",
         "lines": [
           "그날, 현빈은 게임잼에서 처음으로 말을 걸어준 사람을 만났다.",
           "그 짧은 대화를 특별하게 생각한 사람이 현빈뿐이었다는 사실은 아직 알지 못했다.",
@@ -126,7 +126,7 @@
       "flowX": -1080,
       "flowY": -130,
       "narration": {
-        "title": "CHAPTER 2\n늦은 새벽의 연락",
+        "title": "CHAPTER 2\n밤이 끝나기 전에",
         "lines": [
           "아이디어를 정한 세 사람은 본격적으로 게임 제작을 시작했다.",
           "기획은 계속 바뀌고 오류도 끊이지 않았지만, 현빈은 방금 얻은 자신감으로 밤을 버텼다.",
@@ -149,16 +149,16 @@
       "flowX": -1080,
       "flowY": 130,
       "narration": {
-        "title": "CHAPTER 2\n늦은 새벽의 연락",
+        "title": "CHAPTER 2\n밤이 끝나기 전에",
         "lines": [
-          "현빈의 문장은 망했지만, 세 사람은 흩어진 단어 속에서 쓸 만한 아이디어를 건져냈다.",
+          "현빈은 말을 잘하지 못했지만, 세 사람은 그래도 쓸 만한 아이디어를 건져냈다.",
           "기획은 계속 바뀌고 오류도 끊이지 않았지만, 게임은 조금씩 형태를 갖춰갔다.",
           "어느새 시계는 늦은 밤을 지나 새벽을 향하고 있었다."
         ]
       },
       "choices": [
         {
-          "label": "늦은 새벽 연락으로",
+          "label": "밤이 끝나기 전에로",
           "targetId": "chapter2_message"
         }
       ]
@@ -166,7 +166,7 @@
     {
       "id": "chapter2_message",
       "chapter": "챕터 2",
-      "title": "늦은 새벽의 연락",
+      "title": "밤이 끝나기 전에",
       "kind": "scene",
       "video": "늦은새벽의연락_자막.mp4",
       "flowX": -760,
@@ -367,7 +367,7 @@
           "targetId": "chapter4_contact",
           "affectionDelta": 1,
           "narration": {
-            "title": "CHAPTER 4\n또 늦은 새벽의 연락",
+            "title": "CHAPTER 4\n잠들지 못하는 이유",
             "lines": [
               "각자 커피를 챙긴 세 사람은 다시 작업실로 돌아갔다.",
               "커피는 금세 식었고, 게임잼의 두 번째 밤도 빠르게 깊어져 갔다.",
@@ -386,7 +386,7 @@
       "flowX": 660,
       "flowY": -140,
       "narration": {
-        "title": "CHAPTER 4\n또 늦은 새벽의 연락",
+        "title": "CHAPTER 4\n잠들지 못하는 이유",
         "lines": [
           "호의를 보여주려던 손길은 커피보다 먼저 분위기를 식혔다.",
           "세 사람은 다시 작업실로 돌아갔고, 커피는 금세 식었다.",
@@ -409,7 +409,7 @@
       "flowX": 660,
       "flowY": 140,
       "narration": {
-        "title": "CHAPTER 4\n또 늦은 새벽의 연락",
+        "title": "CHAPTER 4\n잠들지 못하는 이유",
         "lines": [
           "사소한 배려 하나에 민용의 시선이 오래 머물렀다.",
           "세 사람은 다시 작업실로 돌아갔고, 커피는 금세 식었다.",
@@ -418,7 +418,7 @@
       },
       "choices": [
         {
-          "label": "새벽 연락으로",
+          "label": "밤이 끝나기 전에",
           "targetId": "chapter4_contact"
         }
       ]
@@ -426,7 +426,7 @@
     {
       "id": "chapter4_contact",
       "chapter": "챕터 4",
-      "title": "또 늦은 새벽, 누구에게 연락할까",
+      "title": "밤이 끝나기 전에, 누구에게 연락할까",
       "kind": "scene",
       "flowX": 980,
       "flowY": 0,
