@@ -43,6 +43,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private readonly Dictionary<string, VisualNovelRouteScene> _sceneById = new Dictionary<string, VisualNovelRouteScene>();
         private readonly HashSet<string> _unlockedSceneIds = new HashSet<string>();
+        private readonly HashSet<string> _visitedSceneIds = new HashSet<string>();
 
         private RectTransform _root;
         private VisualNovelRouteScenarioConfig _scenario;
@@ -78,6 +79,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             LoadUnlocks();
             UnlockScene(GetStartSceneId());
             _completedMiniGameSceneIds.Clear();
+            _visitedSceneIds.Clear();
             var startingGaeunAffection = _scenario.startingGaeunAffection != 0
                 ? _scenario.startingGaeunAffection
                 : _scenario.startingAffection;
@@ -188,6 +190,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _currentSceneId = scene.id;
+            _visitedSceneIds.Add(scene.id);
             _flowchartFromTitle = false;
             _showingFlowchart = false;
             UnlockScene(scene.id);
@@ -718,6 +721,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _currentSceneId = scene.id;
+            _visitedSceneIds.Add(scene.id);
             _flowchartFromTitle = false;
             _showingFlowchart = false;
             ClearRouteOverlaysKeepingVideoFrame();
@@ -743,6 +747,32 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private string ResolveChoiceTarget(VisualNovelRouteChoice choice)
         {
+            if (_gaeunAffection == 0 &&
+                !string.IsNullOrWhiteSpace(choice.zeroGaeunAffectionTargetId))
+            {
+                Debug.Assert(
+                    _sceneById.ContainsKey(choice.zeroGaeunAffectionTargetId),
+                    $"{choice.label}: 최저 호감도 분기 '{choice.zeroGaeunAffectionTargetId}'을 찾을 수 없습니다.");
+                return choice.zeroGaeunAffectionTargetId;
+            }
+
+            if (!string.IsNullOrWhiteSpace(choice.requiredVisitedSceneId))
+            {
+                Debug.Assert(
+                    _sceneById.ContainsKey(choice.requiredVisitedSceneId),
+                    $"{choice.label}: 필수 방문 장면 '{choice.requiredVisitedSceneId}'을 찾을 수 없습니다.");
+
+                if (!_visitedSceneIds.Contains(choice.requiredVisitedSceneId) &&
+                    !string.IsNullOrWhiteSpace(choice.fallbackTargetId))
+                {
+                    Debug.Log(
+                        $"{name}: '{choice.requiredVisitedSceneId}' 장면을 방문하지 않아 " +
+                        $"'{choice.fallbackTargetId}' 분기로 이동합니다.",
+                        this);
+                    return choice.fallbackTargetId;
+                }
+            }
+
             var minGaeunAffection = choice.GetMinGaeunAffection();
             var minMinyongAffection = Mathf.Max(0, choice.minMinyongAffection);
             if ((minGaeunAffection > 0 || minMinyongAffection > 0) &&
@@ -1111,6 +1141,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     if (!string.IsNullOrWhiteSpace(choice.fallbackTargetId))
                     {
                         yield return choice.fallbackTargetId;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(choice.zeroGaeunAffectionTargetId))
+                    {
+                        yield return choice.zeroGaeunAffectionTargetId;
                     }
                 }
             }
@@ -1765,6 +1800,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public int minGaeunAffection;
         public int minMinyongAffection;
         public string fallbackTargetId;
+        public string requiredVisitedSceneId;
+        public string zeroGaeunAffectionTargetId;
         public VisualNovelRouteNarration narration;
 
         public int GetGaeunAffectionDelta()

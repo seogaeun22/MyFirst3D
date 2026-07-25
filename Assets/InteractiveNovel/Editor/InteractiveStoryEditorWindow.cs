@@ -669,6 +669,15 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 {
                     AddRouteTransition(nodeBySceneId, source, label + " (조건 실패)", choice.fallbackTargetId);
                 }
+
+                if (!string.IsNullOrWhiteSpace(choice.zeroGaeunAffectionTargetId))
+                {
+                    AddRouteTransition(
+                        nodeBySceneId,
+                        source,
+                        label + " (호감도 최저)",
+                        choice.zeroGaeunAffectionTargetId);
+                }
             }
         }
 

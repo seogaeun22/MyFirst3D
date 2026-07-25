@@ -790,7 +790,9 @@
           "label": "고백 결과 확인",
           "targetId": "ending_true",
           "minGaeunAffection": 5,
-          "fallbackTargetId": "confession_reject_soft"
+          "fallbackTargetId": "confession_reject_soft",
+          "requiredVisitedSceneId": "walk_start",
+          "zeroGaeunAffectionTargetId": "confession_reject_hard"
         }
       ]
     },
@@ -811,7 +813,11 @@
       "choices": [
         {
           "label": "고백 결과 확인",
-          "targetId": "confession_reject_hard"
+          "targetId": "ending_true",
+          "minGaeunAffection": 5,
+          "fallbackTargetId": "confession_reject_soft",
+          "requiredVisitedSceneId": "walk_start",
+          "zeroGaeunAffectionTargetId": "confession_reject_hard"
         }
       ]
     },
