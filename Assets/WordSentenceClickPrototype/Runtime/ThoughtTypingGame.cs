@@ -202,7 +202,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (CountActiveThoughts(false) == 0 && !HasRemovingThought(false))
             {
-                Finish(true, "가은에게 할 말을 정리했습니다.");
+                Finish(true, "가은 생각만 남겼습니다.");
             }
 
             if (_remainingTime <= 0f)
@@ -571,7 +571,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var liveText = GetLiveInputText().Trim();
             if (string.IsNullOrWhiteSpace(liveText))
             {
-                _feedbackText.text = "가은 관련 문장을 입력한 뒤 Enter";
+                _feedbackText.text = "잡생각 문장을 입력한 뒤 Enter";
                 return;
             }
 
@@ -593,9 +593,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _protectedHitCount++;
                 _combo = 0;
                 ApplyMistakeTimePenalty();
-                SpawnThoughtBurst(matchedThought, "HP -1", new Color(0.9f, 0.2f, 0.43f, 1f));
-                DamageHealth("페이크 문장을 입력했습니다. HP -1.");
-                RemoveActiveThought(matchedThought);
+                SpawnThoughtBurst(matchedThought, "남겨!", new Color(0.9f, 0.2f, 0.43f, 1f));
+                DamageHealth("가은 생각은 남겨야 합니다. HP -1.");
                 return;
             }
 
@@ -670,11 +669,26 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             var targetCount = Mathf.Clamp(_round.simultaneousThoughtCount, 3, 18);
-            var harmfulTarget = _harmfulThoughts.Count > 0 ? Mathf.Max(1, Mathf.CeilToInt(targetCount / 3f)) : 0;
-            var protectedTarget = _protectedThoughts.Count > 0 ? targetCount - harmfulTarget : 0;
-            if (protectedTarget <= 0 && _harmfulThoughts.Count > 0)
+            var harmfulAvailable = CountUniqueThoughts(_harmfulThoughts);
+            var protectedAvailable = CountUniqueThoughts(_protectedThoughts);
+            var harmfulTarget = harmfulAvailable > 0 ? Mathf.Min(harmfulAvailable, Mathf.Max(1, Mathf.CeilToInt(targetCount * 0.67f))) : 0;
+            var protectedTarget = protectedAvailable > 0 ? Mathf.Min(protectedAvailable, targetCount - harmfulTarget) : 0;
+            if (protectedTarget <= 0 && harmfulAvailable > 0)
             {
-                harmfulTarget = targetCount;
+                harmfulTarget = Mathf.Min(harmfulAvailable, targetCount);
+            }
+
+            var spareCount = targetCount - harmfulTarget - protectedTarget;
+            while (spareCount > 0 && harmfulTarget < harmfulAvailable)
+            {
+                harmfulTarget++;
+                spareCount--;
+            }
+
+            while (spareCount > 0 && protectedTarget < protectedAvailable)
+            {
+                protectedTarget++;
+                spareCount--;
             }
 
             var spawnTypes = new List<bool>();
@@ -714,8 +728,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            var fontSize = Mathf.Clamp(_round.wordFontSize, 20, 34);
-            var word = source[UnityEngine.Random.Range(0, source.Count)];
+            var fontSize = Mathf.Clamp(_round.wordFontSize, 24, 54);
+            var word = PickUnusedThought(source);
+            if (string.IsNullOrWhiteSpace(word))
+            {
+                return;
+            }
             var cloudRect = WordSentenceClickUi.AddRect(
                 (useProtected ? "Protected Cloud - " : "Harmful Cloud - ") + word,
                 _bubble);
@@ -723,8 +741,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             cloudRect.anchorMax = new Vector2(0.5f, 0.5f);
             cloudRect.pivot = new Vector2(0.5f, 0.5f);
             var bounds = _bubble.rect;
-            var cloudWidth = Mathf.Clamp(180f + word.Length * fontSize * 0.88f, 300f, Mathf.Min(600f, bounds.width * 0.42f));
-            var cloudHeight = Mathf.Clamp(98f + Mathf.Ceil(word.Length / 9f) * 18f, 118f, 172f);
+            var cloudWidth = Mathf.Clamp(240f + word.Length * fontSize * 1.02f, 420f, Mathf.Min(760f, bounds.width * 0.56f));
+            var cloudHeight = Mathf.Clamp(130f + Mathf.Ceil(word.Length / 8f) * 26f, 160f, 240f);
             cloudRect.sizeDelta = new Vector2(
                 cloudWidth,
                 cloudHeight);
@@ -768,26 +786,122 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 cloudImage = cloudImage,
                 rectTransform = cloudRect,
                 position = FindOpenThoughtPosition(cloudRect.sizeDelta),
-                phase = UnityEngine.Random.Range(0f, 20f)
+                phase = UnityEngine.Random.Range(0f, 20f),
+                driftAmplitude = new Vector2(UnityEngine.Random.Range(10f, 22f), UnityEngine.Random.Range(6f, 14f)),
+                driftSpeed = UnityEngine.Random.Range(0.45f, 0.82f)
             };
 
             cloudRect.anchoredPosition = thought.position;
             _activeThoughts.Add(thought);
         }
 
+        private int CountUniqueThoughts(List<string> source)
+        {
+            if (source == null || source.Count == 0)
+            {
+                return 0;
+            }
+
+            var uniqueWords = new HashSet<string>(StringComparer.Ordinal);
+            for (var i = 0; i < source.Count; i++)
+            {
+                var word = source[i];
+                if (!string.IsNullOrWhiteSpace(word))
+                {
+                    uniqueWords.Add(word.Trim());
+                }
+            }
+
+            return uniqueWords.Count;
+        }
+
+        private string PickUnusedThought(List<string> source)
+        {
+            if (source == null || source.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            var usedWords = new HashSet<string>(StringComparer.Ordinal);
+            for (var i = 0; i < _activeThoughts.Count; i++)
+            {
+                if (!_activeThoughts[i].isRemoving && !string.IsNullOrWhiteSpace(_activeThoughts[i].word))
+                {
+                    usedWords.Add(_activeThoughts[i].word);
+                }
+            }
+
+            var candidates = new List<string>();
+            for (var i = 0; i < source.Count; i++)
+            {
+                var word = source[i];
+                if (!string.IsNullOrWhiteSpace(word) && !usedWords.Contains(word.Trim()))
+                {
+                    candidates.Add(word.Trim());
+                }
+            }
+
+            return candidates.Count > 0
+                ? candidates[UnityEngine.Random.Range(0, candidates.Count)]
+                : string.Empty;
+        }
+
         private Vector2 FindOpenThoughtPosition(Vector2 size)
         {
             var bounds = _bubble.rect;
-            var index = _activeThoughts.Count % LayeredCloudPositions.Length;
-            var normalized = LayeredCloudPositions[index];
-            var jitter = new Vector2(
-                UnityEngine.Random.Range(-10f, 10f),
-                UnityEngine.Random.Range(-8f, 8f));
-            var position = bounds.center + new Vector2(bounds.width * normalized.x, bounds.height * normalized.y) + jitter;
+            var fallback = bounds.center;
+            for (var attempt = 0; attempt < LayeredCloudPositions.Length; attempt++)
+            {
+                var index = (_activeThoughts.Count + attempt) % LayeredCloudPositions.Length;
+                var normalized = LayeredCloudPositions[index];
+                var jitter = new Vector2(
+                    UnityEngine.Random.Range(-14f, 14f),
+                    UnityEngine.Random.Range(-10f, 10f));
+                var candidate = ClampThoughtPosition(bounds.center + new Vector2(bounds.width * normalized.x, bounds.height * normalized.y) + jitter, size);
+                if (attempt == 0)
+                {
+                    fallback = candidate;
+                }
+
+                if (!HasHeavyThoughtOverlap(candidate, size))
+                {
+                    return candidate;
+                }
+            }
+
+            return fallback;
+        }
+
+        private Vector2 ClampThoughtPosition(Vector2 position, Vector2 size)
+        {
+            var bounds = _bubble.rect;
             var halfSize = size * 0.5f;
             position.x = Mathf.Clamp(position.x, bounds.xMin + halfSize.x + 14f, bounds.xMax - halfSize.x - 14f);
             position.y = Mathf.Clamp(position.y, bounds.yMin + halfSize.y + 14f, bounds.yMax - halfSize.y - 14f);
             return position;
+        }
+
+        private bool HasHeavyThoughtOverlap(Vector2 position, Vector2 size)
+        {
+            for (var i = 0; i < _activeThoughts.Count; i++)
+            {
+                var other = _activeThoughts[i];
+                if (other.rectTransform == null || other.isRemoving)
+                {
+                    continue;
+                }
+
+                var otherSize = other.rectTransform.sizeDelta;
+                var minX = (size.x + otherSize.x) * 0.24f;
+                var minY = (size.y + otherSize.y) * 0.24f;
+                if (Mathf.Abs(position.x - other.position.x) < minX &&
+                    Mathf.Abs(position.y - other.position.y) < minY)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void AnimateThoughts()
@@ -828,6 +942,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var alpha = t;
                 var pulse = Mathf.Sin(Time.time * 3.6f + thought.phase) * 0.02f;
                 var scale = Mathf.Lerp(0.72f, 1.04f, t) + pulse;
+                var drift = new Vector2(
+                    Mathf.Sin(Time.time * thought.driftSpeed + thought.phase) * thought.driftAmplitude.x,
+                    Mathf.Cos(Time.time * thought.driftSpeed * 0.83f + thought.phase * 1.37f) * thought.driftAmplitude.y);
 
                 alpha = Mathf.Clamp01(alpha);
 
@@ -838,6 +955,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
 
                 thought.rectTransform.localScale = new Vector3(scale, scale, 1f);
+                thought.rectTransform.anchoredPosition = ClampThoughtPosition(thought.position + drift, thought.rectTransform.sizeDelta);
             }
 
             if (_clickMarkerText != null && _clickMarkerText.gameObject.activeSelf)
@@ -942,7 +1060,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_targetText != null)
             {
-                _targetText.text = $"가은 생각 {CountActiveThoughts(false)}  페이크 {CountActiveThoughts(true)}";
+                _targetText.text = $"잡생각 {CountActiveThoughts(false)}  가은 생각 {CountActiveThoughts(true)}";
             }
 
             if (_inputText != null)
@@ -956,7 +1074,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_progressText != null)
             {
-                _progressText.text = $"점수 {_score}  콤보 x{_combo}  실수 {_protectedHitCount}";
+                _progressText.text = $"점수 {_score}  콤보 x{_combo}  가은 생각 오입력 {_protectedHitCount}";
             }
         }
 
@@ -1323,8 +1441,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public Image cloudImage;
         public RectTransform rectTransform;
         public Vector2 position;
+        public Vector2 driftAmplitude;
         public float age;
         public float phase;
+        public float driftSpeed;
         public float removeAge;
         public bool isRemoving;
     }

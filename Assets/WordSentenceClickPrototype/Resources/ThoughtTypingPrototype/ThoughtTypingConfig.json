@@ -3,7 +3,7 @@
     {
       "title": "산책길 가은 생각 정리",
       "warningText": "잡생각 출현!!",
-      "instruction": "가은 관련 문장만 그대로 입력한 뒤 Enter로 지우세요. 나머지는 페이크입니다.",
+      "instruction": "잡생각 문장만 입력한 뒤 Enter로 지우세요. 가은 생각은 남겨두세요.",
       "bubbleText": "그게…….",
       "timeLimitSeconds": 55,
       "mistakePenaltySeconds": 2,
@@ -11,17 +11,10 @@
       "simultaneousThoughtCount": 10,
       "fadeInSeconds": 0.45,
       "fadeOutSeconds": 0.35,
-      "wordFontSize": 30,
+      "wordFontSize": 44,
       "successResultKey": "thought_success",
       "failureResultKey": "thought_failure",
       "harmfulThoughts": [
-        "가은과 대화",
-        "가은과 작업",
-        "가은에게 솔직히",
-        "가은이 고마움",
-        "가은과 산책"
-      ],
-      "protectedThoughts": [
         "민용 생각",
         "보름달",
         "너무 빠름",
@@ -30,6 +23,13 @@
         "발표 걱정",
         "물병",
         "아무 말 말자"
+      ],
+      "protectedThoughts": [
+        "가은과 대화",
+        "가은과 작업",
+        "가은에게 솔직히",
+        "가은이 고마움",
+        "가은과 산책"
       ]
     }
   ]

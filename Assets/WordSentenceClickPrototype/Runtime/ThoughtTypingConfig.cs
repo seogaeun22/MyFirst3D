@@ -29,7 +29,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     {
                         title = "산책길 가은 생각 정리",
                         warningText = "\uc7a1\uc0dd\uac01 \ucd9c\ud604!!",
-                        instruction = "가은 관련 문장만 그대로 입력한 뒤 Enter로 지우세요. 나머지는 페이크입니다.",
+                        instruction = "잡생각 문장만 입력한 뒤 Enter로 지우세요. 가은 생각은 남겨두세요.",
                         bubbleText = "\uadf8\uac8c\u2026\u2026.",
                         timeLimitSeconds = 55f,
                         mistakePenaltySeconds = 2f,
@@ -38,18 +38,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
                         thoughtLifetimeSeconds = 5.5f,
                         fadeInSeconds = 0.45f,
                         fadeOutSeconds = 0.35f,
-                        wordFontSize = 30,
+                        wordFontSize = 44,
                         successResultKey = "thought_success",
                         failureResultKey = "thought_failure",
                         harmfulThoughts = new List<string>
-                        {
-                            "가은과 대화",
-                            "가은과 작업",
-                            "가은에게 솔직히",
-                            "가은이 고마움",
-                            "가은과 산책"
-                        },
-                        protectedThoughts = new List<string>
                         {
                             "민용 생각",
                             "보름달",
@@ -59,6 +51,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
                             "발표 걱정",
                             "물병",
                             "아무 말 말자"
+                        },
+                        protectedThoughts = new List<string>
+                        {
+                            "가은과 대화",
+                            "가은과 작업",
+                            "가은에게 솔직히",
+                            "가은이 고마움",
+                            "가은과 산책"
                         }
                     }
                 }
