@@ -52,10 +52,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private int _minyongAffection;
         private string _routeNotice;
         private RectTransform _escapeMenu;
+        private CanvasGroup _routeCanvasGroup;
+        private bool _inputSuspended;
         private VideoPlayer _sceneVideoPlayer;
         private RenderTexture _sceneVideoTexture;
         private Text _sceneVideoStatusText;
         private AspectRatioFitter _sceneVideoAspectFitter;
+        private RectTransform _sceneVideoControls;
         private string _sceneVideoSceneId;
         private readonly HashSet<string> _completedMiniGameSceneIds = new HashSet<string>();
 
@@ -65,6 +68,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public void Begin(string sceneId, bool showFlowchart)
         {
             _root = GetComponent<RectTransform>();
+            _routeCanvasGroup = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
+            SetInputSuspended(false);
             LoadScenario();
             LoadUnlocks();
             UnlockScene(GetStartSceneId());
@@ -87,6 +92,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Update()
         {
+            if (_inputSuspended)
+            {
+                return;
+            }
+
             var keyboard = Keyboard.current;
             if (keyboard == null)
             {
@@ -178,17 +188,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _showingFlowchart = false;
             UnlockScene(scene.id);
             ClearChildren();
-            BuildBackground();
 
             if (TryPlaySceneVideo(scene))
             {
                 return;
             }
 
+            BuildBackground();
             BuildSceneInteraction(scene);
         }
 
-        private void BuildSceneInteraction(VisualNovelRouteScene scene)
+        private void BuildSceneInteraction(VisualNovelRouteScene scene, bool overVideoFrame = false)
         {
             if (scene == null)
             {
@@ -197,6 +207,31 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (TryAutoAdvanceScene(scene))
             {
+                return;
+            }
+
+            if (overVideoFrame)
+            {
+                if (IsEnding(scene))
+                {
+                    AddEndingReturnButton(scene);
+                    return;
+                }
+
+                if (HasMiniGameSlot(scene))
+                {
+                    if (!_completedMiniGameSceneIds.Contains(scene.id) &&
+                        RequestMiniGame(scene.miniGame.kind))
+                    {
+                        return;
+                    }
+
+                    AddMiniGameSlot(scene);
+                    AddChoiceList(scene, true);
+                    return;
+                }
+
+                AddChoiceList(scene, true);
                 return;
             }
 
@@ -305,9 +340,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sceneVideoPlayer.loopPointReached += HandleSceneVideoEnded;
             _sceneVideoPlayer.errorReceived += HandleSceneVideoError;
 
+            var controlsObject = new GameObject("Route Video Controls", typeof(RectTransform));
+            _sceneVideoControls = controlsObject.GetComponent<RectTransform>();
+            _sceneVideoControls.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(_sceneVideoControls, 0f, 0f, 0f, 0f);
+
             _sceneVideoStatusText = WordSentenceClickUi.AddText(
                 "Route Video Status",
-                _root,
+                _sceneVideoControls,
                 "영상 준비 중...",
                 24,
                 TextAnchor.MiddleCenter,
@@ -315,13 +355,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             _sceneVideoStatusText.resizeTextForBestFit = false;
             WordSentenceClickUi.Center(_sceneVideoStatusText.rectTransform, new Vector2(420f, 46f), new Vector2(0f, -440f));
-
-            AddRouteButton(
-                "Route Video Skip Button",
-                "넘기기",
-                new Vector2(650f, -430f),
-                new Color(0.2f, 0.18f, 0.2f, 0.72f),
-                CompleteSceneVideo);
 
             _sceneVideoPlayer.Prepare();
             return true;
@@ -374,9 +407,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            ClearChildren();
-            BuildBackground();
-            BuildSceneInteraction(scene);
+            _sceneVideoSceneId = null;
+            RemoveSceneVideoControls();
+            StopSceneVideoPlayerKeepingFrame();
+            BuildSceneInteraction(scene, true);
         }
 
         private static string ResolveSceneVideoUrl(string video)
@@ -436,19 +470,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _routeNotice = string.Empty;
         }
 
-        private void AddChoiceList(VisualNovelRouteScene scene)
+        private void AddChoiceList(VisualNovelRouteScene scene, bool buttonsOnly = false)
         {
             var choiceStartY = HasMiniGameSlot(scene) ? -22f : ChoiceStartY;
-            var heading = WordSentenceClickUi.AddText(
-                "Choices Heading",
-                _root,
-                "선택지",
-                32,
-                TextAnchor.MiddleCenter,
-                DarkText,
-                FontStyle.Bold);
-            heading.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, choiceStartY + 54f));
+            if (!buttonsOnly)
+            {
+                var heading = WordSentenceClickUi.AddText(
+                    "Choices Heading",
+                    _root,
+                    "선택지",
+                    32,
+                    TextAnchor.MiddleCenter,
+                    DarkText,
+                    FontStyle.Bold);
+                heading.resizeTextForBestFit = false;
+                WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, choiceStartY + 54f));
+            }
 
             if (scene.choices == null || scene.choices.Length == 0)
             {
@@ -688,15 +725,38 @@ namespace MyFirst3D.WordSentenceClickPrototype
                    !key.Contains("closed");
         }
 
-        private void RequestMiniGame(string miniGameKind)
+        public void SetInputSuspended(bool suspended)
+        {
+            _inputSuspended = suspended;
+
+            if (_routeCanvasGroup != null)
+            {
+                _routeCanvasGroup.interactable = !suspended;
+                _routeCanvasGroup.blocksRaycasts = !suspended;
+            }
+
+            if (suspended)
+            {
+                HideEscapeMenu();
+            }
+        }
+
+        private bool RequestMiniGame(string miniGameKind)
         {
             if (string.IsNullOrWhiteSpace(miniGameKind))
             {
-                return;
+                return false;
             }
 
             HideEscapeMenu();
-            MiniGameRequested?.Invoke(miniGameKind.Trim());
+            var handler = MiniGameRequested;
+            if (handler == null)
+            {
+                return false;
+            }
+
+            handler(miniGameKind.Trim());
+            return true;
         }
 
         private void ShowFlowchart()
@@ -1105,10 +1165,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private RectTransform AddRouteButton(string name, string label, Vector2 offset, Color color, Action onClick)
         {
-            var shadow = WordSentenceClickUi.AddPillPanel(name + " Shadow", _root, new Color(0.79f, 0.09f, 0.33f, 0.12f));
+            return AddRouteButton(_root, name, label, offset, color, onClick);
+        }
+
+        private RectTransform AddRouteButton(RectTransform parent, string name, string label, Vector2 offset, Color color, Action onClick)
+        {
+            var shadow = WordSentenceClickUi.AddPillPanel(name + " Shadow", parent, new Color(0.79f, 0.09f, 0.33f, 0.12f));
             WordSentenceClickUi.Center(shadow.rectTransform, new Vector2(780f, 72f), offset + new Vector2(0f, -8f));
 
-            var buttonImage = WordSentenceClickUi.AddPillPanel(name, _root, color);
+            var buttonImage = WordSentenceClickUi.AddPillPanel(name, parent, color);
             var button = buttonImage.rectTransform;
             WordSentenceClickUi.Center(button, new Vector2(772f, 70f), offset);
             var buttonOutline = buttonImage.gameObject.AddComponent<Outline>();
@@ -1259,6 +1324,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ReleaseSceneVideo()
         {
+            RemoveSceneVideoControls();
+
             if (_sceneVideoPlayer != null)
             {
                 _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
@@ -1280,7 +1347,33 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sceneVideoTexture = null;
             _sceneVideoStatusText = null;
             _sceneVideoAspectFitter = null;
+            _sceneVideoControls = null;
             _sceneVideoSceneId = null;
+        }
+
+        private void RemoveSceneVideoControls()
+        {
+            if (_sceneVideoControls != null)
+            {
+                Destroy(_sceneVideoControls.gameObject);
+            }
+
+            _sceneVideoControls = null;
+            _sceneVideoStatusText = null;
+        }
+
+        private void StopSceneVideoPlayerKeepingFrame()
+        {
+            if (_sceneVideoPlayer == null)
+            {
+                return;
+            }
+
+            _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
+            _sceneVideoPlayer.loopPointReached -= HandleSceneVideoEnded;
+            _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
+            Destroy(_sceneVideoPlayer.gameObject);
+            _sceneVideoPlayer = null;
         }
 
         private static VisualNovelRouteScenarioConfig CreateFallbackScenario()

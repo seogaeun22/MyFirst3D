@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
   m_Name: "\uC0C8 \uB178\uB4DC (1)"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: 0818d7fb6a0c418fb18a3f6d008531b8
@@ -28,7 +28,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
   m_Name: "\uC0C8 \uB178\uB4DC (3)"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: 61baed9dc04b45cebc5fcdef3a97b05a
@@ -67,7 +67,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
   m_Name: "\uC0C8 \uB178\uB4DC"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: cd7a19c108c24e608eccac7e5809fa2b
@@ -90,7 +90,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
   m_Name: "\uC2DC\uC791"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: 4e6528a72b22401da4a5ef294c4f24ff
@@ -113,7 +113,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
   m_Name: "\uC0C8 \uB178\uB4DC (2)"
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: 2ca4229c1c134df8b338d05c53009bd8

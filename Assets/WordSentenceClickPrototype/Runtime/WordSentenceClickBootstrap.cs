@@ -675,7 +675,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _routeSuspendedByMiniGame = true;
-            _routeGame.gameObject.SetActive(false);
+            _routeGame.SetInputSuspended(true);
 
             switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
             {
@@ -734,7 +734,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _routeGame.ApplyMiniGameResult(resultKey);
                 CloseActiveMiniGame();
                 _routeSuspendedByMiniGame = false;
-                _routeGame.gameObject.SetActive(true);
+                _routeGame.SetInputSuspended(false);
                 return;
             }
 
