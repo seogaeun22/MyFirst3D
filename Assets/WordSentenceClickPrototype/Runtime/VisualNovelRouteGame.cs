@@ -467,7 +467,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             shadow.effectDistance = new Vector2(3f, -3f);
 
-            yield return new WaitForSecondsRealtime(2f);
+            yield return new WaitForSecondsRealtime(0.5f);
 
             var elapsed = 0f;
             while (elapsed < 1f)
@@ -490,9 +490,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     copy.text = narration.lines[i].Trim();
                     copy.fontSize = 42;
                     copy.color = Color.white;
-                    yield return FadeNarrationCopy(copyGroup, 0f, 1f, 0.35f);
-                    yield return new WaitForSecondsRealtime(2f);
-                    yield return FadeNarrationCopy(copyGroup, 1f, 0f, 0.3f);
+                    yield return FadeNarrationCopy(copyGroup, 0f, 1f, 0.5f);
+                    yield return new WaitForSecondsRealtime(2.5f);
+                    yield return FadeNarrationCopy(copyGroup, 1f, 0f, 0.45f);
                 }
             }
 

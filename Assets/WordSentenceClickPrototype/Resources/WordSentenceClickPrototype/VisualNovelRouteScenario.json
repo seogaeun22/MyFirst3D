@@ -173,8 +173,8 @@
       "flowY": 0,
       "narration": {
         "lines": [
-          "게임 이야기로 시작된 알림 하나에, 현빈의 잠은 완전히 달아났다.",
-          "그는 아직 답장도 하지 않았지만 이미 관계의 다음 단계를 상상하고 있었다."
+          "갑자기 알림 하나에, 현빈의 잠은 완전히 달아났다.",
+          "그는 아직 답장도 하지 않았지만 이미 상상하고 있었다."
         ]
       },
       "miniGame": {
@@ -277,27 +277,6 @@
         {
           "label": "챕터 3-a로",
           "targetId": "chapter3_route_a"
-        }
-      ]
-    },
-    {
-      "id": "chapter3_route_c",
-      "chapter": "챕터 3-c",
-      "title": "좋은 답변 뒤의 좋은 아침",
-      "kind": "scene",
-      "video": "챕터3-c_자막.mp4",
-      "flowX": 80,
-      "flowY": -180,
-      "narration": {
-        "title": "잠시 후 · 카페",
-        "lines": [
-          "짧은 아침 인사 하나만으로도 현빈의 하루는 가벼워졌다."
-        ]
-      },
-      "choices": [
-        {
-          "label": "카페로",
-          "targetId": "cafe_intro"
         }
       ]
     },
