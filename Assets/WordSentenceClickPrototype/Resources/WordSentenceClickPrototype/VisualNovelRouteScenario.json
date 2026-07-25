@@ -507,7 +507,7 @@
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
         "successTargetId": "walk_start",
-        "failureTargetId": "chapter4_gaeun_bad",
+        "failureTargetId": "presentation_scene",
         "resultTargets": [
           {
             "resultKey": "chat_success",
@@ -522,7 +522,15 @@
           },
           {
             "resultKey": "chat_failure",
-            "targetId": "chapter4_gaeun_bad"
+            "targetId": "presentation_scene",
+            "narration": {
+              "title": "CHAPTER 6\n발표",
+              "lines": [
+                "가은: \"저 이제 자러 가볼게요. 현빈씨도 발표 준비 마무리하고 얼른 쉬세요!\"",
+                "짧은 대화는 그렇게 끝났고, 현빈은 아쉬움을 뒤로한 채 발표 자료를 다시 열었다.",
+                "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+              ]
+            }
           }
         ]
       },
