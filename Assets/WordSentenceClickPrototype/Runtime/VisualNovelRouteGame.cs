@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace MyFirst3D.WordSentenceClickPrototype
 {
@@ -49,6 +52,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private int _minyongAffection;
         private string _routeNotice;
         private RectTransform _escapeMenu;
+        private VideoPlayer _sceneVideoPlayer;
+        private RenderTexture _sceneVideoTexture;
+        private Text _sceneVideoStatusText;
+        private AspectRatioFitter _sceneVideoAspectFitter;
+        private string _sceneVideoSceneId;
         private readonly HashSet<string> _completedMiniGameSceneIds = new HashSet<string>();
 
         public event Action ExitRequested;
@@ -172,6 +180,26 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ClearChildren();
             BuildBackground();
 
+            if (TryPlaySceneVideo(scene))
+            {
+                return;
+            }
+
+            BuildSceneInteraction(scene);
+        }
+
+        private void BuildSceneInteraction(VisualNovelRouteScene scene)
+        {
+            if (scene == null)
+            {
+                return;
+            }
+
+            if (TryAutoAdvanceScene(scene))
+            {
+                return;
+            }
+
             var chapterText = WordSentenceClickUi.AddText(
                 "Route Chapter",
                 _root,
@@ -208,6 +236,184 @@ namespace MyFirst3D.WordSentenceClickPrototype
             AddRouteNotice();
             AddMiniGameSlot(scene);
             AddChoiceList(scene);
+        }
+
+        private bool TryAutoAdvanceScene(VisualNovelRouteScene scene)
+        {
+            if (scene == null ||
+                IsEnding(scene) ||
+                HasMiniGameSlot(scene) ||
+                scene.choices == null ||
+                scene.choices.Length != 1)
+            {
+                return false;
+            }
+
+            var choice = scene.choices[0];
+            if (choice == null ||
+                string.IsNullOrWhiteSpace(choice.targetId) ||
+                !_sceneById.ContainsKey(choice.targetId))
+            {
+                return false;
+            }
+
+            Choose(choice);
+            return true;
+        }
+
+        private bool TryPlaySceneVideo(VisualNovelRouteScene scene)
+        {
+            var videoUrl = ResolveSceneVideoUrl(scene?.video);
+            if (string.IsNullOrWhiteSpace(videoUrl))
+            {
+                return false;
+            }
+
+            _sceneVideoSceneId = scene.id;
+
+            var videoBackground = WordSentenceClickUi.AddPanel("Route Video Background", _root, Color.black);
+            videoBackground.raycastTarget = true;
+            WordSentenceClickUi.Stretch(videoBackground.rectTransform, 0f, 0f, 0f, 0f);
+
+            var videoRect = WordSentenceClickUi.AddRect("Route Video Image", _root);
+            WordSentenceClickUi.Stretch(videoRect, 0f, 0f, 0f, 0f);
+            var rawImage = videoRect.gameObject.AddComponent<RawImage>();
+            rawImage.color = Color.white;
+            rawImage.raycastTarget = false;
+            _sceneVideoAspectFitter = videoRect.gameObject.AddComponent<AspectRatioFitter>();
+            _sceneVideoAspectFitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            _sceneVideoAspectFitter.aspectRatio = 16f / 9f;
+
+            _sceneVideoTexture = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32)
+            {
+                name = "Route Scene Video Texture"
+            };
+            _sceneVideoTexture.Create();
+            rawImage.texture = _sceneVideoTexture;
+
+            var playerObject = new GameObject("Route Scene Video Player", typeof(VideoPlayer));
+            playerObject.transform.SetParent(_root, false);
+            _sceneVideoPlayer = playerObject.GetComponent<VideoPlayer>();
+            _sceneVideoPlayer.playOnAwake = false;
+            _sceneVideoPlayer.source = VideoSource.Url;
+            _sceneVideoPlayer.url = videoUrl;
+            _sceneVideoPlayer.renderMode = VideoRenderMode.RenderTexture;
+            _sceneVideoPlayer.targetTexture = _sceneVideoTexture;
+            _sceneVideoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+            _sceneVideoPlayer.isLooping = false;
+            _sceneVideoPlayer.prepareCompleted += HandleSceneVideoPrepared;
+            _sceneVideoPlayer.loopPointReached += HandleSceneVideoEnded;
+            _sceneVideoPlayer.errorReceived += HandleSceneVideoError;
+
+            _sceneVideoStatusText = WordSentenceClickUi.AddText(
+                "Route Video Status",
+                _root,
+                "영상 준비 중...",
+                24,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            _sceneVideoStatusText.resizeTextForBestFit = false;
+            WordSentenceClickUi.Center(_sceneVideoStatusText.rectTransform, new Vector2(420f, 46f), new Vector2(0f, -440f));
+
+            AddRouteButton(
+                "Route Video Skip Button",
+                "넘기기",
+                new Vector2(650f, -430f),
+                new Color(0.2f, 0.18f, 0.2f, 0.72f),
+                CompleteSceneVideo);
+
+            _sceneVideoPlayer.Prepare();
+            return true;
+        }
+
+        private void HandleSceneVideoPrepared(VideoPlayer source)
+        {
+            if (source != _sceneVideoPlayer)
+            {
+                return;
+            }
+
+            if (_sceneVideoAspectFitter != null && source.width > 0 && source.height > 0)
+            {
+                _sceneVideoAspectFitter.aspectRatio = (float)source.width / source.height;
+            }
+
+            if (_sceneVideoStatusText != null)
+            {
+                _sceneVideoStatusText.text = string.Empty;
+            }
+
+            source.Play();
+        }
+
+        private void HandleSceneVideoEnded(VideoPlayer source)
+        {
+            if (source == _sceneVideoPlayer)
+            {
+                CompleteSceneVideo();
+            }
+        }
+
+        private void HandleSceneVideoError(VideoPlayer source, string message)
+        {
+            if (source != _sceneVideoPlayer)
+            {
+                return;
+            }
+
+            Debug.LogWarning($"Route video failed: {_sceneVideoSceneId} - {message}");
+            CompleteSceneVideo();
+        }
+
+        private void CompleteSceneVideo()
+        {
+            var sceneId = _sceneVideoSceneId;
+            if (string.IsNullOrWhiteSpace(sceneId) || !_sceneById.TryGetValue(sceneId, out var scene))
+            {
+                return;
+            }
+
+            ClearChildren();
+            BuildBackground();
+            BuildSceneInteraction(scene);
+        }
+
+        private static string ResolveSceneVideoUrl(string video)
+        {
+            if (string.IsNullOrWhiteSpace(video))
+            {
+                return null;
+            }
+
+            var fileName = video.Trim();
+            if (!fileName.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase))
+            {
+                fileName += ".mp4";
+            }
+
+            var candidates = new[]
+            {
+                Path.Combine(Application.dataPath, "video", fileName),
+                Path.Combine(Application.streamingAssetsPath, "video", fileName)
+            };
+
+            for (var i = 0; i < candidates.Length; i++)
+            {
+                var path = candidates[i];
+                if (File.Exists(path))
+                {
+                    return new Uri(path).AbsoluteUri;
+                }
+            }
+
+            var stem = Path.GetFileNameWithoutExtension(fileName);
+            if (!stem.EndsWith("_자막", StringComparison.Ordinal))
+            {
+                return ResolveSceneVideoUrl(stem + "_자막.mp4");
+            }
+
+            return null;
         }
 
         private void AddRouteNotice()
@@ -468,6 +674,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             var key = resultKey.ToLowerInvariant();
+            const string lovePrefix = "love_shout_";
+            if (key.StartsWith(lovePrefix, StringComparison.Ordinal))
+            {
+                var valueText = key.Substring(lovePrefix.Length);
+                return float.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) &&
+                       value >= 45f;
+            }
+
             return !key.Contains("failure") &&
                    !key.Contains("fail") &&
                    !key.Contains("no_mic") &&
@@ -1028,13 +1242,45 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ExitRequested?.Invoke();
         }
 
+        private void OnDestroy()
+        {
+            ReleaseSceneVideo();
+        }
+
         private void ClearChildren()
         {
+            ReleaseSceneVideo();
             _escapeMenu = null;
             for (var i = transform.childCount - 1; i >= 0; i--)
             {
                 Destroy(transform.GetChild(i).gameObject);
             }
+        }
+
+        private void ReleaseSceneVideo()
+        {
+            if (_sceneVideoPlayer != null)
+            {
+                _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
+                _sceneVideoPlayer.loopPointReached -= HandleSceneVideoEnded;
+                _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
+                if (_sceneVideoPlayer.isPlaying)
+                {
+                    _sceneVideoPlayer.Stop();
+                }
+            }
+
+            if (_sceneVideoTexture != null)
+            {
+                _sceneVideoTexture.Release();
+                Destroy(_sceneVideoTexture);
+            }
+
+            _sceneVideoPlayer = null;
+            _sceneVideoTexture = null;
+            _sceneVideoStatusText = null;
+            _sceneVideoAspectFitter = null;
+            _sceneVideoSceneId = null;
         }
 
         private static VisualNovelRouteScenarioConfig CreateFallbackScenario()
@@ -1079,6 +1325,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public string chapter;
         public string title;
         public string kind;
+        public string video;
         public float flowX;
         public float flowY;
         public VisualNovelRouteMiniGame miniGame;

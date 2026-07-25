@@ -10,6 +10,7 @@ using UnityEditor.Experimental.GraphView;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 
 namespace MyFirst3D.InteractiveNovel.Editor
 {
@@ -30,6 +31,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
         private const string RuntimeRouteJsonPath = "Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/VisualNovelRouteScenario.json";
         private const string GeneratedRouteStoryPath = "Assets/InteractiveNovel/GeneratedJamRouteStory.asset";
+        private const string RouteVideoFolderPath = "Assets/video";
         private const float ImportedRouteXScale = 0.55f;
         private const float ImportedRouteYScale = 0.9f;
 
@@ -545,20 +547,52 @@ namespace MyFirst3D.InteractiveNovel.Editor
             node.Id = scene.id.Trim();
             node.name = MakeRouteNodeAssetName(scene);
             node.DisplayName = MakeRouteNodeDisplayName(scene);
-            node.Type = HasRouteMiniGame(scene)
-                ? StoryNodeType.MiniGame
-                : IsRouteEnding(scene)
-                    ? StoryNodeType.Ending
-                    : IsRouteNone(scene) || IsAutoNoneScene(scene)
-                        ? StoryNodeType.None
-                        : StoryNodeType.Choice;
+            node.Type = IsRouteEnding(scene)
+                ? StoryNodeType.Ending
+                : IsRouteNone(scene) || IsAutoNoneScene(scene)
+                    ? StoryNodeType.None
+                    : StoryNodeType.Choice;
             node.EditorPosition = new Vector2(
                 scene.flowX * ImportedRouteXScale,
                 scene.flowY * ImportedRouteYScale);
+            node.Video = ResolveRouteVideoClip(scene);
 
             AssetDatabase.AddObjectToAsset(node, routeStory);
             EditorUtility.SetDirty(node);
             return node;
+        }
+
+        private static VideoClip ResolveRouteVideoClip(VisualNovelRouteScene scene)
+        {
+            if (scene == null || string.IsNullOrWhiteSpace(scene.video))
+            {
+                return null;
+            }
+
+            var fileName = scene.video.Trim();
+            if (!fileName.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase))
+            {
+                fileName += ".mp4";
+            }
+
+            var clip = AssetDatabase.LoadAssetAtPath<VideoClip>($"{RouteVideoFolderPath}/{fileName}");
+            if (clip != null)
+            {
+                return clip;
+            }
+
+            var stem = Path.GetFileNameWithoutExtension(fileName);
+            if (!stem.EndsWith("_자막", StringComparison.Ordinal))
+            {
+                clip = AssetDatabase.LoadAssetAtPath<VideoClip>($"{RouteVideoFolderPath}/{stem}_자막.mp4");
+                if (clip != null)
+                {
+                    return clip;
+                }
+            }
+
+            Debug.LogWarning($"Route video was not found: {scene.video}");
+            return null;
         }
 
         private static void AddRouteChoiceTransitions(

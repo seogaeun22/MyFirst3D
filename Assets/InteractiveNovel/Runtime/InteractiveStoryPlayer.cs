@@ -68,6 +68,11 @@ namespace MyFirst3D.InteractiveNovel
 
         private void Awake()
         {
+            if (!isActiveAndEnabled)
+            {
+                return;
+            }
+
             _originalVideoPlayer = videoPlayer;
             EnsureRuntimeUi();
             AssertSetup();

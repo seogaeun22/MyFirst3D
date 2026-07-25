@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &100000
+--- !u!114 &-9005362850646471478
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -10,39 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 0}
-  m_Name: game_start
+  m_Name: chapter4_contact
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: game_start
-  DisplayName: "시작 / 게임 시작"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "프롤로그로"
-    Target: {fileID: 100001}
-  EditorPosition: {x: -1265, y: 0}
---- !u!114 &100001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: prologue_arrival
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: prologue_arrival
-  DisplayName: "프롤로그 / 넥슨홀 도착"
-  Video: {fileID: 0}
+  Id: chapter4_contact
+  DisplayName: "\uCC55\uD130 4 / \uB610 \uB2A6\uC740 \uC0C8\uBCBD, \uB204\uAD6C\uC5D0\uAC8C
+    \uC5F0\uB77D\uD560\uAE4C"
+  Video: {fileID: 32900000, guid: 22d74e64121d99a40b8853f9746c6c7d, type: 3}
   Type: 0
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "강당으로 들어간다"
-    Target: {fileID: 100002}
-  EditorPosition: {x: -1144, y: 0}
---- !u!114 &100002
+  - Key: "\uAC00\uC740\uC5D0\uAC8C \uC120\uD1A1\uD55C\uB2E4"
+    Target: {fileID: 8464708957542403671}
+  - Key: "\uBBFC\uC6A9\uC5D0\uAC8C \uC120\uD1A1\uD55C\uB2E4"
+    Target: {fileID: -7308369001712351261}
+  - Key: "\uADF8\uB0E5 \uC794\uB2E4"
+    Target: {fileID: 7044232345530701269}
+  EditorPosition: {x: 220, y: 0}
+--- !u!114 &-8908201283293873983
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -52,18 +36,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 0}
-  m_Name: prologue_first_meet
+  m_Name: chapter2_situation_fail
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: prologue_first_meet
-  DisplayName: "프롤로그 / 현빈과 가은 첫 만남"
-  Video: {fileID: 0}
+  Id: chapter2_situation_fail
+  DisplayName: "\uCC55\uD130 2 / \uC0C1\uD669\uBCF4\uACE0 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 2bd6f7f721533ac4f8efce46b7742c60, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uCE74\uD398\uB85C"
+    Target: {fileID: 4877632658006206155}
+  EditorPosition: {x: -169, y: 387}
+--- !u!114 &-8808558926516168832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: intro_choice
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: intro_choice
+  DisplayName: "\uCC55\uD130 1 / \uC790\uAE30\uC18C\uAC1C\uC640 \uAC8C\uC784 \uAE30\uD68D"
+  Video: {fileID: 32900000, guid: 8f9fc672c2e4c134c8fc8e8f2867c8af, type: 3}
   Type: 0
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "대화를 이어간다"
-    Target: {fileID: 100003}
-  EditorPosition: {x: -1023.0000000000001, y: 0}
---- !u!114 &100003
+  - Key: "\uC790\uC2E0 \uC788\uAC8C \uC18C\uAC1C\uD55C\uB2E4"
+    Target: {fileID: -483439779656672766}
+  - Key: "\uC18C\uC2EC\uD558\uAC8C \uC18C\uAC1C\uD55C\uB2E4"
+    Target: {fileID: -556811164755063375}
+  EditorPosition: {x: -1056, y: 0}
+--- !u!114 &-8576577022863649070
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -73,676 +80,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 0}
-  m_Name: prologue_figjam_talk
+  m_Name: intro_confident
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: prologue_figjam_talk
-  DisplayName: "프롤로그 / 피그잼 이야기"
-  Video: {fileID: 0}
+  Id: intro_confident
+  DisplayName: "\uCC55\uD130 1 / \uACFC\uD558\uAC8C \uC790\uC2E0 \uC788\uB294 \uC790\uAE30\uC18C\uAC1C"
+  Video: {fileID: 32900000, guid: 7d481dc79056c344990ab2e1125ec97a, type: 3}
   Type: 3
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "팀 편성으로"
-    Target: {fileID: 100004}
-  EditorPosition: {x: -902.0000000000001, y: 0}
---- !u!114 &100004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: prologue_team_formed
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: prologue_team_formed
-  DisplayName: "프롤로그 / 가은 민용 현빈 팀 결성"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터1 시작"
-    Target: {fileID: 100005}
-  EditorPosition: {x: -781.0000000000001, y: 0}
---- !u!114 &100005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_start
-  DisplayName: "챕터1 / 자기소개와 게임 기획"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "자기소개를 한다"
-    Target: {fileID: 100006}
-  EditorPosition: {x: -660, y: 0}
---- !u!114 &100006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_intro_choice
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_intro_choice
-  DisplayName: "챕터1 / 어떻게 자기소개할까?"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "자신 있게 소개"
-    Target: {fileID: 100007}
-  - Key: "소심하게 소개"
-    Target: {fileID: 100008}
-  EditorPosition: {x: -539, y: 0}
---- !u!114 &100007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_confident
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_confident
-  DisplayName: "챕터1 / 과하게 자신 있는 자기소개"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "물통 상황으로"
-    Target: {fileID: 100009}
-  EditorPosition: {x: -418.00000000000006, y: 121.5}
---- !u!114 &100008
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_shy
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_shy
-  DisplayName: "챕터1 / 조심스럽게 자기소개"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "물통 상황으로"
-    Target: {fileID: 100009}
-  EditorPosition: {x: -418.00000000000006, y: -121.5}
---- !u!114 &100009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_water
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_water
-  DisplayName: "챕터1 / 가은의 물통이 비어 있음"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "아이디어 논의로"
-    Target: {fileID: 100010}
-  EditorPosition: {x: -297, y: 0}
---- !u!114 &100010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_idea
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_idea
-  DisplayName: "챕터1 / 디펜스 게임 아이디어 논의"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "문장 만들기"
-    Target: {fileID: 100011}
-  EditorPosition: {x: -176, y: 0}
---- !u!114 &100011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_sentence
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_sentence
-  DisplayName: "챕터1 / 문장 만들기 미니게임"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100012}
-  - Key: "실패"
-    Target: {fileID: 100013}
-  EditorPosition: {x: -55.00000000000001, y: 0}
---- !u!114 &100012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_sentence_success
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_sentence_success
-  DisplayName: "챕터1 / 자연스러운 게임 아이디어"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터2로"
-    Target: {fileID: 100014}
-  EditorPosition: {x: 66, y: -99}
---- !u!114 &100013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter1_sentence_fail
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter1_sentence_fail
-  DisplayName: "챕터1 / 이상한 문장 완성"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터2로"
-    Target: {fileID: 100014}
-  EditorPosition: {x: 66, y: 99}
---- !u!114 &100014
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_start
-  DisplayName: "챕터2 / 늦은 새벽의 연락"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "알림을 확인한다"
-    Target: {fileID: 100015}
-  EditorPosition: {x: 198.00000000000003, y: 0}
---- !u!114 &100015
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_message
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_message
-  DisplayName: "챕터2 / 카톡 알림 확인 미니게임"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100025}
-  - Key: "실패"
-    Target: {fileID: 100024}
-  - Key: "chapter2_ignore_failure"
-    Target: {fileID: 100023}
-  - Key: "chapter2_selfie_failure"
-    Target: {fileID: 100023}
-  - Key: "favorite_game_failure"
-    Target: {fileID: 100024}
-  - Key: "favorite_game_success"
-    Target: {fileID: 100025}
-  EditorPosition: {x: 319, y: 0}
---- !u!114 &100016
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_choice
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_choice
-  DisplayName: "챕터2 / 어떻게 반응할까?"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "답장한다"
-    Target: {fileID: 100017}
-  - Key: "무시한다"
-    Target: {fileID: 100018}
-  - Key: "상황 보고 셀카"
-    Target: {fileID: 100019}
-  EditorPosition: {x: 440.00000000000006, y: 0}
---- !u!114 &100017
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_reply
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_reply
-  DisplayName: "챕터2 / 가은의 기획 질문에 답장"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "사적인 질문으로"
-    Target: {fileID: 100020}
-  EditorPosition: {x: 561, y: -135}
---- !u!114 &100018
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_ignore
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_ignore
-  DisplayName: "챕터2 / 나중에 답장하려다 잠듦"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "다음 아침으로"
-    Target: {fileID: 100023}
-  EditorPosition: {x: 561, y: 0}
---- !u!114 &100019
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_selfie
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_selfie
-  DisplayName: "챕터2 / 누워 있는 셀카 전송"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "다음 아침으로"
-    Target: {fileID: 100023}
-  EditorPosition: {x: 561, y: 135}
---- !u!114 &100020
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_game_question
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_game_question
-  DisplayName: "챕터2 / 좋아하는 게임 질문"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100021}
-  - Key: "실패"
-    Target: {fileID: 100022}
-  EditorPosition: {x: 682, y: -135}
---- !u!114 &100021
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_llm_success
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_llm_success
-  DisplayName: "챕터2 / 공통 관심사 형성"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "분위기 좋은 아침"
-    Target: {fileID: 100025}
-  EditorPosition: {x: 803.0000000000001, y: -234}
---- !u!114 &100022
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter2_llm_fail
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter2_llm_fail
-  DisplayName: "챕터2 / 일방적인 게임 추천"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "어색한 아침"
-    Target: {fileID: 100024}
-  EditorPosition: {x: 803.0000000000001, y: -81}
---- !u!114 &100023
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_route_a
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_route_a
-  DisplayName: "챕터3 도입 A / 가은이 민용과 대화 중"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "카페로"
-    Target: {fileID: 100026}
-  EditorPosition: {x: 803.0000000000001, y: 135}
---- !u!114 &100024
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_route_b
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_route_b
-  DisplayName: "챕터3 도입 B / 가은이 평범하게 인사"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "카페로"
-    Target: {fileID: 100026}
-  EditorPosition: {x: 924.0000000000001, y: -81}
---- !u!114 &100025
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_route_c
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_route_c
-  DisplayName: "챕터3 도입 C / 가은이 반갑게 인사"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "카페로"
-    Target: {fileID: 100026}
-  EditorPosition: {x: 924.0000000000001, y: -234}
---- !u!114 &100026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_start
-  DisplayName: "챕터3 / 카페"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "커피를 받는다"
-    Target: {fileID: 100027}
-  EditorPosition: {x: 1045, y: 0}
---- !u!114 &100027
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_order
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_order
-  DisplayName: "챕터3 / 민용이 커피를 구매"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "빨대를 가져온다"
-    Target: {fileID: 100028}
-  EditorPosition: {x: 1166, y: 0}
---- !u!114 &100028
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_straw
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_straw
-  DisplayName: "챕터3 / 빨대를 어디에 꽂을까?"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "가은 커피"
-    Target: {fileID: 100029}
-  - Key: "민용 커피"
-    Target: {fileID: 100030}
-  - Key: "내 커피"
-    Target: {fileID: 100031}
-  EditorPosition: {x: 1287, y: 0}
---- !u!114 &100029
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_gaeun_straw
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_gaeun_straw
-  DisplayName: "챕터3 / 가은 커피에 빨대"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터4로"
-    Target: {fileID: 100032}
-  EditorPosition: {x: 1408, y: -117}
---- !u!114 &100030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_minyong_straw
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_minyong_straw
-  DisplayName: "챕터3 / 민용 커피에 빨대"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터4로"
-    Target: {fileID: 100032}
-  EditorPosition: {x: 1408, y: 0}
---- !u!114 &100031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter3_self_straw
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter3_self_straw
-  DisplayName: "챕터3 / 자기 커피에만 빨대"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터4로"
-    Target: {fileID: 100032}
-  EditorPosition: {x: 1408, y: 117}
---- !u!114 &100032
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter4_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter4_start
-  DisplayName: "챕터4 / 또 늦은 새벽의 연락"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "연락 상대를 고른다"
-    Target: {fileID: 100033}
-  EditorPosition: {x: 1529.0000000000002, y: 0}
---- !u!114 &100033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter4_choice
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter4_choice
-  DisplayName: "챕터4 / 누구에게 연락할까?"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "가은에게 연락한다"
-    Target: {fileID: 100034}
-  - Key: "민용에게 연락한다"
-    Target: {fileID: 100035}
-  - Key: "그냥 잔다"
-    Target: {fileID: 100036}
-  EditorPosition: {x: 1650.0000000000002, y: 0}
---- !u!114 &100034
+  - Key: "\uC8FC\uC81C \uC815\uD558\uAE30\uB85C"
+    Target: {fileID: -6976266188205279402}
+  EditorPosition: {x: -902, y: -126}
+--- !u!114 &-8452310763806769077
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -755,17 +104,130 @@ MonoBehaviour:
   m_Name: chapter4_gaeun_text
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: chapter4_gaeun_text
-  DisplayName: "챕터4 / 5번 가은 선톡 LLM 미니게임"
-  Video: {fileID: 0}
-  Type: 1
+  DisplayName: "\uCC55\uD130 4 / \uAC00\uC740\uC5D0\uAC8C \uC120\uD1A1 LLM \uBBF8\uB2C8\uAC8C\uC784"
+  Video: {fileID: 32900000, guid: 5207144f4edc7a74c957e8b97d4eca1d, type: 3}
+  Type: 0
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "성공"
-    Target: {fileID: 100037}
-  - Key: "실패"
-    Target: {fileID: 100038}
-  EditorPosition: {x: 1771.0000000000002, y: -135}
---- !u!114 &100035
+  - Key: "\uC131\uACF5"
+    Target: {fileID: -8085236231941183718}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: -8216056714436395788}
+  - Key: chat_success
+    Target: {fileID: -8085236231941183718}
+  - Key: chat_failure
+    Target: {fileID: -8216056714436395788}
+  EditorPosition: {x: 385, y: -162}
+--- !u!114 &-8371268102743302700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: wolf_bad_end
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: wolf_bad_end
+  DisplayName: "\uCC55\uD130 5 / \uBCF4\uB984\uB2EC\uC774\uB2E4"
+  Video: {fileID: 32900000, guid: 3dac09ccb3ebdd34b8c5267411df6907, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 726, y: 207}
+--- !u!114 &-8216056714436395788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter4_gaeun_bad
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter4_gaeun_bad
+  DisplayName: "\uCC55\uD130 4 / \uAC00\uC740 \uC120\uD1A1 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 56e7a4ac9d2ef794f9d1ffd6b2afbd3a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 5343469490777725404}
+  EditorPosition: {x: 539, y: -270}
+--- !u!114 &-8085236231941183718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_start
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_start
+  DisplayName: "\uCC55\uD130 5 / \uAC00\uC740\uACFC \uC0C8\uBCBD \uC0B0\uCC45"
+  Video: {fileID: 32900000, guid: 0bec46ec9b994eb4c80728258427d3d7, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBBFC\uC6A9\uC5D0\uAC8C \uC778\uC0AC\uD55C\uB2E4"
+    Target: {fileID: 4746074413846404155}
+  - Key: "\uBBFC\uC6A9\uC744 \uC9C0\uB098\uCE5C\uB2E4"
+    Target: {fileID: -1390719903912571543}
+  - Key: "\uBCF4\uB984\uB2EC\uC774\uB2E4"
+    Target: {fileID: 5820891883795703403}
+  EditorPosition: {x: 572, y: 0}
+--- !u!114 &-8056783614430248262
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_situation
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_situation
+  DisplayName: "\uCC55\uD130 2 / \uC0C1\uD669\uBCF4\uACE0 \uC140\uCE74 \uC804\uC1A1"
+  Video: {fileID: 32900000, guid: 180340e7639d7b34e9a341eef75ee931, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACB0\uACFC \uD655\uC778"
+    Target: {fileID: -8908201283293873983}
+  EditorPosition: {x: -421, y: 370}
+--- !u!114 &-7736369656570879734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_reject_hard
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_reject_hard
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31\uC774 \uCC98\uCC38\uD788 \uAC70\uC808\uB428"
+  Video: {fileID: 32900000, guid: e77f1612ce75663468d392594afc5812, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778"
+    Target: {fileID: -4056026128277021728}
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778 (\uC870\uAC74 \uC2E4\uD328)"
+    Target: {fileID: 8771910419835473283}
+  EditorPosition: {x: 1672, y: 153}
+--- !u!114 &-7308369001712351261
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -778,598 +240,19 @@ MonoBehaviour:
   m_Name: chapter4_minyong_text
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: chapter4_minyong_text
-  DisplayName: "챕터4 / 민용 선톡 대본 채팅"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100039}
-  - Key: "실패"
-    Target: {fileID: 100039}
-  - Key: "chat_minyong_success"
-    Target: {fileID: 100039}
-  EditorPosition: {x: 1771.0000000000002, y: 0}
---- !u!114 &100036
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter4_sleep
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter4_sleep
-  DisplayName: "챕터4 / 그냥 잠든 새벽"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100039}
-  EditorPosition: {x: 1771.0000000000002, y: 135}
---- !u!114 &100037
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter4_chat_success
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter4_chat_success
-  DisplayName: "챕터4 / 가은이 산책을 제안"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "새벽 산책으로"
-    Target: {fileID: 100040}
-  EditorPosition: {x: 2013.0000000000002, y: 198}
---- !u!114 &100038
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter4_chat_fail
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter4_chat_fail
-  DisplayName: "챕터4 / 가은이 대화를 끝냄"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100050}
-  EditorPosition: {x: 2013.0000000000002, y: 72}
---- !u!114 &100039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter4_skip
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter4_skip
-  DisplayName: "챕터4 / 산책 이벤트 미해금"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100050}
-  EditorPosition: {x: 1892.0000000000002, y: -63}
---- !u!114 &100040
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_start
-  DisplayName: "챕터5 / 가은과 새벽 산책"
-  Video: {fileID: 0}
+  DisplayName: "\uCC55\uD130 4 / \uBBFC\uC6A9\uC5D0\uAC8C \uC120\uD1A1\uD55C\uB2E4"
+  Video: {fileID: 32900000, guid: bd5b9e7761c01f642b6c0fb06825ce88, type: 3}
   Type: 0
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "팀 작업 이야기를 한다"
-    Target: {fileID: 100041}
-  EditorPosition: {x: 2134, y: 198}
---- !u!114 &100041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_talk
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_talk
-  DisplayName: "챕터5 / 게임잼과 팀 작업 대화"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "민용을 발견한다"
-    Target: {fileID: 100042}
-  EditorPosition: {x: 2255, y: 198}
---- !u!114 &100042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_minyong_found
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_minyong_found
-  DisplayName: "챕터5 / 벤치에 앉아 있는 민용"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "민용에게 인사"
-    Target: {fileID: 100043}
-  - Key: "민용을 지나친다"
-    Target: {fileID: 100044}
-  - Key: "보름달이다"
-    Target: {fileID: 100045}
-  EditorPosition: {x: 2376, y: 198}
---- !u!114 &100043
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_greet
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_greet
-  DisplayName: "챕터5 / 민용에게 다가감"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100050}
-  EditorPosition: {x: 2497, y: 72}
---- !u!114 &100044
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_avoid
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_avoid
-  DisplayName: "챕터5 / 가은과 계속 산책"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "가은의 질문으로"
-    Target: {fileID: 100046}
-  EditorPosition: {x: 2497, y: 198}
---- !u!114 &100045
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_wolf
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_wolf
-  DisplayName: "챕터5 / 늑대인간 개그 장면"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100050}
-  EditorPosition: {x: 2497, y: 324}
---- !u!114 &100046
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_question
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_question
-  DisplayName: "챕터5 / 가장 기억에 남는 것"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "속마음을 정리한다"
-    Target: {fileID: 100047}
-  EditorPosition: {x: 2618, y: 198}
---- !u!114 &100047
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_typing
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_typing
-  DisplayName: "챕터5 / 속마음 정리 타자 미니게임"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100048}
-  - Key: "실패"
-    Target: {fileID: 100049}
-  EditorPosition: {x: 2739, y: 198}
---- !u!114 &100048
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_typing_success
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_typing_success
-  DisplayName: "챕터5 / 뜻깊었다고 전달"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100050}
-  EditorPosition: {x: 2860.0000000000005, y: 135}
---- !u!114 &100049
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter5_typing_fail
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter5_typing_fail
-  DisplayName: "챕터5 / 제대로 대답하지 못함"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 준비로"
-    Target: {fileID: 100050}
-  EditorPosition: {x: 2860.0000000000005, y: 261}
---- !u!114 &100050
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter6_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter6_start
-  DisplayName: "챕터6 / 게임잼 발표"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 자료 준비"
-    Target: {fileID: 100051}
-  EditorPosition: {x: 2981.0000000000005, y: 0}
---- !u!114 &100051
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter6_prepare
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter6_prepare
-  DisplayName: "챕터6 / 발표 자료 준비"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "발표 화면 배치"
-    Target: {fileID: 100052}
-  EditorPosition: {x: 3102.0000000000005, y: 0}
---- !u!114 &100052
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter6_game
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter6_game
-  DisplayName: "챕터6 / 발표 화면 배치 미니게임"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100053}
-  - Key: "실패"
-    Target: {fileID: 100054}
-  EditorPosition: {x: 3223.0000000000005, y: 0}
---- !u!114 &100053
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter6_success
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter6_success
-  DisplayName: "챕터6 / 발표 성공"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "격려 장면으로"
-    Target: {fileID: 100055}
-  EditorPosition: {x: 3344.0000000000005, y: -90}
---- !u!114 &100054
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter6_fail
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter6_fail
-  DisplayName: "챕터6 / 발표가 매끄럽지 않음"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "격려 장면으로"
-    Target: {fileID: 100055}
-  EditorPosition: {x: 3344.0000000000005, y: 90}
---- !u!114 &100055
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter6_after
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter6_after
-  DisplayName: "챕터6 / 가은과 민용의 격려"
-  Video: {fileID: 0}
-  Type: 3
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "챕터7로"
-    Target: {fileID: 100056}
-  EditorPosition: {x: 3465.0000000000005, y: 0}
---- !u!114 &100056
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter7_start
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter7_start
-  DisplayName: "챕터7 / 가은에게 고백"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "가은을 붙잡는다"
-    Target: {fileID: 100057}
-  EditorPosition: {x: 3586.0000000000005, y: 0}
---- !u!114 &100057
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter7_stop
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter7_stop
-  DisplayName: "챕터7 / 떠나는 가은을 붙잡음"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "마음을 이야기한다"
-    Target: {fileID: 100058}
-  EditorPosition: {x: 3707.0000000000005, y: 0}
---- !u!114 &100058
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter7_confession
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter7_confession
-  DisplayName: "챕터7 / 게임잼 동안 느낀 마음"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "좋아합니다를 외친다"
-    Target: {fileID: 100059}
-  EditorPosition: {x: 3828.0000000000005, y: 0}
---- !u!114 &100059
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter7_decibel
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter7_decibel
-  DisplayName: "챕터7 / 데시벨 미니게임"
-  Video: {fileID: 0}
-  Type: 1
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "성공"
-    Target: {fileID: 100060}
-  - Key: "실패"
-    Target: {fileID: 100060}
-  EditorPosition: {x: 3949.0000000000005, y: 0}
---- !u!114 &100060
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter7_affinity_check
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter7_affinity_check
-  DisplayName: "챕터7 / 가은의 마음 확인"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "고백 결과 확인"
-    Target: {fileID: 100062}
-  - Key: "고백 결과 확인 (조건 실패)"
-    Target: {fileID: 100061}
-  EditorPosition: {x: 4070.0000000000005, y: -81}
---- !u!114 &100061
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: chapter7_reject
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: chapter7_reject
-  DisplayName: "챕터7 / 고백이 닿지 않음"
-  Video: {fileID: 0}
-  Type: 0
-  MiniGamePrefab: {fileID: 0}
-  Transitions:
-  - Key: "마지막 장면 확인"
-    Target: {fileID: 100063}
-  - Key: "마지막 장면 확인 (조건 실패)"
-    Target: {fileID: 100064}
-  EditorPosition: {x: 4191, y: 81}
---- !u!114 &100062
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: ending_true
-  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
-  Id: ending_true
-  DisplayName: "트루 엔딩 / 가은 트루 엔딩"
-  Video: {fileID: 0}
-  Type: 2
-  MiniGamePrefab: {fileID: 0}
-  Transitions: []
-  EditorPosition: {x: 4312, y: -162}
---- !u!114 &100063
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 7044232345530701269}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 7044232345530701269}
+  - Key: chat_minyong_success
+    Target: {fileID: 7044232345530701269}
+  EditorPosition: {x: 385, y: 162}
+--- !u!114 &-7046197060629588401
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1382,13 +265,912 @@ MonoBehaviour:
   m_Name: ending_another
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: ending_another
-  DisplayName: "어나더 엔딩 / 민용이 현빈에게 다가옴"
-  Video: {fileID: 0}
+  DisplayName: "\uC5D4\uB529 / \uBBFC\uC6A9 \uC5B4\uB098\uB354 \uC5D4\uB529"
+  Video: {fileID: 32900000, guid: a9a2f67aafcfc604b89f7df145b4f5fa, type: 3}
   Type: 2
   MiniGamePrefab: {fileID: 0}
   Transitions: []
-  EditorPosition: {x: 4312, y: 63}
---- !u!114 &100064
+  EditorPosition: {x: 1837, y: 36}
+--- !u!114 &-6976266188205279402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: topic_discussion
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: topic_discussion
+  DisplayName: "\uCC55\uD130 1 / \uB514\uD39C\uC2A4 \uAC8C\uC784 \uC8FC\uC81C \uC815\uD558\uAE30"
+  Video: {fileID: 32900000, guid: d06467f812274ce4db2b65dd735e9cea, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 6208958024931534777}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: -4814499347081156712}
+  - Key: success
+    Target: {fileID: 6208958024931534777}
+  - Key: failure
+    Target: {fileID: -4814499347081156712}
+  EditorPosition: {x: -748, y: 0}
+--- !u!114 &-6061458504926297218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_typing_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_typing_success
+  DisplayName: "\uCC55\uD130 5 / \uC0B0\uCC45 \uBBF8\uB2C8\uAC8C\uC784 \uC131\uACF5"
+  Video: {fileID: 32900000, guid: 3043d5eb20739cc428543de33c35534a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 5343469490777725404}
+  EditorPosition: {x: 880, y: -81}
+--- !u!114 &-5989444935508800306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_typing_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_typing_success
+  DisplayName: "\uCC55\uD130 5 / \uC0B0\uCC45 \uBBF8\uB2C8\uAC8C\uC784 \uC131\uACF5"
+  Video: {fileID: 32900000, guid: 3043d5eb20739cc428543de33c35534a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 7044232345530701269}
+  EditorPosition: {x: 880, y: -81}
+--- !u!114 &-5802160475369837849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ending_true
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: ending_true
+  DisplayName: "\uC5D4\uB529 / \uAC00\uC740 \uD2B8\uB8E8 \uC5D4\uB529"
+  Video: {fileID: 32900000, guid: 5efd720fe2538cd40b454edf98e95a95, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 1837, y: -162}
+--- !u!114 &-5155473598707495567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_typing_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_typing_fail
+  DisplayName: "\uCC55\uD130 5 / \uC0B0\uCC45 \uBBF8\uB2C8\uAC8C\uC784 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 34c0b8c5e69d72d4dbc0da8ce54911a0, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 7044232345530701269}
+  EditorPosition: {x: 880, y: 81}
+--- !u!114 &-5107710252299813219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_message
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_message
+  DisplayName: "\uCC55\uD130 2 / \uB2A6\uC740 \uC0C8\uBCBD\uC758 \uC5F0\uB77D"
+  Video: {fileID: 32900000, guid: 22d74e64121d99a40b8853f9746c6c7d, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 4877632658006206155}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 4877632658006206155}
+  - Key: chapter2_ignore_failure
+    Target: {fileID: -3296257935357999243}
+  - Key: chapter2_selfie_failure
+    Target: {fileID: -8056783614430248262}
+  - Key: favorite_game_failure
+    Target: {fileID: 4877632658006206155}
+  - Key: favorite_game_success
+    Target: {fileID: 4877632658006206155}
+  EditorPosition: {x: -418, y: 0}
+--- !u!114 &-5098265418566467057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: intro_choice
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: intro_choice
+  DisplayName: "\uCC55\uD130 1 / \uC790\uAE30\uC18C\uAC1C\uC640 \uAC8C\uC784 \uAE30\uD68D"
+  Video: {fileID: 32900000, guid: 8f9fc672c2e4c134c8fc8e8f2867c8af, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC790\uC2E0 \uC788\uAC8C \uC18C\uAC1C\uD55C\uB2E4"
+    Target: {fileID: -8576577022863649070}
+  - Key: "\uC18C\uC2EC\uD558\uAC8C \uC18C\uAC1C\uD55C\uB2E4"
+    Target: {fileID: -2938240561405786762}
+  EditorPosition: {x: -1056, y: 0}
+--- !u!114 &-5089386619911434771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter4_minyong_text
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter4_minyong_text
+  DisplayName: "\uCC55\uD130 4 / \uBBFC\uC6A9\uC5D0\uAC8C \uC120\uD1A1\uD55C\uB2E4"
+  Video: {fileID: 32900000, guid: bd5b9e7761c01f642b6c0fb06825ce88, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 5343469490777725404}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 5343469490777725404}
+  - Key: chat_minyong_success
+    Target: {fileID: 5343469490777725404}
+  EditorPosition: {x: 385, y: 162}
+--- !u!114 &-5001755868533910146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ending_true
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: ending_true
+  DisplayName: "\uC5D4\uB529 / \uAC00\uC740 \uD2B8\uB8E8 \uC5D4\uB529"
+  Video: {fileID: 32900000, guid: 5efd720fe2538cd40b454edf98e95a95, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 1837, y: -162}
+--- !u!114 &-4869117375104839458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_love_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_love_fail
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31 \uBBF8\uB2C8\uAC8C\uC784 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 692ac69963f77aa4f837a9babb7a33d3, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31 \uACB0\uACFC \uD655\uC778"
+    Target: {fileID: 2524630911954387197}
+  EditorPosition: {x: 1518, y: 108}
+--- !u!114 &-4814499347081156712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: topic_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: topic_fail
+  DisplayName: "\uCC55\uD130 1 / \uC774\uC0C1\uD55C \uBB38\uC7A5 \uC644\uC131"
+  Video: {fileID: 32900000, guid: d18793a2869389c439aa93fd468e24a7, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB2A6\uC740 \uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: -5107710252299813219}
+  EditorPosition: {x: -594, y: 117}
+--- !u!114 &-4680800619193225664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_love_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_love_success
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31 \uBBF8\uB2C8\uAC8C\uC784 \uC131\uACF5"
+  Video: {fileID: 32900000, guid: 33a7b123f86da8d4495e3351024eed28, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31 \uACB0\uACFC \uD655\uC778"
+    Target: {fileID: -5001755868533910146}
+  - Key: "\uACE0\uBC31 \uACB0\uACFC \uD655\uC778 (\uC870\uAC74 \uC2E4\uD328)"
+    Target: {fileID: 6724274895644240683}
+  EditorPosition: {x: 1518, y: -108}
+--- !u!114 &-4562639786143015374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: prologue
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: prologue
+  DisplayName: "\uD504\uB864\uB85C\uADF8 / \uB125\uC2A8\uD640 \uB3C4\uCC29\uACFC
+    \uD300 \uACB0\uC131"
+  Video: {fileID: 32900000, guid: 3d505e24fe6f69842b6991040a39f36a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC790\uAE30\uC18C\uAC1C\uB85C"
+    Target: {fileID: -8808558926516168832}
+  EditorPosition: {x: -1210, y: 0}
+--- !u!114 &-4100696936638720594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_ignore
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_ignore
+  DisplayName: "\uCC55\uD130 2 / \uBB34\uC2DC\uD55C\uB2E4"
+  Video: {fileID: 32900000, guid: 10a7c4227c1753749b064d2aa2e56cd9, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uCE74\uD398\uB85C"
+    Target: {fileID: 6818498455013987248}
+  EditorPosition: {x: -264, y: 162}
+--- !u!114 &-4056026128277021728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ending_another
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: ending_another
+  DisplayName: "\uC5D4\uB529 / \uBBFC\uC6A9 \uC5B4\uB098\uB354 \uC5D4\uB529"
+  Video: {fileID: 32900000, guid: a9a2f67aafcfc604b89f7df145b4f5fa, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 1837, y: 36}
+--- !u!114 &-3296257935357999243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_ignore
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_ignore
+  DisplayName: "\uCC55\uD130 2 / \uBB34\uC2DC\uD55C\uB2E4"
+  Video: {fileID: 32900000, guid: 10a7c4227c1753749b064d2aa2e56cd9, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uCE74\uD398\uB85C"
+    Target: {fileID: 4877632658006206155}
+  EditorPosition: {x: -264, y: 162}
+--- !u!114 &-2938240561405786762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: intro_shy
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: intro_shy
+  DisplayName: "\uCC55\uD130 1 / \uC870\uC2EC\uC2A4\uB7FD\uAC8C \uC790\uAE30\uC18C\uAC1C"
+  Video: {fileID: 32900000, guid: 4bfe5fe4c9ae52c47867875241f1c8dc, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC8FC\uC81C \uC815\uD558\uAE30\uB85C"
+    Target: {fileID: -6976266188205279402}
+  EditorPosition: {x: -902, y: 126}
+--- !u!114 &-2851506481998045778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_scene
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_scene
+  DisplayName: "\uCC55\uD130 7 / \uAC00\uC740\uC5D0\uAC8C \uACE0\uBC31"
+  Video: {fileID: 32900000, guid: 00ba07e10566c1b40b53147c7efbd329, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 3706713810857207615}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: -4869117375104839458}
+  - Key: love_shout_no_mic
+    Target: {fileID: -4869117375104839458}
+  EditorPosition: {x: 1364, y: 0}
+--- !u!114 &-2586915550323444735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter4_contact
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter4_contact
+  DisplayName: "\uCC55\uD130 4 / \uB610 \uB2A6\uC740 \uC0C8\uBCBD, \uB204\uAD6C\uC5D0\uAC8C
+    \uC5F0\uB77D\uD560\uAE4C"
+  Video: {fileID: 32900000, guid: 22d74e64121d99a40b8853f9746c6c7d, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uAC00\uC740\uC5D0\uAC8C \uC120\uD1A1\uD55C\uB2E4"
+    Target: {fileID: -8452310763806769077}
+  - Key: "\uBBFC\uC6A9\uC5D0\uAC8C \uC120\uD1A1\uD55C\uB2E4"
+    Target: {fileID: -5089386619911434771}
+  - Key: "\uADF8\uB0E5 \uC794\uB2E4"
+    Target: {fileID: 5343469490777725404}
+  EditorPosition: {x: 220, y: 0}
+--- !u!114 &-2243401638361342067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: topic_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: topic_success
+  DisplayName: "\uCC55\uD130 1 / \uCC28\uBCC4\uC810 \uC788\uB294 \uAC8C\uC784 \uC544\uC774\uB514\uC5B4
+    \uC81C\uC548"
+  Video: {fileID: 32900000, guid: 6ed4417a8a8cff748bbab4fca60a5785, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB2A6\uC740 \uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: 8032279516588940133}
+  EditorPosition: {x: -594, y: -117}
+--- !u!114 &-1985807687918688015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: straw_minyong
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: straw_minyong
+  DisplayName: "\uCC55\uD130 3 / \uBBFC\uC6A9\uC5D0\uAC8C \uBE68\uB300 \uC8FC\uAE30"
+  Video: {fileID: 32900000, guid: 788de15c4dee4de40aa02968d651735d, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: -2586915550323444735}
+  EditorPosition: {x: 44, y: 126}
+--- !u!114 &-1793654823245983578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: presentation_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: presentation_fail
+  DisplayName: "\uCC55\uD130 6 / \uBC1C\uD45C \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: b8529be078b2eb141a563181479058e3, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31\uC52C\uC73C\uB85C"
+    Target: {fileID: -2851506481998045778}
+  EditorPosition: {x: 1199, y: 108}
+--- !u!114 &-1663582629953134553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: straw_minyong
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: straw_minyong
+  DisplayName: "\uCC55\uD130 3 / \uBBFC\uC6A9\uC5D0\uAC8C \uBE68\uB300 \uC8FC\uAE30"
+  Video: {fileID: 32900000, guid: 788de15c4dee4de40aa02968d651735d, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: -9005362850646471478}
+  EditorPosition: {x: 44, y: 126}
+--- !u!114 &-1449455607063148475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: presentation_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: presentation_fail
+  DisplayName: "\uCC55\uD130 6 / \uBC1C\uD45C \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: b8529be078b2eb141a563181479058e3, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31\uC52C\uC73C\uB85C"
+    Target: {fileID: -1101207651364986788}
+  EditorPosition: {x: 1199, y: 108}
+--- !u!114 &-1390719903912571543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_avoid
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_avoid
+  DisplayName: "\uCC55\uD130 5 / \uBBFC\uC6A9\uC744 \uC9C0\uB098\uCE5C\uB2E4"
+  Video: {fileID: 32900000, guid: f9eaa36a68cab754eab6901c24d11e9c, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: -6061458504926297218}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 5590990389040323524}
+  - Key: thought_success
+    Target: {fileID: -6061458504926297218}
+  - Key: thought_failure
+    Target: {fileID: 5590990389040323524}
+  EditorPosition: {x: 726, y: 0}
+--- !u!114 &-1101207651364986788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_scene
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_scene
+  DisplayName: "\uCC55\uD130 7 / \uAC00\uC740\uC5D0\uAC8C \uACE0\uBC31"
+  Video: {fileID: 32900000, guid: 00ba07e10566c1b40b53147c7efbd329, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: -4680800619193225664}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 2135535134094339047}
+  - Key: love_shout_no_mic
+    Target: {fileID: 2135535134094339047}
+  EditorPosition: {x: 1364, y: 0}
+--- !u!114 &-995487569576493922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_start
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_start
+  DisplayName: "\uCC55\uD130 5 / \uAC00\uC740\uACFC \uC0C8\uBCBD \uC0B0\uCC45"
+  Video: {fileID: 32900000, guid: 0bec46ec9b994eb4c80728258427d3d7, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBBFC\uC6A9\uC5D0\uAC8C \uC778\uC0AC\uD55C\uB2E4"
+    Target: {fileID: 7019368823797070754}
+  - Key: "\uBBFC\uC6A9\uC744 \uC9C0\uB098\uCE5C\uB2E4"
+    Target: {fileID: 6008345366044020452}
+  - Key: "\uBCF4\uB984\uB2EC\uC774\uB2E4"
+    Target: {fileID: -8371268102743302700}
+  EditorPosition: {x: 572, y: 0}
+--- !u!114 &-628851804207412617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: prologue
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: prologue
+  DisplayName: "\uD504\uB864\uB85C\uADF8 / \uB125\uC2A8\uD640 \uB3C4\uCC29\uACFC
+    \uD300 \uACB0\uC131"
+  Video: {fileID: 32900000, guid: 3d505e24fe6f69842b6991040a39f36a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC790\uAE30\uC18C\uAC1C\uB85C"
+    Target: {fileID: -5098265418566467057}
+  EditorPosition: {x: -1359, y: 24}
+--- !u!114 &-556811164755063375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: intro_shy
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: intro_shy
+  DisplayName: "\uCC55\uD130 1 / \uC870\uC2EC\uC2A4\uB7FD\uAC8C \uC790\uAE30\uC18C\uAC1C"
+  Video: {fileID: 32900000, guid: 4bfe5fe4c9ae52c47867875241f1c8dc, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC8FC\uC81C \uC815\uD558\uAE30\uB85C"
+    Target: {fileID: 6518604977248203118}
+  EditorPosition: {x: -902, y: 126}
+--- !u!114 &-483439779656672766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: intro_confident
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: intro_confident
+  DisplayName: "\uCC55\uD130 1 / \uACFC\uD558\uAC8C \uC790\uC2E0 \uC788\uB294 \uC790\uAE30\uC18C\uAC1C"
+  Video: {fileID: 32900000, guid: 7d481dc79056c344990ab2e1125ec97a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC8FC\uC81C \uC815\uD558\uAE30\uB85C"
+    Target: {fileID: 6518604977248203118}
+  EditorPosition: {x: -902, y: -126}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
+  m_Name: GeneratedJamRouteStory
+  m_EditorClassIdentifier: Assembly-CSharp::MyFirst3D.InteractiveNovel.InteractiveStory
+  Id: prologue
+  StartNode: {fileID: -4562639786143015374}
+  Nodes:
+  - {fileID: -4562639786143015374}
+  - {fileID: -8808558926516168832}
+  - {fileID: -483439779656672766}
+  - {fileID: -556811164755063375}
+  - {fileID: 6518604977248203118}
+  - {fileID: -2243401638361342067}
+  - {fileID: 434757426334997113}
+  - {fileID: 8032279516588940133}
+  - {fileID: -4100696936638720594}
+  - {fileID: 3661367568050271844}
+  - {fileID: 6917998607436005958}
+  - {fileID: 6818498455013987248}
+  - {fileID: 3852110058369455165}
+  - {fileID: -1663582629953134553}
+  - {fileID: -9005362850646471478}
+  - {fileID: 8464708957542403671}
+  - {fileID: 8005847944205759956}
+  - {fileID: -7308369001712351261}
+  - {fileID: -995487569576493922}
+  - {fileID: 7019368823797070754}
+  - {fileID: 6008345366044020452}
+  - {fileID: -8371268102743302700}
+  - {fileID: -5989444935508800306}
+  - {fileID: -5155473598707495567}
+  - {fileID: 7044232345530701269}
+  - {fileID: 7109673085749569918}
+  - {fileID: -1449455607063148475}
+  - {fileID: -1101207651364986788}
+  - {fileID: -4680800619193225664}
+  - {fileID: 2135535134094339047}
+  - {fileID: 6724274895644240683}
+  - {fileID: -7736369656570879734}
+  - {fileID: -5001755868533910146}
+  - {fileID: -4056026128277021728}
+  - {fileID: 8771910419835473283}
+--- !u!114 &434757426334997113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: topic_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: topic_fail
+  DisplayName: "\uCC55\uD130 1 / \uC774\uC0C1\uD55C \uBB38\uC7A5 \uC644\uC131"
+  Video: {fileID: 32900000, guid: d18793a2869389c439aa93fd468e24a7, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB2A6\uC740 \uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: 8032279516588940133}
+  EditorPosition: {x: -594, y: 117}
+--- !u!114 &864524731157260238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: presentation_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: presentation_success
+  DisplayName: "\uCC55\uD130 6 / \uBC1C\uD45C \uC131\uACF5"
+  Video: {fileID: 32900000, guid: 705f018e581cefc47a2a0109ea9b9eaa, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31\uC52C\uC73C\uB85C"
+    Target: {fileID: -2851506481998045778}
+  EditorPosition: {x: 1199, y: -108}
+--- !u!114 &2135535134094339047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_love_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_love_fail
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31 \uBBF8\uB2C8\uAC8C\uC784 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 692ac69963f77aa4f837a9babb7a33d3, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31 \uACB0\uACFC \uD655\uC778"
+    Target: {fileID: -7736369656570879734}
+  EditorPosition: {x: 1518, y: 108}
+--- !u!114 &2524630911954387197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_reject_hard
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_reject_hard
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31\uC774 \uCC98\uCC38\uD788 \uAC70\uC808\uB428"
+  Video: {fileID: 32900000, guid: e77f1612ce75663468d392594afc5812, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778"
+    Target: {fileID: -7046197060629588401}
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778 (\uC870\uAC74 \uC2E4\uD328)"
+    Target: {fileID: 3988427489304975767}
+  EditorPosition: {x: 1672, y: 153}
+--- !u!114 &3661367568050271844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_situation
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_situation
+  DisplayName: "\uCC55\uD130 2 / \uC0C1\uD669\uBCF4\uACE0 \uC140\uCE74 \uC804\uC1A1"
+  Video: {fileID: 32900000, guid: 180340e7639d7b34e9a341eef75ee931, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACB0\uACFC \uD655\uC778"
+    Target: {fileID: 6917998607436005958}
+  EditorPosition: {x: -264, y: 324}
+--- !u!114 &3677200602877015568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_reject_soft
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_reject_soft
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31\uC774 \uC870\uC2EC\uC2A4\uB7FD\uAC8C
+    \uAC70\uC808\uB428"
+  Video: {fileID: 32900000, guid: bc9c41ae0e58bc04a92f933cbd396505, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778"
+    Target: {fileID: -7046197060629588401}
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778 (\uC870\uAC74 \uC2E4\uD328)"
+    Target: {fileID: 3988427489304975767}
+  EditorPosition: {x: 1672, y: -9}
+--- !u!114 &3706713810857207615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_love_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_love_success
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31 \uBBF8\uB2C8\uAC8C\uC784 \uC131\uACF5"
+  Video: {fileID: 32900000, guid: 33a7b123f86da8d4495e3351024eed28, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31 \uACB0\uACFC \uD655\uC778"
+    Target: {fileID: -5802160475369837849}
+  - Key: "\uACE0\uBC31 \uACB0\uACFC \uD655\uC778 (\uC870\uAC74 \uC2E4\uD328)"
+    Target: {fileID: 3677200602877015568}
+  EditorPosition: {x: 1518, y: -108}
+--- !u!114 &3852110058369455165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: straw_gaeun
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: straw_gaeun
+  DisplayName: "\uCC55\uD130 3 / \uAC00\uC740\uC5D0\uAC8C \uBE68\uB300 \uC8FC\uAE30"
+  Video: {fileID: 32900000, guid: 2107b3f35495bd142858ff0f2d000aec, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: -9005362850646471478}
+  EditorPosition: {x: 44, y: -126}
+--- !u!114 &3988427489304975767
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1401,13 +1183,13 @@ MonoBehaviour:
   m_Name: ending_lonely
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: ending_lonely
-  DisplayName: "엔딩 / 외톨이 엔딩"
-  Video: {fileID: 0}
+  DisplayName: "\uC5D4\uB529 / \uC194\uB85C \uC5D4\uB529"
+  Video: {fileID: 32900000, guid: a9a2f67aafcfc604b89f7df145b4f5fa, type: 3}
   Type: 2
   MiniGamePrefab: {fileID: 0}
   Transitions: []
-  EditorPosition: {x: 4312, y: 198}
---- !u!114 &11400000
+  EditorPosition: {x: 1837, y: 207}
+--- !u!114 &4746074413846404155
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1417,73 +1199,440 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 0}
-  m_Name: GeneratedJamRouteStory
-  m_EditorClassIdentifier: Assembly-CSharp::MyFirst3D.InteractiveNovel.InteractiveStory
-  Id: game_start
-  StartNode: {fileID: 100000}
-  Nodes:
-  - {fileID: 100000}
-  - {fileID: 100001}
-  - {fileID: 100002}
-  - {fileID: 100003}
-  - {fileID: 100004}
-  - {fileID: 100005}
-  - {fileID: 100006}
-  - {fileID: 100007}
-  - {fileID: 100008}
-  - {fileID: 100009}
-  - {fileID: 100010}
-  - {fileID: 100011}
-  - {fileID: 100012}
-  - {fileID: 100013}
-  - {fileID: 100014}
-  - {fileID: 100015}
-  - {fileID: 100016}
-  - {fileID: 100017}
-  - {fileID: 100018}
-  - {fileID: 100019}
-  - {fileID: 100020}
-  - {fileID: 100021}
-  - {fileID: 100022}
-  - {fileID: 100023}
-  - {fileID: 100024}
-  - {fileID: 100025}
-  - {fileID: 100026}
-  - {fileID: 100027}
-  - {fileID: 100028}
-  - {fileID: 100029}
-  - {fileID: 100030}
-  - {fileID: 100031}
-  - {fileID: 100032}
-  - {fileID: 100033}
-  - {fileID: 100034}
-  - {fileID: 100035}
-  - {fileID: 100036}
-  - {fileID: 100037}
-  - {fileID: 100038}
-  - {fileID: 100039}
-  - {fileID: 100040}
-  - {fileID: 100041}
-  - {fileID: 100042}
-  - {fileID: 100043}
-  - {fileID: 100044}
-  - {fileID: 100045}
-  - {fileID: 100046}
-  - {fileID: 100047}
-  - {fileID: 100048}
-  - {fileID: 100049}
-  - {fileID: 100050}
-  - {fileID: 100051}
-  - {fileID: 100052}
-  - {fileID: 100053}
-  - {fileID: 100054}
-  - {fileID: 100055}
-  - {fileID: 100056}
-  - {fileID: 100057}
-  - {fileID: 100058}
-  - {fileID: 100059}
-  - {fileID: 100060}
-  - {fileID: 100061}
-  - {fileID: 100062}
-  - {fileID: 100063}
-  - {fileID: 100064}
+  m_Name: walk_greet
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_greet
+  DisplayName: "\uCC55\uD130 5 / \uBBFC\uC6A9\uC5D0\uAC8C \uC778\uC0AC\uD55C\uB2E4"
+  Video: {fileID: 32900000, guid: 1ba2075bba5f8834caa0fcea6dbcc3f8, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 5343469490777725404}
+  EditorPosition: {x: 726, y: -189}
+--- !u!114 &4877632658006206155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: cafe_intro
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: cafe_intro
+  DisplayName: "\uCC55\uD130 3 / \uCE74\uD398\uC640 \uBE68\uB300 \uC120\uD0DD"
+  Video: {fileID: 32900000, guid: 246d728bca6018140a5318ad4de89139, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uAC00\uC740 \uCEE4\uD53C\uC5D0 \uAF42\uB294\uB2E4"
+    Target: {fileID: 7591607801590366714}
+  - Key: "\uBBFC\uC6A9 \uCEE4\uD53C\uC5D0 \uAF42\uB294\uB2E4"
+    Target: {fileID: -1985807687918688015}
+  - Key: "\uB0B4 \uCEE4\uD53C\uC5D0\uB9CC \uAF42\uB294\uB2E4"
+    Target: {fileID: -2586915550323444735}
+  EditorPosition: {x: 1, y: -16}
+--- !u!114 &5343469490777725404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: presentation_scene
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: presentation_scene
+  DisplayName: "\uCC55\uD130 6 / \uAC8C\uC784\uC7BC \uBC1C\uD45C\uC52C"
+  Video: {fileID: 32900000, guid: ad5908aa458714649b55b52610ca3dee, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 864524731157260238}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: -1793654823245983578}
+  - Key: presentation_success
+    Target: {fileID: 864524731157260238}
+  - Key: presentation_failure
+    Target: {fileID: -1793654823245983578}
+  EditorPosition: {x: 1045, y: 0}
+--- !u!114 &5590990389040323524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_typing_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_typing_fail
+  DisplayName: "\uCC55\uD130 5 / \uC0B0\uCC45 \uBBF8\uB2C8\uAC8C\uC784 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 34c0b8c5e69d72d4dbc0da8ce54911a0, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 5343469490777725404}
+  EditorPosition: {x: 880, y: 81}
+--- !u!114 &5820891883795703403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: wolf_bad_end
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: wolf_bad_end
+  DisplayName: "\uCC55\uD130 5 / \uBCF4\uB984\uB2EC\uC774\uB2E4"
+  Video: {fileID: 32900000, guid: 3dac09ccb3ebdd34b8c5267411df6907, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 726, y: 207}
+--- !u!114 &6008345366044020452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_avoid
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_avoid
+  DisplayName: "\uCC55\uD130 5 / \uBBFC\uC6A9\uC744 \uC9C0\uB098\uCE5C\uB2E4"
+  Video: {fileID: 32900000, guid: f9eaa36a68cab754eab6901c24d11e9c, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: -5989444935508800306}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: -5155473598707495567}
+  - Key: thought_success
+    Target: {fileID: -5989444935508800306}
+  - Key: thought_failure
+    Target: {fileID: -5155473598707495567}
+  EditorPosition: {x: 726, y: 0}
+--- !u!114 &6208958024931534777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: topic_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: topic_success
+  DisplayName: "\uCC55\uD130 1 / \uCC28\uBCC4\uC810 \uC788\uB294 \uAC8C\uC784 \uC544\uC774\uB514\uC5B4
+    \uC81C\uC548"
+  Video: {fileID: 32900000, guid: 6ed4417a8a8cff748bbab4fca60a5785, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB2A6\uC740 \uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: -5107710252299813219}
+  EditorPosition: {x: -594, y: -117}
+--- !u!114 &6518604977248203118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: topic_discussion
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: topic_discussion
+  DisplayName: "\uCC55\uD130 1 / \uB514\uD39C\uC2A4 \uAC8C\uC784 \uC8FC\uC81C \uC815\uD558\uAE30"
+  Video: {fileID: 32900000, guid: d06467f812274ce4db2b65dd735e9cea, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: -2243401638361342067}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 434757426334997113}
+  - Key: success
+    Target: {fileID: -2243401638361342067}
+  - Key: failure
+    Target: {fileID: 434757426334997113}
+  EditorPosition: {x: -748, y: 0}
+--- !u!114 &6724274895644240683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: confession_reject_soft
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: confession_reject_soft
+  DisplayName: "\uCC55\uD130 7 / \uACE0\uBC31\uC774 \uC870\uC2EC\uC2A4\uB7FD\uAC8C
+    \uAC70\uC808\uB428"
+  Video: {fileID: 32900000, guid: bc9c41ae0e58bc04a92f933cbd396505, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778"
+    Target: {fileID: -4056026128277021728}
+  - Key: "\uB9C8\uC9C0\uB9C9 \uC7A5\uBA74 \uD655\uC778 (\uC870\uAC74 \uC2E4\uD328)"
+    Target: {fileID: 8771910419835473283}
+  EditorPosition: {x: 1672, y: -9}
+--- !u!114 &6818498455013987248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: cafe_intro
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: cafe_intro
+  DisplayName: "\uCC55\uD130 3 / \uCE74\uD398\uC640 \uBE68\uB300 \uC120\uD0DD"
+  Video: {fileID: 32900000, guid: 246d728bca6018140a5318ad4de89139, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uAC00\uC740 \uCEE4\uD53C\uC5D0 \uAF42\uB294\uB2E4"
+    Target: {fileID: 3852110058369455165}
+  - Key: "\uBBFC\uC6A9 \uCEE4\uD53C\uC5D0 \uAF42\uB294\uB2E4"
+    Target: {fileID: -1663582629953134553}
+  - Key: "\uB0B4 \uCEE4\uD53C\uC5D0\uB9CC \uAF42\uB294\uB2E4"
+    Target: {fileID: -9005362850646471478}
+  EditorPosition: {x: -110, y: 0}
+--- !u!114 &6917998607436005958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_situation_fail
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_situation_fail
+  DisplayName: "\uCC55\uD130 2 / \uC0C1\uD669\uBCF4\uACE0 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 2bd6f7f721533ac4f8efce46b7742c60, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uCE74\uD398\uB85C"
+    Target: {fileID: 6818498455013987248}
+  EditorPosition: {x: -110, y: 324}
+--- !u!114 &7019368823797070754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: walk_greet
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: walk_greet
+  DisplayName: "\uCC55\uD130 5 / \uBBFC\uC6A9\uC5D0\uAC8C \uC778\uC0AC\uD55C\uB2E4"
+  Video: {fileID: 32900000, guid: 1ba2075bba5f8834caa0fcea6dbcc3f8, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 7044232345530701269}
+  EditorPosition: {x: 726, y: -189}
+--- !u!114 &7044232345530701269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: presentation_scene
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: presentation_scene
+  DisplayName: "\uCC55\uD130 6 / \uAC8C\uC784\uC7BC \uBC1C\uD45C\uC52C"
+  Video: {fileID: 32900000, guid: ad5908aa458714649b55b52610ca3dee, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 7109673085749569918}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: -1449455607063148475}
+  - Key: presentation_success
+    Target: {fileID: 7109673085749569918}
+  - Key: presentation_failure
+    Target: {fileID: -1449455607063148475}
+  EditorPosition: {x: 1045, y: 0}
+--- !u!114 &7109673085749569918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: presentation_success
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: presentation_success
+  DisplayName: "\uCC55\uD130 6 / \uBC1C\uD45C \uC131\uACF5"
+  Video: {fileID: 32900000, guid: 705f018e581cefc47a2a0109ea9b9eaa, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uACE0\uBC31\uC52C\uC73C\uB85C"
+    Target: {fileID: -1101207651364986788}
+  EditorPosition: {x: 1199, y: -108}
+--- !u!114 &7591607801590366714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: straw_gaeun
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: straw_gaeun
+  DisplayName: "\uCC55\uD130 3 / \uAC00\uC740\uC5D0\uAC8C \uBE68\uB300 \uC8FC\uAE30"
+  Video: {fileID: 32900000, guid: 2107b3f35495bd142858ff0f2d000aec, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC0C8\uBCBD \uC5F0\uB77D\uC73C\uB85C"
+    Target: {fileID: -2586915550323444735}
+  EditorPosition: {x: 44, y: -126}
+--- !u!114 &8005847944205759956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter4_gaeun_bad
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter4_gaeun_bad
+  DisplayName: "\uCC55\uD130 4 / \uAC00\uC740 \uC120\uD1A1 \uC2E4\uD328"
+  Video: {fileID: 32900000, guid: 56e7a4ac9d2ef794f9d1ffd6b2afbd3a, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uBC1C\uD45C \uC900\uBE44\uB85C"
+    Target: {fileID: 7044232345530701269}
+  EditorPosition: {x: 539, y: -270}
+--- !u!114 &8032279516588940133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter2_message
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter2_message
+  DisplayName: "\uCC55\uD130 2 / \uB2A6\uC740 \uC0C8\uBCBD\uC758 \uC5F0\uB77D"
+  Video: {fileID: 32900000, guid: 22d74e64121d99a40b8853f9746c6c7d, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: 6818498455013987248}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 6818498455013987248}
+  - Key: chapter2_ignore_failure
+    Target: {fileID: -4100696936638720594}
+  - Key: chapter2_selfie_failure
+    Target: {fileID: 3661367568050271844}
+  - Key: favorite_game_failure
+    Target: {fileID: 6818498455013987248}
+  - Key: favorite_game_success
+    Target: {fileID: 6818498455013987248}
+  EditorPosition: {x: -418, y: 0}
+--- !u!114 &8464708957542403671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: chapter4_gaeun_text
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter4_gaeun_text
+  DisplayName: "\uCC55\uD130 4 / \uAC00\uC740\uC5D0\uAC8C \uC120\uD1A1 LLM \uBBF8\uB2C8\uAC8C\uC784"
+  Video: {fileID: 32900000, guid: 5207144f4edc7a74c957e8b97d4eca1d, type: 3}
+  Type: 0
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "\uC131\uACF5"
+    Target: {fileID: -995487569576493922}
+  - Key: "\uC2E4\uD328"
+    Target: {fileID: 8005847944205759956}
+  - Key: chat_success
+    Target: {fileID: -995487569576493922}
+  - Key: chat_failure
+    Target: {fileID: 8005847944205759956}
+  EditorPosition: {x: 385, y: -162}
+--- !u!114 &8771910419835473283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ending_lonely
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: ending_lonely
+  DisplayName: "\uC5D4\uB529 / \uC194\uB85C \uC5D4\uB529"
+  Video: {fileID: 32900000, guid: a9a2f67aafcfc604b89f7df145b4f5fa, type: 3}
+  Type: 2
+  MiniGamePrefab: {fileID: 0}
+  Transitions: []
+  EditorPosition: {x: 1837, y: 207}
