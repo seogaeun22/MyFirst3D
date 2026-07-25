@@ -43,6 +43,10 @@ namespace MyFirst3D.InteractiveNovel
         [Header("Mini Game")]
         [SerializeField] private Transform miniGameContainer;
 
+        [Header("Save/Load")]
+        [SerializeField] private Button saveButton;
+        [SerializeField] private Button loadButton;
+
         public StoryNode CurrentNode { get; private set; }
         public bool HasSave => story != null && PlayerPrefs.HasKey(SaveKey);
         public event Action<StoryNode> NodeStarted;
@@ -797,10 +801,12 @@ namespace MyFirst3D.InteractiveNovel
             fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var saveButton = CreateRuntimeButton(controls.transform, "저장", new Vector2(140f, 52f));
+            if (saveButton == null)
+                saveButton = CreateRuntimeButton(controls.transform, "저장", new Vector2(140f, 52f));
             saveButton.onClick.AddListener(Save);
 
-            var loadButton = CreateRuntimeButton(controls.transform, "불러오기", new Vector2(160f, 52f));
+            if (loadButton == null)
+                loadButton = CreateRuntimeButton(controls.transform, "불러오기", new Vector2(160f, 52f));
             loadButton.onClick.AddListener(Load);
         }
 
