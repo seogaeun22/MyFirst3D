@@ -210,24 +210,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            if (HasMiniGameSlot(scene) &&
+                !_completedMiniGameSceneIds.Contains(scene.id))
+            {
+                var requested = RequestMiniGame(scene.miniGame.kind);
+                Debug.Assert(requested, $"{scene.id}: 미니게임 시작 이벤트가 연결되지 않았습니다.");
+                return;
+            }
+
             if (overVideoFrame)
             {
                 if (IsEnding(scene))
                 {
                     AddEndingReturnButton(scene);
-                    return;
-                }
-
-                if (HasMiniGameSlot(scene))
-                {
-                    if (!_completedMiniGameSceneIds.Contains(scene.id) &&
-                        RequestMiniGame(scene.miniGame.kind))
-                    {
-                        return;
-                    }
-
-                    AddMiniGameSlot(scene);
-                    AddChoiceList(scene, true);
                     return;
                 }
 
@@ -269,7 +264,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             AddRouteNotice();
-            AddMiniGameSlot(scene);
             AddChoiceList(scene);
         }
 
@@ -472,7 +466,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void AddChoiceList(VisualNovelRouteScene scene, bool buttonsOnly = false)
         {
-            var choiceStartY = HasMiniGameSlot(scene) ? -22f : ChoiceStartY;
             if (!buttonsOnly)
             {
                 var heading = WordSentenceClickUi.AddText(
@@ -484,16 +477,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     DarkText,
                     FontStyle.Bold);
                 heading.resizeTextForBestFit = false;
-                WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, choiceStartY + 54f));
+                WordSentenceClickUi.Center(heading.rectTransform, new Vector2(520f, 48f), new Vector2(0f, ChoiceStartY + 54f));
             }
 
             if (scene.choices == null || scene.choices.Length == 0)
             {
-                if (HasMiniGameSlot(scene))
-                {
-                    return;
-                }
-
                 AddRouteButton("Main Return Button", "메인화면으로", new Vector2(0f, 0f), MainPink, ReturnToTitle);
                 return;
             }
@@ -510,7 +498,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 AddRouteButton(
                     "Choice " + (choiceIndex + 1),
                     BuildChoiceLabel(choiceIndex, choice),
-                    new Vector2(0f, choiceStartY - (choiceIndex + 1) * ChoiceGap),
+                    new Vector2(0f, ChoiceStartY - (choiceIndex + 1) * ChoiceGap),
                     PickChoiceColor(choiceIndex),
                     () => Choose(choice));
             }
@@ -519,68 +507,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static string BuildChoiceLabel(int choiceIndex, VisualNovelRouteChoice choice)
         {
             return $"{choiceIndex + 1}. {choice.label}";
-        }
-
-        private void AddMiniGameSlot(VisualNovelRouteScene scene)
-        {
-            if (!HasMiniGameSlot(scene))
-            {
-                return;
-            }
-
-            var slot = scene.miniGame;
-            var shadow = WordSentenceClickUi.AddRoundedPanel("Route Mini Game Slot Shadow", _root, new Color(0.79f, 0.09f, 0.33f, 0.1f));
-            WordSentenceClickUi.Center(shadow.rectTransform, new Vector2(880f, 148f), new Vector2(0f, 106f));
-
-            var panel = WordSentenceClickUi.AddRoundedPanel("Route Mini Game Slot", _root, Surface);
-            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(872f, 142f), new Vector2(0f, 116f));
-            var outline = panel.gameObject.AddComponent<Outline>();
-            outline.effectColor = BorderColor;
-            outline.effectDistance = new Vector2(2f, -2f);
-
-            var accent = WordSentenceClickUi.AddPillPanel("Route Mini Game Slot Accent", panel.rectTransform, MainPink);
-            WordSentenceClickUi.Center(accent.rectTransform, new Vector2(12f, 98f), new Vector2(-408f, 0f));
-
-            var title = WordSentenceClickUi.AddText(
-                "Route Mini Game Slot Title",
-                panel.rectTransform,
-                string.IsNullOrWhiteSpace(slot.title) ? "예시 미니게임" : slot.title,
-                30,
-                TextAnchor.MiddleLeft,
-                DarkText,
-                FontStyle.Bold);
-            title.resizeTextForBestFit = false;
-            WordSentenceClickUi.Stretch(title.rectTransform, 40f, 270f, 20f, 72f);
-
-            var description = WordSentenceClickUi.AddText(
-                "Route Mini Game Slot Description",
-                panel.rectTransform,
-                string.IsNullOrWhiteSpace(slot.description) ? "분기 사이에 끼워 넣을 수 있는 미니게임 칸" : slot.description,
-                21,
-                TextAnchor.MiddleLeft,
-                SoftText);
-            WordSentenceClickUi.UseLightFont(description);
-            description.resizeTextForBestFit = false;
-            WordSentenceClickUi.Stretch(description.rectTransform, 40f, 270f, 72f, 20f);
-
-            var buttonImage = WordSentenceClickUi.AddPillPanel("Route Mini Game Slot Button", panel.rectTransform, AccentPink);
-            var button = buttonImage.rectTransform;
-            WordSentenceClickUi.Center(button, new Vector2(220f, 62f), new Vector2(294f, 0f));
-            var buttonText = WordSentenceClickUi.AddText(
-                "Route Mini Game Slot Button Text",
-                button,
-                string.IsNullOrWhiteSpace(slot.buttonLabel) ? "미니게임 시작" : slot.buttonLabel,
-                23,
-                TextAnchor.MiddleCenter,
-                Color.white,
-                FontStyle.Bold);
-            buttonText.resizeTextForBestFit = true;
-            buttonText.resizeTextMinSize = 15;
-            buttonText.resizeTextMaxSize = 23;
-            WordSentenceClickUi.Stretch(buttonText.rectTransform, 18f, 18f, 6f, 6f);
-
-            WordSentenceClickUi.AddPressFeedback(button);
-            AddClick(button, () => RequestMiniGame(slot.kind));
         }
 
         private static bool HasMiniGameSlot(VisualNovelRouteScene scene)
@@ -1437,9 +1363,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public int failureMinyongAffectionDelta;
         public string successTargetId;
         public string failureTargetId;
-        public string title;
-        public string description;
-        public string buttonLabel;
         public VisualNovelRouteResultTarget[] resultTargets;
 
         public int GetSuccessGaeunAffectionDelta()
