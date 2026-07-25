@@ -404,6 +404,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            _skippingSceneVideo = false;
             _sceneVideoSceneId = null;
             RemoveSceneVideoControls();
             StopSceneVideoPlayerKeepingFrame();
@@ -1291,54 +1292,32 @@ namespace MyFirst3D.WordSentenceClickPrototype
             HideEscapeMenu();
             _skippingSceneVideo = true;
             var source = _sceneVideoPlayer;
-            source.Pause();
-            source.loopPointReached -= HandleSceneVideoEnded;
-            source.seekCompleted += HandleSkipSeekCompleted;
 
             if (_sceneVideoStatusText != null)
             {
                 _sceneVideoStatusText.text = "마지막 장면으로 이동 중...";
             }
 
-            if (source.frameCount > 0)
-            {
-                var lastFrame = source.frameCount - 1UL;
-                source.frame = lastFrame > (ulong)long.MaxValue ? long.MaxValue : (long)lastFrame;
-                return;
-            }
-
-            if (source.length > 0d && !double.IsInfinity(source.length))
+            if (source.canSetTime &&
+                source.length > 0d &&
+                !double.IsInfinity(source.length))
             {
                 var frameDuration = source.frameRate > 0f ? 1d / source.frameRate : 0.05d;
-                source.time = Math.Max(0d, source.length - frameDuration);
+                source.time = Math.Max(0d, source.length - Math.Max(0.1d, frameDuration * 2d));
+                source.Play();
                 return;
             }
 
-            source.seekCompleted -= HandleSkipSeekCompleted;
+            if (source.frameCount > 1)
+            {
+                var lastFrame = source.frameCount - 2UL;
+                source.frame = lastFrame > (ulong)long.MaxValue ? long.MaxValue : (long)lastFrame;
+                source.Play();
+                return;
+            }
+
             _skippingSceneVideo = false;
             CompleteSceneVideo();
-        }
-
-        private void HandleSkipSeekCompleted(VideoPlayer source)
-        {
-            source.seekCompleted -= HandleSkipSeekCompleted;
-            if (source != _sceneVideoPlayer)
-            {
-                return;
-            }
-
-            source.Pause();
-            StartCoroutine(CompleteSkippedSceneAfterFrameRendered(source));
-        }
-
-        private IEnumerator CompleteSkippedSceneAfterFrameRendered(VideoPlayer source)
-        {
-            yield return new WaitForEndOfFrame();
-            if (source == _sceneVideoPlayer)
-            {
-                _skippingSceneVideo = false;
-                CompleteSceneVideo();
-            }
         }
 
         private void HideEscapeMenu()
@@ -1534,7 +1513,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
                 _sceneVideoPlayer.loopPointReached -= HandleSceneVideoEnded;
-                _sceneVideoPlayer.seekCompleted -= HandleSkipSeekCompleted;
                 _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
                 if (_sceneVideoPlayer.isPlaying)
                 {
@@ -1577,7 +1555,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
             _sceneVideoPlayer.loopPointReached -= HandleSceneVideoEnded;
-            _sceneVideoPlayer.seekCompleted -= HandleSkipSeekCompleted;
             _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
             Destroy(_sceneVideoPlayer.gameObject);
             _sceneVideoPlayer = null;
