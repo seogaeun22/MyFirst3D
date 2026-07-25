@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Text;
+using MyFirst3D.InteractiveNovel.Voice;
 using UnityEngine;
 using UnityEngine.UI;
 using SharedMiniGameUi = MyFirst3D.CardPresentation.CardPresentationMiniGameUi;
@@ -12,12 +14,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
     {
         private const float RecordSeconds = 3f;
         private const int SampleRate = 44100;
-        private const int ClipSeconds = 4;
+        private const int ClipSeconds = 6;
         private const int SampleWindow = 1024;
         private const float MinimumDbfs = -60f;
-        private const float TargetDb = 75f;
-        private const float GoodDb = 82f;
-        private const float ExplosionDb = 92f;
+        private const float RequiredGameDb = 100f;
+        private const float TargetWordSimilarityThreshold = 0.5f;
+        private const float PhraseDecibelPaddingSeconds = 0.18f;
+        private const string DefaultTargetPhrase = "좋아해";
+        private const float TargetDb = RequiredGameDb;
+        private const float GoodDb = RequiredGameDb;
+        private const float ExplosionDb = RequiredGameDb;
+
+        [SerializeField] private string targetPhrase = DefaultTargetPhrase;
+
         private readonly float[] _sampleBuffer = new float[SampleWindow];
 
         private RectTransform _root;
@@ -43,6 +52,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _recording;
         private bool _finished;
         private MiniGameSoundEffects _soundEffects;
+        private LocalSpeechToTextRecognizer _speechToText;
+        private VoiceApiClient _voiceApiClient;
+        private readonly VoiceScoreRequest _targetSimilarityRequest = new VoiceScoreRequest
+        {
+            SceneId = "love_shout_target_phrase",
+            SpeakerName = "Player",
+            TargetName = DefaultTargetPhrase
+        };
 
         public event Action<string> Completed;
 
@@ -53,6 +70,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             BuildUi();
             ResetRound();
             _soundEffects = MiniGameSoundEffects.CreateCute(gameObject);
+            _speechToText = GetComponent<LocalSpeechToTextRecognizer>() ?? gameObject.AddComponent<LocalSpeechToTextRecognizer>();
+            _speechToText.ConfigureInitialPrompt(GetTargetPhrase());
+            _voiceApiClient = GetComponent<VoiceApiClient>() ?? gameObject.AddComponent<VoiceApiClient>();
             _soundEffects.PlayStart();
             _running = true;
             StartCoroutine(StartMicrophoneRoutine());
@@ -126,7 +146,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _recording = true;
-            _statusText.text = "\ud06c\uac8c \uc678\uce58\uc138\uc694!";
+            _statusText.text = "지금 외쳐!  " + GetTargetPhrase() + "!!";
             UpdateHud();
         }
 
@@ -193,7 +213,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var title = SharedMiniGameUi.AddLogoText(
                 "Game Title",
                 header.transform,
-                "\uc0ac\ub791\ud574!!",
+                GetTargetPhrase() + "!!",
                 96,
                 TextAnchor.MiddleCenter);
             SharedMiniGameUi.Anchor(
@@ -339,7 +359,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var hint = SharedMiniGameUi.AddText(
                 "Hint",
                 board.transform,
-                "3\ucd08 \ub3d9\uc548 Windows \uae30\ubcf8 \ub9c8\uc774\ud06c\uc5d0 \ub300\uace0 \uc678\uccd0.  \ubaa9\ud45c 75 dB",
+                "3초 동안 Windows 기본 마이크에 대고 \"" + GetTargetPhrase() + "\"를 크게 외쳐.  목표 " + RequiredGameDb.ToString("0") + " dB",
                 22,
                 TextAnchor.MiddleCenter,
                 SharedMiniGameUi.Muted);
@@ -507,18 +527,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _recording = false;
             _finished = true;
-            StopMicrophone();
-
-            var affection = Mathf.RoundToInt(_maxGameDb);
-            var succeeded = _maxGameDb >= TargetDb;
-            if (succeeded)
-            {
-                _soundEffects?.PlaySuccess();
-            }
-            else
-            {
-                _soundEffects?.PlayMistake();
-            }
+            var recording = CaptureMicrophoneRecording();
 
             _statusText.text = "\uce21\uc815 \uc644\ub8cc";
             _countdownText.text = "0.0";
@@ -527,12 +536,117 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var rank = GetShoutRank(_maxGameDb);
             _resultPanel.SetActive(true);
             _resultText.text =
-                (succeeded ? rank : "\uc2e4\ud328") + "\n\n" +
+                rank + "\n\n" +
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\n" +
                 _maxGameDb.ToString("0.0") + " dB\n\n" +
-                "\ubc18\uc751 \uae30\ub85d \uc644\ub8cc";
+                "말한 단어 확인 중...";
 
-            _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_" + affection));
+            if (recording == null || _speechToText == null)
+            {
+                CompleteWithSpeechFailure("녹음 데이터를 읽지 못했어.");
+                return;
+            }
+
+            _statusText.text = "말한 단어 확인 중...";
+            StartCoroutine(TranscribeAndComplete(recording));
+        }
+
+        private IEnumerator TranscribeAndComplete(VoiceRecorder.RecordedVoice recording)
+        {
+            VoiceTranscriptionResult transcription = null;
+            string transcriptionError = null;
+
+            yield return _speechToText.TranscribeRecording(
+                recording,
+                result => transcription = result,
+                error => transcriptionError = error);
+
+            if (!string.IsNullOrWhiteSpace(transcriptionError))
+            {
+                CompleteWithSpeechFailure(transcriptionError);
+                yield break;
+            }
+
+            var transcript = transcription?.transcript?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(transcript))
+            {
+                CompleteWithSpeechFailure("STT가 문장을 인식하지 못했어.");
+                yield break;
+            }
+
+            _statusText.text = "LLM으로 단어 유사도 확인 중...";
+            _resultText.text =
+                "들은 말\n" +
+                transcript + "\n\n" +
+                "목표 단어와의 유사도 확인 중...";
+
+            VoiceScoreResult scoreResult = null;
+            string scoreError = null;
+            yield return _voiceApiClient.ScoreTranscript(
+                transcript,
+                BuildTargetSimilarityRequest(GetTargetPhrase()),
+                result => scoreResult = result,
+                error => scoreError = error);
+
+            if (!string.IsNullOrWhiteSpace(scoreError))
+            {
+                CompleteWithSpeechFailure("LLM 유사도 확인 실패: " + scoreError);
+                yield break;
+            }
+
+            var llmSimilarity = NormalizeSimilarityScore(scoreResult?.score ?? 0f);
+            if (llmSimilarity < TargetWordSimilarityThreshold)
+            {
+                _soundEffects?.PlayMistake();
+                _statusText.text = "단어가 달라.";
+                _resultText.text =
+                    "들은 말: " + transcript + "\n" +
+                    "목표 단어: " + GetTargetPhrase() + "\n" +
+                    "LLM 유사도 " + Mathf.RoundToInt(llmSimilarity * 100f) + "%\n\n" +
+                    "더 정확히 \"" + GetTargetPhrase() + "\"라고 외쳐줘.";
+                _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_word_mismatch"));
+                yield break;
+            }
+
+            var targetSegment = FindBestTargetSegment(transcription, GetTargetPhrase(), recording);
+            var targetDb = CalculatePeakGameDb(recording, targetSegment.StartSeconds, targetSegment.EndSeconds);
+            var targetRank = GetShoutRank(targetDb);
+            if (targetDb < RequiredGameDb)
+            {
+                _soundEffects?.PlayMistake();
+                _statusText.text = "소리가 작아.";
+                _resultText.text =
+                    "들은 말: " + transcript + "\n" +
+                    "LLM 유사도 " + Mathf.RoundToInt(llmSimilarity * 100f) + "%\n\n" +
+                    "인식 구간: " + targetSegment.Text + "\n" +
+                    "구간 최고 데시벨\n" +
+                    targetDb.ToString("0.0") + " dB\n\n" +
+                    "\"" + GetTargetPhrase() + "\" 부분을 더 크게 외쳐줘.";
+                _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_loudness_failed"));
+                yield break;
+            }
+
+            _soundEffects?.PlaySuccess();
+            _statusText.text = "성공!";
+            _resultText.text =
+                targetRank + "\n\n" +
+                "들은 말: " + transcript + "\n" +
+                "LLM 유사도 " + Mathf.RoundToInt(llmSimilarity * 100f) + "%\n\n" +
+                "인식 구간 최고 데시벨\n" +
+                targetDb.ToString("0.0") + " dB";
+            _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_" + Mathf.RoundToInt(targetDb)));
+        }
+
+        private void CompleteWithSpeechFailure(string message)
+        {
+            _soundEffects?.PlayMistake();
+            _statusText.text = "음성 인식 실패";
+            _resultPanel.SetActive(true);
+            _resultText.text =
+                "음성 인식 실패\n\n" +
+                message + "\n\n" +
+                "다시 \"" + GetTargetPhrase() + "\"를 크게 외쳐줘.";
+            _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_stt_failed"));
         }
 
         private void FailWithoutMicrophone(string message)
@@ -592,6 +706,283 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             return SharedMiniGameUi.Muted;
+        }
+
+        private VoiceRecorder.RecordedVoice CaptureMicrophoneRecording()
+        {
+            if (_microphoneClip == null)
+            {
+                return null;
+            }
+
+            var samplesPerChannel = Microphone.GetPosition(null);
+            Microphone.End(null);
+
+            if (samplesPerChannel <= 0)
+            {
+                samplesPerChannel = Mathf.Min(_microphoneClip.samples, Mathf.CeilToInt(RecordSeconds * SampleRate));
+            }
+
+            var recording = new VoiceRecorder.RecordedVoice
+            {
+                Clip = _microphoneClip,
+                SamplesPerChannel = samplesPerChannel
+            };
+            _microphoneClip = null;
+            return recording;
+        }
+
+        private string GetTargetPhrase()
+        {
+            return string.IsNullOrWhiteSpace(targetPhrase) ? DefaultTargetPhrase : targetPhrase.Trim();
+        }
+
+        private VoiceScoreRequest BuildTargetSimilarityRequest(string target)
+        {
+            _targetSimilarityRequest.TargetName = target;
+            _targetSimilarityRequest.Situation =
+                "A player shouted a Korean phrase into a microphone for a short love confession mini game.";
+            _targetSimilarityRequest.ScoreGuide =
+                "Score how similar the transcript is to the target phrase \"" + target + "\". " +
+                "Use the normal numeric score from 0.0 to 10.0. " +
+                "10.0 means the transcript clearly contains the exact phrase or a natural close variant such as polite speech. " +
+                "5.0 means it is plausibly similar in meaning or pronunciation. " +
+                "Below 5.0 means it should fail.";
+            return _targetSimilarityRequest;
+        }
+
+        private static float NormalizeSimilarityScore(float score)
+        {
+            if (float.IsNaN(score) || float.IsInfinity(score))
+            {
+                return 0f;
+            }
+
+            if (score > 10f)
+            {
+                return Mathf.Clamp01(score / 100f);
+            }
+
+            if (score > 1f)
+            {
+                return Mathf.Clamp01(score / 10f);
+            }
+
+            return Mathf.Clamp01(score);
+        }
+
+        private static TargetSpeechSegment FindBestTargetSegment(
+            VoiceTranscriptionResult transcription,
+            string target,
+            VoiceRecorder.RecordedVoice recording)
+        {
+            var fullDuration = GetRecordingDurationSeconds(recording);
+            var fallback = new TargetSpeechSegment
+            {
+                Text = transcription?.transcript?.Trim() ?? string.Empty,
+                StartSeconds = 0f,
+                EndSeconds = fullDuration
+            };
+
+            var segments = transcription?.segments;
+            if (segments == null || segments.Length == 0)
+            {
+                return fallback;
+            }
+
+            var bestScore = -1f;
+            var best = fallback;
+            for (var i = 0; i < segments.Length; i++)
+            {
+                var segment = segments[i];
+                if (segment == null || string.IsNullOrWhiteSpace(segment.text))
+                {
+                    continue;
+                }
+
+                var score = CalculateBestSimilarity(NormalizeSpeechText(segment.text), NormalizeSpeechText(target));
+                if (score <= bestScore)
+                {
+                    continue;
+                }
+
+                bestScore = score;
+                best = new TargetSpeechSegment
+                {
+                    Text = segment.text.Trim(),
+                    StartSeconds = Mathf.Max(0f, segment.startSeconds - PhraseDecibelPaddingSeconds),
+                    EndSeconds = Mathf.Min(fullDuration, segment.endSeconds + PhraseDecibelPaddingSeconds)
+                };
+            }
+
+            return best;
+        }
+
+        private static float CalculatePeakGameDb(
+            VoiceRecorder.RecordedVoice recording,
+            float startSeconds,
+            float endSeconds)
+        {
+            var clip = recording?.Clip;
+            if (clip == null)
+            {
+                return 0f;
+            }
+
+            var channels = Mathf.Max(1, clip.channels);
+            var samplesPerChannel = Mathf.Clamp(recording.SamplesPerChannel, 0, clip.samples);
+            if (samplesPerChannel <= 0)
+            {
+                return 0f;
+            }
+
+            var startFrame = Mathf.Clamp(Mathf.FloorToInt(Mathf.Max(0f, startSeconds) * clip.frequency), 0, samplesPerChannel - 1);
+            var endFrame = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(startSeconds, endSeconds) * clip.frequency), startFrame + 1, samplesPerChannel);
+            var frameCount = Mathf.Max(1, endFrame - startFrame);
+            var sampleCount = frameCount * channels;
+            var samples = new float[sampleCount];
+            clip.GetData(samples, startFrame);
+
+            var windowFrames = Mathf.Min(SampleWindow, frameCount);
+            var stepFrames = Mathf.Max(1, windowFrames / 2);
+            var peakDb = 0f;
+            for (var frameStart = 0; frameStart < frameCount; frameStart += stepFrames)
+            {
+                var frameEnd = Mathf.Min(frameCount, frameStart + windowFrames);
+                var windowSampleCount = Mathf.Max(1, (frameEnd - frameStart) * channels);
+                var sum = 0f;
+                for (var frame = frameStart; frame < frameEnd; frame++)
+                {
+                    var sampleOffset = frame * channels;
+                    for (var channel = 0; channel < channels; channel++)
+                    {
+                        var sample = samples[sampleOffset + channel];
+                        sum += sample * sample;
+                    }
+                }
+
+                var rms = Mathf.Sqrt(sum / windowSampleCount);
+                var dbfs = rms > 0.00001f ? 20f * Mathf.Log10(rms) : MinimumDbfs;
+                peakDb = Mathf.Max(peakDb, ConvertToGameDecibels(dbfs));
+            }
+
+            return peakDb;
+        }
+
+        private static float GetRecordingDurationSeconds(VoiceRecorder.RecordedVoice recording)
+        {
+            var clip = recording?.Clip;
+            if (clip == null || clip.frequency <= 0)
+            {
+                return RecordSeconds;
+            }
+
+            var samplesPerChannel = Mathf.Clamp(recording.SamplesPerChannel, 0, clip.samples);
+            return samplesPerChannel > 0 ? (float)samplesPerChannel / clip.frequency : clip.length;
+        }
+
+        private static bool IsTargetPhraseMatch(string transcript, string target, out float similarity)
+        {
+            var normalizedTranscript = NormalizeSpeechText(transcript);
+            var normalizedTarget = NormalizeSpeechText(target);
+            similarity = CalculateBestSimilarity(normalizedTranscript, normalizedTarget);
+
+            return !string.IsNullOrEmpty(normalizedTarget) &&
+                   !string.IsNullOrEmpty(normalizedTranscript) &&
+                   similarity >= TargetWordSimilarityThreshold;
+        }
+
+        private static float CalculateBestSimilarity(string transcript, string target)
+        {
+            if (string.IsNullOrEmpty(transcript) || string.IsNullOrEmpty(target))
+            {
+                return 0f;
+            }
+
+            if (transcript.Contains(target))
+            {
+                return 1f;
+            }
+
+            if (transcript.Length <= target.Length)
+            {
+                return CalculateSimilarity(transcript, target);
+            }
+
+            var best = 0f;
+            for (var i = 0; i <= transcript.Length - target.Length; i++)
+            {
+                best = Mathf.Max(best, CalculateSimilarity(transcript.Substring(i, target.Length), target));
+            }
+
+            return best;
+        }
+
+        private static float CalculateSimilarity(string left, string right)
+        {
+            var maxLength = Mathf.Max(left.Length, right.Length);
+            if (maxLength == 0)
+            {
+                return 1f;
+            }
+
+            return 1f - (float)CalculateEditDistance(left, right) / maxLength;
+        }
+
+        private static int CalculateEditDistance(string left, string right)
+        {
+            var previous = new int[right.Length + 1];
+            var current = new int[right.Length + 1];
+
+            for (var j = 0; j <= right.Length; j++)
+            {
+                previous[j] = j;
+            }
+
+            for (var i = 1; i <= left.Length; i++)
+            {
+                current[0] = i;
+                for (var j = 1; j <= right.Length; j++)
+                {
+                    var cost = left[i - 1] == right[j - 1] ? 0 : 1;
+                    current[j] = Mathf.Min(
+                        Mathf.Min(current[j - 1] + 1, previous[j] + 1),
+                        previous[j - 1] + cost);
+                }
+
+                var temp = previous;
+                previous = current;
+                current = temp;
+            }
+
+            return previous[right.Length];
+        }
+
+        private static string NormalizeSpeechText(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            var builder = new StringBuilder(value.Length);
+            for (var i = 0; i < value.Length; i++)
+            {
+                var c = value[i];
+                if (char.IsLetterOrDigit(c))
+                {
+                    builder.Append(char.ToLowerInvariant(c));
+                }
+            }
+
+            return builder.ToString();
+        }
+
+        private struct TargetSpeechSegment
+        {
+            public string Text;
+            public float StartSeconds;
+            public float EndSeconds;
         }
 
         private void StopMicrophone()

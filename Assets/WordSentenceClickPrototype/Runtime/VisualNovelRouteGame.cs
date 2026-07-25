@@ -24,11 +24,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float FlowNodeWidth = 320f;
         private const float FlowNodeHeight = 96f;
         private const float FlowViewportWidth = 1640f;
-        private const float FlowViewportHeight = 920f;
-        private const float FlowContentMinWidth = 3600f;
-        private const float FlowContentPadding = 360f;
-        private const float FlowHorizontalScale = 1.45f;
-        private const float FlowVerticalScale = 1.22f;
+        private const float FlowViewportHeight = 820f;
+        private const float FlowColumnGap = 440f;
+        private const float FlowColumnMergeThreshold = 160f;
+        private const float FlowRowSourceStep = 120f;
+        private const float FlowRowGap = 128f;
+        private const float FlowScrollEdgeMargin = 96f;
+        private const float FlowVerticalEdgeMargin = 36f;
+        private const float FlowConnectorStemLength = 54f;
+        private const float FlowLineThickness = 6f;
         private const int DefaultStartingAffection = 3;
 
         private static readonly Color Surface = Color.white;
@@ -876,7 +880,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 var valueText = key.Substring(lovePrefix.Length);
                 return float.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) &&
-                       value >= 45f;
+                       value >= 100f;
             }
 
             return !key.Contains("failure") &&
@@ -925,10 +929,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ClearChildren();
             BuildBackground();
             var visibleSceneIds = BuildFlowVisibleSceneIds();
+            var layout = BuildFlowLayout(visibleSceneIds);
             var viewport = AddFlowViewport();
-            var content = AddFlowContent(viewport, visibleSceneIds);
-            DrawFlowLines(content, visibleSceneIds);
-            DrawFlowNodes(content, visibleSceneIds);
+            var content = AddFlowContent(viewport, layout);
+            DrawFlowLines(content, visibleSceneIds, layout);
+            DrawFlowNodes(content, visibleSceneIds, layout);
 
             var title = WordSentenceClickUi.AddText(
                 "Flowchart Title",
@@ -961,39 +966,28 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var image = WordSentenceClickUi.AddPanel("Flowchart Viewport", _root, new Color(1f, 1f, 1f, 0f));
             image.raycastTarget = true;
             var viewport = image.rectTransform;
-            WordSentenceClickUi.Center(viewport, new Vector2(FlowViewportWidth, FlowViewportHeight), new Vector2(0f, -48f));
+            WordSentenceClickUi.Center(viewport, new Vector2(FlowViewportWidth, FlowViewportHeight), new Vector2(0f, -78f));
 
             viewport.gameObject.AddComponent<RectMask2D>();
             return viewport;
         }
 
-        private RectTransform AddFlowContent(RectTransform viewport, HashSet<string> visibleSceneIds)
+        private RectTransform AddFlowContent(RectTransform viewport, FlowLayout layout)
         {
-            var bounds = CalculateFlowBounds(visibleSceneIds);
-            var maxAbsoluteX = CalculateMaxAbsoluteFlowX(visibleSceneIds);
-            var contentWidth = Mathf.Max(
-                FlowContentMinWidth,
-                bounds.x + FlowContentPadding * 2f,
-                FlowViewportWidth + maxAbsoluteX * 2f + FlowNodeWidth + FlowContentPadding);
-            var contentHeight = Mathf.Max(FlowViewportHeight, bounds.y + 220f);
             var content = WordSentenceClickUi.AddRect("Flowchart Tree", viewport);
-            WordSentenceClickUi.Center(content, new Vector2(contentWidth, contentHeight), Vector2.zero);
+            WordSentenceClickUi.Center(content, new Vector2(layout.ContentWidth, layout.ContentHeight), Vector2.zero);
 
-            var maxHorizontalOffset = Mathf.Max(0f, (contentWidth - FlowViewportWidth) * 0.5f);
-            content.anchoredPosition = new Vector2(GetInitialFlowOffsetX(maxHorizontalOffset), 0f);
+            content.anchoredPosition = new Vector2(layout.InitialOffsetX, 0f);
 
             var pan = viewport.gameObject.AddComponent<VisualNovelFlowchartPan>();
-            pan.Configure(content, maxHorizontalOffset);
+            pan.Configure(content, layout.MinContentOffsetX, layout.MaxContentOffsetX, 0f);
             return content;
         }
 
-        private Vector2 CalculateFlowBounds(HashSet<string> visibleSceneIds)
+        private FlowLayout BuildFlowLayout(HashSet<string> visibleSceneIds)
         {
-            var minX = 0f;
-            var maxX = 0f;
-            var minY = 0f;
-            var maxY = 0f;
-            var hasAny = false;
+            var visibleScenes = new List<VisualNovelRouteScene>();
+            var columns = new List<float>();
 
             foreach (var scene in _scenario.scenes)
             {
@@ -1002,50 +996,143 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     continue;
                 }
 
-                if (!hasAny)
+                visibleScenes.Add(scene);
+                AddFlowColumn(columns, scene.flowX);
+            }
+
+            columns.Sort();
+            var layout = new FlowLayout
+            {
+                ContentWidth = FlowViewportWidth,
+                ContentHeight = FlowViewportHeight
+            };
+
+            if (visibleScenes.Count == 0 || columns.Count == 0)
+            {
+                return layout;
+            }
+
+            var rawPositions = new Dictionary<string, Vector2>();
+            var columnCenter = (columns.Count - 1) * 0.5f;
+            var minY = 0f;
+            var maxY = 0f;
+            var hasY = false;
+            for (var i = 0; i < visibleScenes.Count; i++)
+            {
+                var scene = visibleScenes[i];
+                var columnIndex = FindFlowColumnIndex(columns, scene.flowX);
+                var position = new Vector2(
+                    (columnIndex - columnCenter) * FlowColumnGap,
+                    RoundFlowRow(scene.flowY) * FlowRowGap);
+                rawPositions[scene.id] = position;
+
+                if (!hasY)
                 {
-                    var position = GetFlowPosition(scene);
-                    minX = position.x;
-                    maxX = position.x;
                     minY = position.y;
                     maxY = position.y;
-                    hasAny = true;
+                    hasY = true;
                     continue;
                 }
 
-                var flowPosition = GetFlowPosition(scene);
-                minX = Mathf.Min(minX, flowPosition.x);
-                maxX = Mathf.Max(maxX, flowPosition.x);
-                minY = Mathf.Min(minY, flowPosition.y);
-                maxY = Mathf.Max(maxY, flowPosition.y);
+                minY = Mathf.Min(minY, position.y);
+                maxY = Mathf.Max(maxY, position.y);
             }
 
-            return new Vector2(maxX - minX + FlowNodeWidth, maxY - minY + FlowNodeHeight);
+            var yCenter = (minY + maxY) * 0.5f;
+            var verticalScale = CalculateFlowVerticalFitScale(minY, maxY);
+            var minX = 0f;
+            var maxX = 0f;
+            var hasX = false;
+            foreach (var scene in visibleScenes)
+            {
+                var rawPosition = rawPositions[scene.id];
+                var position = new Vector2(rawPosition.x, (rawPosition.y - yCenter) * verticalScale);
+                layout.Positions[scene.id] = position;
+
+                if (!hasX)
+                {
+                    minX = position.x;
+                    maxX = position.x;
+                    hasX = true;
+                    continue;
+                }
+
+                minX = Mathf.Min(minX, position.x);
+                maxX = Mathf.Max(maxX, position.x);
+            }
+
+            var graphLeft = minX - FlowNodeWidth * 0.5f;
+            var graphRight = maxX + FlowNodeWidth * 0.5f;
+            var graphWidth = graphRight - graphLeft;
+            layout.ContentWidth = Mathf.Max(FlowViewportWidth, graphWidth + FlowScrollEdgeMargin * 2f);
+
+            var focusId = !string.IsNullOrWhiteSpace(_currentSceneId) ? _currentSceneId : GetStartSceneId();
+            if (graphWidth <= FlowViewportWidth - FlowScrollEdgeMargin * 2f)
+            {
+                var centeredOffset = -(graphLeft + graphRight) * 0.5f;
+                layout.MinContentOffsetX = centeredOffset;
+                layout.MaxContentOffsetX = centeredOffset;
+                layout.InitialOffsetX = centeredOffset;
+                return layout;
+            }
+
+            layout.MinContentOffsetX = FlowViewportWidth * 0.5f - FlowScrollEdgeMargin - graphRight;
+            layout.MaxContentOffsetX = -FlowViewportWidth * 0.5f + FlowScrollEdgeMargin - graphLeft;
+            layout.InitialOffsetX = layout.Positions.TryGetValue(focusId, out var focusPosition)
+                ? Mathf.Clamp(-focusPosition.x, layout.MinContentOffsetX, layout.MaxContentOffsetX)
+                : Mathf.Clamp(0f, layout.MinContentOffsetX, layout.MaxContentOffsetX);
+            return layout;
         }
 
-        private float CalculateMaxAbsoluteFlowX(HashSet<string> visibleSceneIds)
+        private static void AddFlowColumn(List<float> columns, float flowX)
         {
-            var maxAbsoluteX = 0f;
-            foreach (var scene in _scenario.scenes)
+            for (var i = 0; i < columns.Count; i++)
             {
-                if (scene != null && visibleSceneIds.Contains(scene.id))
+                if (Mathf.Abs(columns[i] - flowX) <= FlowColumnMergeThreshold)
                 {
-                    maxAbsoluteX = Mathf.Max(maxAbsoluteX, Mathf.Abs(GetFlowPosition(scene).x));
+                    return;
                 }
             }
 
-            return maxAbsoluteX;
+            columns.Add(flowX);
         }
 
-        private float GetInitialFlowOffsetX(float maxHorizontalOffset)
+        private static int FindFlowColumnIndex(List<float> columns, float flowX)
         {
-            var focusId = !string.IsNullOrWhiteSpace(_currentSceneId) ? _currentSceneId : GetStartSceneId();
-            if (!_sceneById.TryGetValue(focusId, out var focusScene))
+            for (var i = 0; i < columns.Count; i++)
             {
-                return 0f;
+                if (Mathf.Abs(columns[i] - flowX) <= FlowColumnMergeThreshold)
+                {
+                    return i;
+                }
             }
 
-            return Mathf.Clamp(-GetFlowPosition(focusScene).x, -maxHorizontalOffset, maxHorizontalOffset);
+            return 0;
+        }
+
+        private static int RoundFlowRow(float flowY)
+        {
+            if (Mathf.Approximately(flowY, 0f))
+            {
+                return 0;
+            }
+
+            var scaled = flowY / FlowRowSourceStep;
+            return scaled > 0f
+                ? Mathf.FloorToInt(scaled + 0.5f)
+                : Mathf.CeilToInt(scaled - 0.5f);
+        }
+
+        private static float CalculateFlowVerticalFitScale(float minY, float maxY)
+        {
+            var range = maxY - minY;
+            if (range <= 0f)
+            {
+                return 1f;
+            }
+
+            var availableRange = FlowViewportHeight - FlowNodeHeight - FlowVerticalEdgeMargin * 2f;
+            return Mathf.Min(1f, availableRange / range);
         }
 
         private HashSet<string> BuildFlowVisibleSceneIds()
@@ -1079,7 +1166,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return visibleSceneIds;
         }
 
-        private void DrawFlowLines(RectTransform content, HashSet<string> visibleSceneIds)
+        private void DrawFlowLines(RectTransform content, HashSet<string> visibleSceneIds, FlowLayout layout)
         {
             var drawn = new HashSet<string>();
             foreach (var scene in _scenario.scenes)
@@ -1091,12 +1178,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     continue;
                 }
 
-                var from = GetFlowPosition(scene);
+                if (!layout.Positions.TryGetValue(scene.id, out var from))
+                {
+                    continue;
+                }
+
                 foreach (var targetId in GetSceneTargetIds(scene))
                 {
                     if (string.IsNullOrWhiteSpace(targetId) ||
-                        !_sceneById.TryGetValue(targetId, out var target) ||
-                        !visibleSceneIds.Contains(targetId))
+                        !_sceneById.ContainsKey(targetId) ||
+                        !visibleSceneIds.Contains(targetId) ||
+                        !layout.Positions.TryGetValue(targetId, out var to))
                     {
                         continue;
                     }
@@ -1111,7 +1203,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     var color = targetUnlocked
                         ? new Color(0.9f, 0.2f, 0.43f, 0.62f)
                         : new Color(0.91f, 0.81f, 0.85f, 0.55f);
-                    AddLine(content, from, GetFlowPosition(target), color);
+                    AddFlowConnector(content, from, to, color);
                 }
             }
         }
@@ -1180,11 +1272,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
-        private void DrawFlowNodes(RectTransform content, HashSet<string> visibleSceneIds)
+        private void DrawFlowNodes(RectTransform content, HashSet<string> visibleSceneIds, FlowLayout layout)
         {
             foreach (var scene in _scenario.scenes)
             {
-                if (scene == null || !visibleSceneIds.Contains(scene.id))
+                if (scene == null ||
+                    !visibleSceneIds.Contains(scene.id) ||
+                    !layout.Positions.TryGetValue(scene.id, out var position))
                 {
                     continue;
                 }
@@ -1196,7 +1290,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     : LockedColor;
                 var node = WordSentenceClickUi.AddPillPanel("Flow Node " + scene.id, content, color);
                 var rect = node.rectTransform;
-                WordSentenceClickUi.Center(rect, new Vector2(FlowNodeWidth, FlowNodeHeight), GetFlowPosition(scene));
+                WordSentenceClickUi.Center(rect, new Vector2(FlowNodeWidth, FlowNodeHeight), position);
                 node.raycastTarget = unlocked;
                 var outline = node.gameObject.AddComponent<Outline>();
                 outline.effectColor = unlocked ? Color.white : BorderColor;
@@ -1223,13 +1317,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 WordSentenceClickUi.AddPressFeedback(rect);
                 AddClick(rect, () => ShowScene(scene.id));
             }
-        }
-
-        private static Vector2 GetFlowPosition(VisualNovelRouteScene scene)
-        {
-            return scene == null
-                ? Vector2.zero
-                : new Vector2(scene.flowX * FlowHorizontalScale, scene.flowY * FlowVerticalScale);
         }
 
         private void ToggleEscapeMenu()
@@ -1507,14 +1594,35 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return button;
         }
 
-        private static void AddLine(RectTransform parent, Vector2 from, Vector2 to, Color color)
+        private static void AddFlowConnector(RectTransform parent, Vector2 from, Vector2 to, Color color)
+        {
+            var direction = to.x >= from.x ? 1f : -1f;
+            var start = new Vector2(from.x + FlowNodeWidth * 0.5f * direction, from.y);
+            var end = new Vector2(to.x - FlowNodeWidth * 0.5f * direction, to.y);
+            var horizontalGap = Mathf.Abs(end.x - start.x);
+            if (Mathf.Abs(end.y - start.y) < 0.5f ||
+                horizontalGap <= FlowConnectorStemLength * 1.5f)
+            {
+                AddLineSegment(parent, start, end, color);
+                return;
+            }
+
+            var jointX = start.x + FlowConnectorStemLength * direction;
+            var firstJoint = new Vector2(jointX, start.y);
+            var secondJoint = new Vector2(jointX, end.y);
+            AddLineSegment(parent, start, firstJoint, color);
+            AddLineSegment(parent, firstJoint, secondJoint, color);
+            AddLineSegment(parent, secondJoint, end, color);
+        }
+
+        private static void AddLineSegment(RectTransform parent, Vector2 from, Vector2 to, Color color)
         {
             var delta = to - from;
             var length = Mathf.Max(1f, delta.magnitude);
             var image = WordSentenceClickUi.AddPanel("Flow Line", parent, color);
             image.raycastTarget = false;
             var rect = image.rectTransform;
-            WordSentenceClickUi.Center(rect, new Vector2(length, 8f), (from + to) * 0.5f);
+            WordSentenceClickUi.Center(rect, new Vector2(length, FlowLineThickness), (from + to) * 0.5f);
             rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             rect.SetAsFirstSibling();
         }
@@ -1594,6 +1702,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             return MainPink;
+        }
+
+        private sealed class FlowLayout
+        {
+            public readonly Dictionary<string, Vector2> Positions = new Dictionary<string, Vector2>();
+            public float ContentWidth;
+            public float ContentHeight;
+            public float MinContentOffsetX;
+            public float MaxContentOffsetX;
+            public float InitialOffsetX;
         }
 
         private static Color PickChoiceColor(int index)
@@ -1833,13 +1951,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _viewport;
         private Vector2 _dragStartLocal;
         private Vector2 _contentStartPosition;
+        private float _minHorizontalOffset;
         private float _maxHorizontalOffset;
+        private float _fixedY;
 
-        public void Configure(RectTransform content, float maxHorizontalOffset)
+        public void Configure(RectTransform content, float minHorizontalOffset, float maxHorizontalOffset, float fixedY)
         {
             _content = content;
             _viewport = GetComponent<RectTransform>();
-            _maxHorizontalOffset = Mathf.Max(0f, maxHorizontalOffset);
+            _minHorizontalOffset = Mathf.Min(minHorizontalOffset, maxHorizontalOffset);
+            _maxHorizontalOffset = Mathf.Max(minHorizontalOffset, maxHorizontalOffset);
+            _fixedY = fixedY;
             ClampContent();
         }
 
@@ -1904,8 +2026,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            position.x = Mathf.Clamp(position.x, -_maxHorizontalOffset, _maxHorizontalOffset);
-            position.y = 0f;
+            position.x = Mathf.Clamp(position.x, _minHorizontalOffset, _maxHorizontalOffset);
+            position.y = _fixedY;
             _content.anchoredPosition = position;
         }
 

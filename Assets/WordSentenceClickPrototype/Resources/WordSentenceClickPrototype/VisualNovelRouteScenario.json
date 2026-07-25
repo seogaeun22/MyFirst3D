@@ -30,7 +30,7 @@
     {
       "id": "intro_choice",
       "chapter": "챕터 1",
-      "title": "자기소개와 게임 기획",
+      "title": "자기소개",
       "kind": "scene",
       "video": "자기소개_자막.mp4",
       "flowX": -1920,
@@ -93,7 +93,7 @@
     {
       "id": "topic_discussion",
       "chapter": "챕터 1",
-      "title": "디펜스 게임 주제 정하기",
+      "title": "주제 정하기",
       "kind": "scene",
       "video": "주제정하기_자막.mp4",
       "flowX": -1360,
@@ -304,7 +304,7 @@
     {
       "id": "chapter3_route_a",
       "chapter": "챕터 3-a",
-      "title": "무시하거나 상황보고한 다음날",
+      "title": "소외된 것 같은 아침",
       "kind": "scene",
       "video": "챕터3-a_자막.mp4",
       "flowX": 80,
@@ -615,7 +615,7 @@
     {
       "id": "wolf_bad_end",
       "chapter": "챕터 5",
-      "title": "보름달이다",
+      "title": "보름달",
       "kind": "badEnding",
       "video": "보름달이다_자막.mp4",
       "flowX": 1900,
@@ -678,7 +678,7 @@
     {
       "id": "presentation_scene",
       "chapter": "챕터 6",
-      "title": "게임잼 발표씬",
+      "title": "게임잼 발표",
       "kind": "scene",
       "video": "발표씬_자막.mp4",
       "flowX": 2480,

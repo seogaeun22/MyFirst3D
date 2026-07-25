@@ -23,10 +23,14 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
         [Header("Whisper")]
         [SerializeField] private WhisperManager whisperManager;
+        [SerializeField] private string fallbackModelPath = "Assets/STTTest/Whisper/ggml-tiny.bin";
+        [SerializeField] private bool fallbackModelPathInStreamingAssets;
         [SerializeField] private string language = "ko";
         [SerializeField] private string initialPrompt = "";
 
         private string _currentText;
+        private WhisperWrapper _fallbackWhisper;
+        private Task<WhisperWrapper> _fallbackLoadTask;
 
         public bool IsListening => recorder != null && recorder.IsRecording;
         public string CurrentText => _currentText;
@@ -63,6 +67,12 @@ namespace MyFirst3D.InteractiveNovel.Voice
             return true;
         }
 
+        public void ConfigureInitialPrompt(string prompt)
+        {
+            initialPrompt = prompt ?? string.Empty;
+            ApplyWhisperSettings();
+        }
+
         public IEnumerator StopListening(
             Action<VoiceTranscriptionResult> onSuccess,
             Action<string> onError)
@@ -79,6 +89,14 @@ namespace MyFirst3D.InteractiveNovel.Voice
                 yield break;
             }
 
+            yield return TranscribeRecording(recording, onSuccess, onError);
+        }
+
+        public IEnumerator TranscribeRecording(
+            VoiceRecorder.RecordedVoice recording,
+            Action<VoiceTranscriptionResult> onSuccess,
+            Action<string> onError)
+        {
             if (!TryGetSamples(
                     recording,
                     out var samples,
@@ -96,14 +114,30 @@ namespace MyFirst3D.InteractiveNovel.Voice
                 _currentText = string.Empty;
                 onSuccess?.Invoke(new VoiceTranscriptionResult
                 {
-                    transcript = string.Empty
+                    transcript = string.Empty,
+                    segments = Array.Empty<VoiceTranscriptionSegment>()
                 });
                 yield break;
             }
 
             ApplyWhisperSettings();
             PrewarmWhisperModel();
-            var task = whisperManager.GetTextAsync(samples, sampleRate, channels);
+            Task<WhisperResult> task;
+            if (whisperManager != null)
+            {
+                task = whisperManager.GetTextAsync(samples, sampleRate, channels);
+            }
+            else
+            {
+                yield return WaitForFallbackWhisperModel(onError);
+                if (_fallbackWhisper == null)
+                {
+                    yield break;
+                }
+
+                task = _fallbackWhisper.GetTextAsync(samples, sampleRate, channels, CreateWhisperParams());
+            }
+
             yield return WaitForWhisper(task);
 
             if (task.IsFaulted)
@@ -118,8 +152,31 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
             onSuccess?.Invoke(new VoiceTranscriptionResult
             {
-                transcript = transcript
+                transcript = transcript,
+                segments = BuildTranscriptionSegments(result)
             });
+        }
+
+        private static VoiceTranscriptionSegment[] BuildTranscriptionSegments(WhisperResult result)
+        {
+            if (result?.Segments == null || result.Segments.Count == 0)
+            {
+                return Array.Empty<VoiceTranscriptionSegment>();
+            }
+
+            var segments = new VoiceTranscriptionSegment[result.Segments.Count];
+            for (var i = 0; i < result.Segments.Count; i++)
+            {
+                var segment = result.Segments[i];
+                segments[i] = new VoiceTranscriptionSegment
+                {
+                    text = CleanWhisperTranscript(segment?.Text),
+                    startSeconds = segment == null ? 0f : (float)segment.Start.TotalSeconds,
+                    endSeconds = segment == null ? 0f : (float)segment.End.TotalSeconds
+                };
+            }
+
+            return segments;
         }
 
         private void ApplyWhisperSettings()
@@ -136,12 +193,92 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
         private void PrewarmWhisperModel()
         {
-            if (whisperManager == null || whisperManager.IsLoaded || whisperManager.IsLoading)
+            if (whisperManager != null)
+            {
+                if (whisperManager.IsLoaded || whisperManager.IsLoading)
+                {
+                    return;
+                }
+
+                _ = whisperManager.InitModel();
+                return;
+            }
+
+            if (_fallbackWhisper != null || _fallbackLoadTask is { IsCompleted: false })
             {
                 return;
             }
 
-            _ = whisperManager.InitModel();
+            if (_fallbackLoadTask != null &&
+                !_fallbackLoadTask.IsFaulted &&
+                !_fallbackLoadTask.IsCanceled &&
+                _fallbackLoadTask.Result != null)
+            {
+                _fallbackWhisper = _fallbackLoadTask.Result;
+                return;
+            }
+
+            if (!ValidateFallbackWhisperModel(out _))
+            {
+                return;
+            }
+
+            var context = WhisperContextParams.GetDefaultParams();
+            _fallbackLoadTask = WhisperWrapper.InitFromFileAsync(ResolveFallbackModelPath(), context);
+        }
+
+        private IEnumerator WaitForFallbackWhisperModel(Action<string> onError)
+        {
+            if (_fallbackWhisper != null)
+            {
+                yield break;
+            }
+
+            if (!ValidateFallbackWhisperModel(out var error))
+            {
+                onError?.Invoke(error);
+                yield break;
+            }
+
+            PrewarmWhisperModel();
+            if (_fallbackLoadTask == null)
+            {
+                onError?.Invoke("Fallback Whisper model failed to start loading.");
+                yield break;
+            }
+
+            while (!_fallbackLoadTask.IsCompleted)
+            {
+                yield return null;
+            }
+
+            if (_fallbackLoadTask.IsFaulted)
+            {
+                onError?.Invoke($"Fallback Whisper model failed to load: {_fallbackLoadTask.Exception?.GetBaseException().Message}");
+                yield break;
+            }
+
+            if (_fallbackLoadTask.IsCanceled)
+            {
+                onError?.Invoke("Fallback Whisper model loading was canceled.");
+                yield break;
+            }
+
+            _fallbackWhisper = _fallbackLoadTask.Result;
+            if (_fallbackWhisper == null)
+            {
+                onError?.Invoke("Fallback Whisper model failed to load.");
+            }
+        }
+
+        private WhisperParams CreateWhisperParams()
+        {
+            var parameters = WhisperParams.GetDefaultParams();
+            parameters.Language = language;
+            parameters.Translate = false;
+            parameters.NoContext = true;
+            parameters.InitialPrompt = initialPrompt;
+            return parameters;
         }
 
         private bool ValidateWhisperModel(out string error)
@@ -150,8 +287,7 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
             if (whisperManager == null)
             {
-                error = "WhisperManager is missing.";
-                return false;
+                return ValidateFallbackWhisperModel(out error);
             }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -169,6 +305,32 @@ namespace MyFirst3D.InteractiveNovel.Voice
             error = $"Whisper model file was not found: {modelPath}";
             return false;
 #endif
+        }
+
+        private bool ValidateFallbackWhisperModel(out string error)
+        {
+            error = null;
+
+            var modelPath = ResolveFallbackModelPath();
+            if (File.Exists(modelPath))
+            {
+                return true;
+            }
+
+            error = $"Whisper model file was not found: {modelPath}";
+            return false;
+        }
+
+        private string ResolveFallbackModelPath()
+        {
+            if (string.IsNullOrWhiteSpace(fallbackModelPath))
+            {
+                return string.Empty;
+            }
+
+            return fallbackModelPathInStreamingAssets
+                ? Path.Combine(Application.streamingAssetsPath, fallbackModelPath)
+                : fallbackModelPath;
         }
 
         private bool TryGetSamples(
