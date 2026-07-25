@@ -97,12 +97,8 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
             return new TextScorePayload
             {
-                sceneId = request.SceneId ?? string.Empty,
                 situation = request.Situation ?? string.Empty,
-                npcLine = request.NpcLine ?? string.Empty,
                 scoreGuide = request.ScoreGuide ?? string.Empty,
-                speakerName = request.SpeakerName ?? string.Empty,
-                targetName = request.TargetName ?? string.Empty,
                 transcript = transcript ?? string.Empty
             };
         }
@@ -120,12 +116,8 @@ namespace MyFirst3D.InteractiveNovel.Voice
         [Serializable]
         private sealed class TextScorePayload
         {
-            public string sceneId;
             public string situation;
-            public string npcLine;
             public string scoreGuide;
-            public string speakerName;
-            public string targetName;
             public string transcript;
         }
     }

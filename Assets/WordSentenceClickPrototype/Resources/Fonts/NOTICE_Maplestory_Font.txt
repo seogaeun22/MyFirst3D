@@ -1,0 +1,4 @@
+MapleStory typeface files are provided by NEXON Korea Corporation.
+Official source: https://maplestory.nexon.com/Media/Font
+
+The font files are included in their original distributed form for this prototype.

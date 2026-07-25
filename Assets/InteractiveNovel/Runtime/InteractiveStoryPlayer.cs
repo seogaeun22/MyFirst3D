@@ -61,6 +61,7 @@ namespace MyFirst3D.InteractiveNovel
         private bool _restoring;
         private Canvas _runtimeCanvas;
         private EventSystem _runtimeEventSystem;
+        private Camera _runtimeVideoCamera;
         private VideoPlayer _originalVideoPlayer;
 
         private string SaveKey => $"InteractiveNovel.Save.{story.Id}";
@@ -99,6 +100,11 @@ namespace MyFirst3D.InteractiveNovel
             if (_runtimeEventSystem != null)
             {
                 Destroy(_runtimeEventSystem.gameObject);
+            }
+
+            if (_runtimeVideoCamera != null)
+            {
+                Destroy(_runtimeVideoCamera.gameObject);
             }
 
             if (videoPlayer != null)
@@ -568,6 +574,8 @@ namespace MyFirst3D.InteractiveNovel
 
         private void EnsureRuntimeUi()
         {
+            EnsureVideoPlayer();
+
             var needsChoiceUi =
                 choicePanel == null ||
                 choiceContainer == null ||
@@ -609,6 +617,43 @@ namespace MyFirst3D.InteractiveNovel
             }
 
             EnsureEventSystem();
+        }
+
+        private void EnsureVideoPlayer()
+        {
+            if (videoPlayer != null)
+            {
+                return;
+            }
+
+            var videoObject = new GameObject("Runtime Video Player", typeof(VideoPlayer));
+            videoObject.transform.SetParent(transform, false);
+
+            videoPlayer = videoObject.GetComponent<VideoPlayer>();
+            videoPlayer.source = VideoSource.VideoClip;
+            videoPlayer.renderMode = VideoRenderMode.CameraNearPlane;
+            videoPlayer.targetCamera = FindVideoCamera();
+            videoPlayer.aspectRatio = VideoAspectRatio.FitInside;
+            videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+            videoPlayer.playOnAwake = false;
+            videoPlayer.isLooping = false;
+
+            Debug.Log($"{name}: 누락된 VideoPlayer를 런타임에 생성했습니다.", this);
+        }
+
+        private Camera FindVideoCamera()
+        {
+            var camera = Camera.main ?? FindFirstObjectByType<Camera>();
+            if (camera != null)
+            {
+                return camera;
+            }
+
+            var cameraObject = new GameObject("Interactive Story Camera", typeof(Camera));
+            _runtimeVideoCamera = cameraObject.GetComponent<Camera>();
+            _runtimeVideoCamera.clearFlags = CameraClearFlags.SolidColor;
+            _runtimeVideoCamera.backgroundColor = Color.black;
+            return _runtimeVideoCamera;
         }
 
         private Canvas FindAssignedCanvas()

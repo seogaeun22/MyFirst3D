@@ -1,0 +1,248 @@
+{
+  "startSceneId": "prologue_nexon_hall",
+  "scenes": [
+    {
+      "id": "prologue_nexon_hall",
+      "chapter": "프롤로그",
+      "title": "넥슨홀 강당 도착",
+      "kind": "scene",
+      "flowX": -800,
+      "flowY": 250,
+      "miniGame": {
+        "kind": "word",
+        "title": "예시 미니게임",
+        "description": "시나리오 중간에 넣을 미니게임 칸입니다.",
+        "buttonLabel": "미니게임 시작"
+      },
+      "choices": [
+        { "label": "게임잼 교실로 이동", "targetId": "chapter1_intro" }
+      ]
+    },
+    {
+      "id": "chapter1_intro",
+      "chapter": "챕터1",
+      "title": "자기소개",
+      "kind": "scene",
+      "flowX": -640,
+      "flowY": 250,
+      "choices": [
+        { "label": "자신있게 자기소개 한다", "targetId": "chapter1_topic" },
+        { "label": "소심하게 자기소개 한다", "targetId": "chapter1_topic" }
+      ]
+    },
+    {
+      "id": "chapter1_topic",
+      "chapter": "챕터1",
+      "title": "주제 정하기",
+      "kind": "scene",
+      "flowX": -480,
+      "flowY": 250,
+      "choices": [
+        { "label": "문장 만들기 성공", "targetId": "chapter2_late_chat" },
+        { "label": "문장 만들기 실패", "targetId": "chapter2_late_chat" }
+      ]
+    },
+    {
+      "id": "chapter2_late_chat",
+      "chapter": "챕터2",
+      "title": "늦은 새벽의 연락",
+      "kind": "scene",
+      "flowX": -320,
+      "flowY": 250,
+      "choices": [
+        { "label": "답장한다", "targetId": "chapter2_game_question" },
+        { "label": "무시한다", "targetId": "chapter3a_minyong_morning" },
+        { "label": "상황보고", "targetId": "chapter3a_minyong_morning" }
+      ]
+    },
+    {
+      "id": "chapter2_game_question",
+      "chapter": "챕터2",
+      "title": "좋아하는 게임 질문",
+      "kind": "scene",
+      "flowX": -160,
+      "flowY": 250,
+      "choices": [
+        { "label": "좋은 답변", "targetId": "chapter3c_good_morning" },
+        { "label": "별로인 답변", "targetId": "chapter3b_awkward_morning" }
+      ]
+    },
+    {
+      "id": "chapter3a_minyong_morning",
+      "chapter": "챕터3-1",
+      "title": "민용과 가까워진 아침",
+      "kind": "scene",
+      "flowX": 0,
+      "flowY": 120,
+      "choices": [
+        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+      ]
+    },
+    {
+      "id": "chapter3b_awkward_morning",
+      "chapter": "챕터3-2",
+      "title": "어색한 좋은 아침",
+      "kind": "scene",
+      "flowX": 0,
+      "flowY": 250,
+      "choices": [
+        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+      ]
+    },
+    {
+      "id": "chapter3c_good_morning",
+      "chapter": "챕터3-3",
+      "title": "분위기 좋은 아침",
+      "kind": "scene",
+      "flowX": 0,
+      "flowY": 380,
+      "choices": [
+        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+      ]
+    },
+    {
+      "id": "chapter3_cafe",
+      "chapter": "챕터3",
+      "title": "카페 실외",
+      "kind": "scene",
+      "flowX": 160,
+      "flowY": 250,
+      "choices": [
+        { "label": "빨대를 가은씨 커피에 꽂아준다", "targetId": "chapter4_late_chat" },
+        { "label": "빨대를 민용씨 커피에 꽂아준다", "targetId": "chapter4_late_chat" },
+        { "label": "빨대를 내 커피에 꽂는다", "targetId": "chapter4_late_chat" }
+      ]
+    },
+    {
+      "id": "chapter4_late_chat",
+      "chapter": "챕터4",
+      "title": "또 늦은 새벽의 연락",
+      "kind": "scene",
+      "flowX": 320,
+      "flowY": 250,
+      "choices": [
+        { "label": "가은에게 선톡한다", "targetId": "chapter6_presentation" },
+        { "label": "민용에게 선톡한다", "targetId": "chapter6_presentation" },
+        { "label": "잔다", "targetId": "chapter4_llm_chat" }
+      ]
+    },
+    {
+      "id": "chapter4_llm_chat",
+      "chapter": "챕터4",
+      "title": "가은과 밤 톡",
+      "kind": "scene",
+      "flowX": 480,
+      "flowY": 380,
+      "choices": [
+        { "label": "톡 미니게임 성공", "targetId": "chapter5_walk" },
+        { "label": "톡 미니게임 실패", "targetId": "chapter6_presentation" }
+      ]
+    },
+    {
+      "id": "chapter5_walk",
+      "chapter": "챕터5",
+      "title": "서늘한 새벽 산책",
+      "kind": "scene",
+      "flowX": 640,
+      "flowY": 380,
+      "choices": [
+        { "label": "민용에게 인사한다", "targetId": "chapter6_presentation" },
+        { "label": "민용을 무시한다", "targetId": "chapter5_thought" },
+        { "label": "보름달이다", "targetId": "ending_wolf_bad" }
+      ]
+    },
+    {
+      "id": "chapter5_thought",
+      "chapter": "챕터5",
+      "title": "머릿속 잡생각 정리",
+      "kind": "scene",
+      "flowX": 800,
+      "flowY": 380,
+      "choices": [
+        { "label": "잡생각 정리 성공", "targetId": "chapter6_presentation" },
+        { "label": "잡생각 정리 실패", "targetId": "chapter6_presentation" }
+      ]
+    },
+    {
+      "id": "chapter6_presentation",
+      "chapter": "챕터6",
+      "title": "발표씬",
+      "kind": "scene",
+      "flowX": 640,
+      "flowY": 120,
+      "choices": [
+        { "label": "발표 배치 성공", "targetId": "chapter7_confession" },
+        { "label": "발표 배치 실패", "targetId": "chapter7_confession" }
+      ]
+    },
+    {
+      "id": "chapter7_confession",
+      "chapter": "챕터7-0",
+      "title": "고백씬",
+      "kind": "scene",
+      "flowX": 800,
+      "flowY": 120,
+      "choices": [
+        { "label": "가은 엔딩", "targetId": "ending_gaeun" },
+        { "label": "외톨이 엔딩", "targetId": "ending_lonely" },
+        { "label": "어나더 엔딩", "targetId": "ending_another" },
+        { "label": "추가 엔딩", "targetId": "ending_bonus" },
+        { "label": "쿠키영상", "targetId": "ending_cookie" }
+      ]
+    },
+    {
+      "id": "ending_wolf_bad",
+      "chapter": "배드엔딩",
+      "title": "보름달의 늑대",
+      "kind": "badEnding",
+      "flowX": 800,
+      "flowY": 250,
+      "choices": []
+    },
+    {
+      "id": "ending_lonely",
+      "chapter": "엔딩",
+      "title": "외톨이 엔딩",
+      "kind": "ending",
+      "flowX": 640,
+      "flowY": -60,
+      "choices": []
+    },
+    {
+      "id": "ending_another",
+      "chapter": "엔딩",
+      "title": "어나더 엔딩",
+      "kind": "ending",
+      "flowX": 800,
+      "flowY": -60,
+      "choices": []
+    },
+    {
+      "id": "ending_gaeun",
+      "chapter": "엔딩",
+      "title": "가은 엔딩",
+      "kind": "ending",
+      "flowX": 480,
+      "flowY": -60,
+      "choices": []
+    },
+    {
+      "id": "ending_bonus",
+      "chapter": "엔딩",
+      "title": "추가 엔딩",
+      "kind": "ending",
+      "flowX": 480,
+      "flowY": -180,
+      "choices": []
+    },
+    {
+      "id": "ending_cookie",
+      "chapter": "쿠키영상",
+      "title": "안민용의 여장",
+      "kind": "ending",
+      "flowX": 640,
+      "flowY": -180,
+      "choices": []
+    }
+  ]
+}
