@@ -731,10 +731,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_routeSuspendedByMiniGame && _routeGame != null)
             {
-                _routeGame.ApplyMiniGameResult(resultKey);
                 CloseActiveMiniGame();
                 _routeSuspendedByMiniGame = false;
                 _routeGame.gameObject.SetActive(true);
+                _routeGame.ApplyMiniGameResult(resultKey);
                 return;
             }
 
