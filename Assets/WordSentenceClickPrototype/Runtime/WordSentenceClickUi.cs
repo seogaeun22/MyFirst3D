@@ -237,11 +237,70 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return false;
         }
 
-        private static Sprite RoundedSprite => _roundedSprite ??= CreateRoundedSprite(96, 96, 28, 26);
-        private static Sprite PillSprite => _pillSprite ??= CreateRoundedSprite(128, 64, 32, 30);
-        private static Sprite CircleSprite => _circleSprite ??= CreateCircleSprite(96, false);
-        private static Sprite SoftCircleSprite => _softCircleSprite ??= CreateCircleSprite(128, true);
-        private static Sprite TitleGradientSprite => _titleGradientSprite ??= CreateTitleGradientSprite();
+        private static Sprite RoundedSprite
+        {
+            get
+            {
+                if (_roundedSprite == null)
+                {
+                    _roundedSprite = CreateRoundedSprite(96, 96, 28, 26);
+                }
+
+                return _roundedSprite;
+            }
+        }
+
+        private static Sprite PillSprite
+        {
+            get
+            {
+                if (_pillSprite == null)
+                {
+                    _pillSprite = CreateRoundedSprite(128, 64, 32, 30);
+                }
+
+                return _pillSprite;
+            }
+        }
+
+        private static Sprite CircleSprite
+        {
+            get
+            {
+                if (_circleSprite == null)
+                {
+                    _circleSprite = CreateCircleSprite(96, false);
+                }
+
+                return _circleSprite;
+            }
+        }
+
+        private static Sprite SoftCircleSprite
+        {
+            get
+            {
+                if (_softCircleSprite == null)
+                {
+                    _softCircleSprite = CreateCircleSprite(128, true);
+                }
+
+                return _softCircleSprite;
+            }
+        }
+
+        private static Sprite TitleGradientSprite
+        {
+            get
+            {
+                if (_titleGradientSprite == null)
+                {
+                    _titleGradientSprite = CreateTitleGradientSprite();
+                }
+
+                return _titleGradientSprite;
+            }
+        }
 
         private static Sprite CreateRoundedSprite(int width, int height, int radius, int border)
         {

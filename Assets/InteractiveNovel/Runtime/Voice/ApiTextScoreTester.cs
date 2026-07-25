@@ -13,17 +13,28 @@ namespace MyFirst3D.InteractiveNovel.Voice
     public sealed class ApiTextScoreTester : MonoBehaviour
     {
         [SerializeField] private VoiceApiClient apiClient;
-        [SerializeField] private VoiceScoreRequest request = new()
+
+        [Header("Score Context")]
+        [Tooltip("Sent to the API as situation. Set this differently for each minigame scene.")]
+        [TextArea(3, 8)]
+        [SerializeField] private string situation = "API text score test scene.";
+
+        [Tooltip("Sent to the API as scoreGuide. Describe how this minigame should judge the typed text.")]
+        [TextArea(3, 10)]
+        [SerializeField] private string scoreGuide =
+            "Judge how well the typed response fits the situation as affection from 0.0 to 10.0.";
+
+        [Header("UI")]
+        [SerializeField] private bool focusInputOnPlay = true;
+        [SerializeField] private int fontSize = 24;
+
+        private readonly VoiceScoreRequest _request = new()
         {
-            SceneId = "api_text_score_test",
-            Situation = "API text score test scene.",
-            NpcLine = "Evaluate this typed test response.",
-            ScoreGuide = "Score how naturally and favorably the typed response fits the situation from 0 to 100.",
+            SceneId = "api_text_score",
+            NpcLine = "",
             SpeakerName = "Player",
             TargetName = "Target"
         };
-        [SerializeField] private bool focusInputOnPlay = true;
-        [SerializeField] private int fontSize = 24;
 
         private Canvas _canvas;
         private InputField _inputField;
@@ -163,15 +174,22 @@ namespace MyFirst3D.InteractiveNovel.Voice
             SetResult("Sending to API...");
             StartCoroutine(apiClient.ScoreTranscript(
                 text,
-                request,
+                ResolveRequest(),
                 HandleScore,
                 HandleError));
+        }
+
+        private VoiceScoreRequest ResolveRequest()
+        {
+            _request.Situation = situation ?? string.Empty;
+            _request.ScoreGuide = scoreGuide ?? string.Empty;
+            return _request;
         }
 
         private void HandleScore(VoiceScoreResult result)
         {
             _isSubmitting = false;
-            SetResult($"Score: {result.score:0.0}\nReason: {result.reason}\nTranscript: {result.transcript}");
+            SetResult($"Score: {result.score:0.0}");
             FocusInput();
         }
 

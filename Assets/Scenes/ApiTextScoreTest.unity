@@ -182,13 +182,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   apiClient: {fileID: 500002}
-  request:
-    SceneId: api_text_score_test
-    Situation: API text score test scene.
-    NpcLine: Evaluate this typed test response.
-    ScoreGuide: Score how naturally and favorably the typed response fits the situation from 0 to 100.
-    SpeakerName: Player
-    TargetName: Target
+  situation: API text score test scene.
+  scoreGuide: Judge how well the typed response fits the situation as affection from 0.0 to 10.0.
   focusInputOnPlay: 1
   fontSize: 24
 --- !u!114 &500004
