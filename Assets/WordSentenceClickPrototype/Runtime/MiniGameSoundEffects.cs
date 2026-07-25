@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace MyFirst3D.WordSentenceClickPrototype
@@ -121,7 +122,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_source != null && clip != null)
             {
-                _source.PlayOneShot(clip, _volume * Mathf.Clamp01(volumeScale));
+                _source.PlayOneShot(clip, _volume * WordSentenceClickAudioSettings.SfxVolume * Mathf.Clamp01(volumeScale));
             }
         }
 
@@ -134,6 +135,99 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             return clip;
+        }
+    }
+
+    internal static class WordSentenceClickAudioSettings
+    {
+        private const string VideoVolumeKey = "MyFirst3D.WordSentenceClickPrototype.VideoVolume";
+        private const string BgmVolumeKey = "MyFirst3D.WordSentenceClickPrototype.BgmVolume";
+        private const string SfxVolumeKey = "MyFirst3D.WordSentenceClickPrototype.SfxVolume";
+
+        private const float DefaultVideoVolume = 1f;
+        private const float DefaultBgmVolume = 0.5f;
+        private const float DefaultSfxVolume = 1f;
+
+        private static bool _loaded;
+        private static float _videoVolume = DefaultVideoVolume;
+        private static float _bgmVolume = DefaultBgmVolume;
+        private static float _sfxVolume = DefaultSfxVolume;
+
+        public static event Action Changed;
+
+        public static float VideoVolume
+        {
+            get
+            {
+                EnsureLoaded();
+                return _videoVolume;
+            }
+        }
+
+        public static float BgmVolume
+        {
+            get
+            {
+                EnsureLoaded();
+                return _bgmVolume;
+            }
+        }
+
+        public static float SfxVolume
+        {
+            get
+            {
+                EnsureLoaded();
+                return _sfxVolume;
+            }
+        }
+
+        public static void EnsureLoaded()
+        {
+            if (_loaded)
+            {
+                return;
+            }
+
+            _videoVolume = ClampVolume(PlayerPrefs.GetFloat(VideoVolumeKey, DefaultVideoVolume));
+            _bgmVolume = ClampVolume(PlayerPrefs.GetFloat(BgmVolumeKey, DefaultBgmVolume));
+            _sfxVolume = ClampVolume(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultSfxVolume));
+            _loaded = true;
+        }
+
+        public static void SetVideoVolume(float volume)
+        {
+            SetVolume(ref _videoVolume, VideoVolumeKey, volume);
+        }
+
+        public static void SetBgmVolume(float volume)
+        {
+            SetVolume(ref _bgmVolume, BgmVolumeKey, volume);
+        }
+
+        public static void SetSfxVolume(float volume)
+        {
+            SetVolume(ref _sfxVolume, SfxVolumeKey, volume);
+        }
+
+        private static void SetVolume(ref float target, string key, float volume)
+        {
+            EnsureLoaded();
+            var clamped = ClampVolume(volume);
+            if (Mathf.Approximately(target, clamped))
+            {
+                return;
+            }
+
+            target = clamped;
+            PlayerPrefs.SetFloat(key, clamped);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+
+        private static float ClampVolume(float volume)
+        {
+            return float.IsNaN(volume) ? 0f : Mathf.Clamp01(volume);
         }
     }
 }

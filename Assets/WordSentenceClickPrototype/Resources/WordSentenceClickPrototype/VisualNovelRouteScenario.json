@@ -189,9 +189,8 @@
             "targetId": "chapter2_ignore"
           },
           {
-            "resultKey": "chapter2_selfie_failure",
-            "targetId": "chapter2_situation",
-            "affectionDelta": -2
+            "resultKey": "chapter2_selfie_video",
+            "targetId": "chapter2_situation"
           },
           {
             "resultKey": "favorite_game_failure",
@@ -251,12 +250,21 @@
       "video": "상황보고_자막.mp4",
       "flowX": -480,
       "flowY": 360,
-      "choices": [
-        {
-          "label": "결과 확인",
-          "targetId": "chapter2_situation_fail"
-        }
-      ]
+      "miniGame": {
+        "kind": "chapter2selfie",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": 0,
+        "successTargetId": "chapter2_situation_fail",
+        "failureTargetId": "chapter2_situation_fail",
+        "resultTargets": [
+          {
+            "resultKey": "chapter2_selfie_failure",
+            "targetId": "chapter2_situation_fail",
+            "affectionDelta": -2
+          }
+        ]
+      },
+      "choices": []
     },
     {
       "id": "chapter2_situation_fail",
@@ -468,32 +476,46 @@
       "chapter": "챕터 4",
       "title": "민용에게 선톡한다",
       "kind": "scene",
-      "video": "민용에게선톡한다_자막.mp4",
       "flowX": 1280,
       "flowY": 180,
       "miniGame": {
         "kind": "minyongscript",
         "successAffectionDelta": 0,
         "failureAffectionDelta": 0,
-        "successTargetId": "presentation_scene",
-        "failureTargetId": "presentation_scene",
+        "successTargetId": "chapter4_minyong_video",
+        "failureTargetId": "chapter4_minyong_video",
         "resultTargets": [
           {
             "resultKey": "chat_minyong_success",
-            "targetId": "presentation_scene",
-            "minyongAffectionDelta": 2,
-            "narration": {
-              "title": "CHAPTER 6\n발표",
-              "lines": [
-                "민용과의 대화는 예상보다 빠르고 편안하게 이어졌다.",
-                "현빈이 웃으며 휴대전화를 내려놓았을 때, 창밖은 이미 밝아지고 있었다.",
-                "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
-              ]
-            }
+            "targetId": "chapter4_minyong_video",
+            "minyongAffectionDelta": 2
           }
         ]
       },
       "choices": []
+    },
+    {
+      "id": "chapter4_minyong_video",
+      "chapter": "챕터 4",
+      "title": "민용 선톡 성공",
+      "kind": "scene",
+      "video": "민용에게선톡한다_자막.mp4",
+      "flowX": 1560,
+      "flowY": 180,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "민용과의 대화는 예상보다 빠르고 편안하게 이어졌다.",
+          "현빈이 웃으며 휴대전화를 내려놓았을 때, 창밖은 이미 밝아지고 있었다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
+      "choices": [
+        {
+          "label": "발표 준비로",
+          "targetId": "presentation_scene"
+        }
+      ]
     },
     {
       "id": "chapter4_sleep_gaeun_chat",

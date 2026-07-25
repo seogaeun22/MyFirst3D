@@ -127,6 +127,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _favoriteGameQuestionMode;
         private bool _messageCheckMode;
         private bool _chapter2ScriptMode;
+        private bool _chapter2SelfieReportMode;
         private bool _chapter2FavoriteAnswerReady;
         private bool _chapter4ContactSelectMode;
         private bool _routeGaeunFirstTextMode;
@@ -203,6 +204,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _favoriteGameQuestionMode = false;
             _messageCheckMode = false;
             _chapter2ScriptMode = false;
+            _chapter2SelfieReportMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
             _routeGaeunFirstTextMode = false;
@@ -224,6 +226,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _favoriteGameQuestionMode = true;
             _messageCheckMode = false;
             _chapter2ScriptMode = false;
+            _chapter2SelfieReportMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
             _routeGaeunFirstTextMode = false;
@@ -251,6 +254,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _favoriteGameQuestionMode = false;
             _messageCheckMode = false;
             _chapter2ScriptMode = true;
+            _chapter2SelfieReportMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
             _routeGaeunFirstTextMode = false;
@@ -270,6 +274,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _scenarioMemory =
                 "가은은 자기소개 때 더 파이널스를 좋아한다고 말했고, 현빈은 그 말을 기억하고 있다. " +
                 "방금 전까지 현빈은 드랍 아이템 기획을 설명했고, 가은은 고맙다고 답했다.";
+        }
+
+        public void ConfigureChapter2SelfieReportChat()
+        {
+            _useLlmReplies = false;
+            _favoriteGameQuestionMode = false;
+            _messageCheckMode = false;
+            _chapter2ScriptMode = false;
+            _chapter2SelfieReportMode = true;
+            _chapter2FavoriteAnswerReady = false;
+            _chapter4ContactSelectMode = false;
+            _routeGaeunFirstTextMode = false;
+            _routeMinyongScriptMode = false;
+            _routeGaeunChatMode = false;
+            _autoCompleteWhenFinal = true;
+            _suppressFinalScoreMessage = false;
+            _activeContactName = "媛?";
+            chatTurnLimit = 1;
         }
 
         public void ConfigureRouteGaeunChat(string scenarioMemory)
@@ -830,6 +852,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            if (_chapter2SelfieReportMode)
+            {
+                StartCoroutine(Chapter2SelfiePath());
+                return;
+            }
+
             if (_favoriteGameQuestionMode)
             {
                 AddScriptMessage(false, "혹시 하나만 더 물어봐도 돼요?");
@@ -877,7 +905,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ShowScriptChoices(
                 new ScriptChoice("답장한다", () => StartCoroutine(Chapter2ReplyPath())),
                 new ScriptChoice("무시한다", () => StartCoroutine(Chapter2IgnorePath())),
-                new ScriptChoice("상황보고", () => StartCoroutine(Chapter2SelfiePath())));
+                new ScriptChoice("상황보고", () => StartCoroutine(Chapter2SelfieVideoPath())));
         }
 
         private void ShowChapter4ContactChoices()
@@ -939,6 +967,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
             yield return new WaitForSeconds(0.2f);
             _soundEffects?.PlayMessageFailed();
             ShowManualCompleteChoice("chapter2_ignore_failure");
+        }
+
+        private IEnumerator Chapter2SelfieVideoPath()
+        {
+            ClearScriptChoices();
+            _timeExpired = true;
+            _scoreSaved = true;
+            UpdateStatusText();
+            yield return new WaitForSeconds(0.15f);
+            Completed?.Invoke("chapter2_selfie_video");
         }
 
         private IEnumerator Chapter2SelfiePath()
