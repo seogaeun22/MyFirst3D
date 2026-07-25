@@ -27,9 +27,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 {
                     new WordSentenceClickRound
                     {
-                        title = "디펜스 기획 대답 만들기",
-                        instruction = "맞는 단어만 순서대로 고르세요. 틀리면 목숨이 줄어듭니다.",
-                        wordSlotCount = 4,
+                        title = "디펜스 기획 문장 만들기",
+                        instruction = "빈칸 순서에 맞는 단어를 고르세요. 같은 색 빈칸은 함께 채워집니다.",
+                        wordSlotCount = 3,
                         wordFontSize = 42,
                         timeLimitSeconds = 60f,
                         darknessEnabled = true,
@@ -38,30 +38,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
                         spotlightSoftness = 95f,
                         successResultKey = "success",
                         failureResultKey = "failure",
-                        answerSentences = new List<string>
-                        {
-                            "플레이가 다음 라운드에 남습니다",
-                            "선택이 다음 라운드에 남습니다"
-                        },
+                        answerSentences = new List<string> { "적 라운드 차별점" },
                         fakeWords = new List<string>
                         {
-                            "적이",
-                            "우리를",
-                            "디펜스하면",
-                            "저희가",
-                            "공격합니다",
-                            "단순히",
-                            "적을",
-                            "막는",
-                            "차별점이",
-                            "생깁니다",
-                            "모르겠습니다"
+                            "그러나", "빠르게", "달립니다", "어제", "매우", "그리고"
                         },
                         wordCounts = new List<WordSentenceClickWordCount>()
                     }
                 }
             };
         }
+
     }
 
     [Serializable]

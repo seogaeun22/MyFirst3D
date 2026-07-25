@@ -7,10 +7,11 @@ using UnityEngine.UI;
 namespace MyFirst3D.CardPresentation
 {
     [AddComponentMenu("MyFirst3D/Mini Games/Card Presentation Mini Game")]
-    [RequireComponent(typeof(RectTransform))]
+    [RequireComponent(typeof(RectTransform), typeof(AudioSource))]
     public sealed class CardPresentationMiniGame : MiniGameBehaviour
     {
         private const int CardCount = 5;
+        private const int CardCopyFontSize = 21;
 
         private static readonly string[][] CardCopy =
         {
@@ -58,6 +59,10 @@ namespace MyFirst3D.CardPresentation
         [SerializeField] private string successResultKey = "success";
         [SerializeField] private string failureResultKey = "failure";
 
+        [Header("Sound effects")]
+        [SerializeField] private bool soundEffectsEnabled = true;
+        [SerializeField, Range(0f, 1f)] private float soundEffectsVolume = 0.35f;
+
         private readonly int[] _indices = { 1, 3, 4 };
         private readonly CardView[] _cards = new CardView[3];
 
@@ -76,6 +81,18 @@ namespace MyFirst3D.CardPresentation
         private bool _running;
         private Coroutine _introRoutine;
         private Coroutine _resultRoutine;
+        private CardPresentationSoundEffects _soundEffects;
+
+        private void Awake()
+        {
+            var audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+            }
+
+            _soundEffects = new CardPresentationSoundEffects(audioSource, soundEffectsEnabled, soundEffectsVolume);
+        }
 
         public void SetBeginOnStart(bool value)
         {
@@ -267,7 +284,7 @@ namespace MyFirst3D.CardPresentation
                     true);
                 CardPresentationMiniGameUi.Anchor(
                     panel.rectTransform,
-                    new Vector2(minX[column], 0.19f),
+                    new Vector2(minX[column], 0.20f),
                     new Vector2(maxX[column], 0.86f),
                     Vector2.zero,
                     Vector2.zero);
@@ -287,12 +304,13 @@ namespace MyFirst3D.CardPresentation
                     CardPresentationMiniGameUi.Ink,
                     FontStyle.Bold);
                 CardPresentationMiniGameUi.StretchHorizontalFromTop(title.rectTransform, 24f, 24f, 42f, 58f);
+                title.resizeTextForBestFit = false;
 
                 var viewport = CardPresentationMiniGameUi.AddPanel(
                     "Sliding Viewport",
                     panel.transform,
                     new Color(1f, 1f, 1f, 0f));
-                CardPresentationMiniGameUi.Stretch(viewport.rectTransform, 22f, 22f, 112f, 86f);
+                CardPresentationMiniGameUi.Stretch(viewport.rectTransform, 22f, 22f, 112f, 92f);
                 viewport.gameObject.AddComponent<RectMask2D>();
 
                 var page = CardPresentationMiniGameUi.AddText(
@@ -302,7 +320,7 @@ namespace MyFirst3D.CardPresentation
                     16,
                     TextAnchor.MiddleCenter,
                     CardPresentationMiniGameUi.Muted);
-                CardPresentationMiniGameUi.StretchHorizontalFromBottom(page.rectTransform, 16f, 16f, 25f, 48f);
+                CardPresentationMiniGameUi.StretchHorizontalFromBottom(page.rectTransform, 16f, 16f, 56f, 24f);
 
                 var up = CreateArrowButton(panel.transform, "Previous Card", "▲", new Vector2(0f, 0.5f));
                 var down = CreateArrowButton(panel.transform, "Next Card", "▼", new Vector2(0f, -0.5f));
@@ -334,8 +352,8 @@ namespace MyFirst3D.CardPresentation
             rect.anchorMin = pivotDirection.y > 0f ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0f);
             rect.anchorMax = rect.anchorMin;
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(76f, 52f);
-            rect.anchoredPosition = pivotDirection.y > 0f ? new Vector2(0f, 6f) : new Vector2(0f, -6f);
+            rect.sizeDelta = new Vector2(64f, 40f);
+            rect.anchoredPosition = pivotDirection.y > 0f ? new Vector2(0f, -26f) : new Vector2(0f, 26f);
             return button;
         }
 
@@ -464,6 +482,7 @@ namespace MyFirst3D.CardPresentation
         private IEnumerator ShowIntroductionThenStart()
         {
             _instructionOverlay.SetActive(true);
+            _soundEffects?.PlayStart();
             _instructionGroup.alpha = 1f;
             _instructionContentGroup.alpha = 0f;
             _instructionCard.localScale = Vector3.one;
@@ -599,6 +618,7 @@ namespace MyFirst3D.CardPresentation
             }
 
             var nextIndex = (_indices[column] + direction + CardCount) % CardCount;
+            _soundEffects?.PlayCardMove();
             StartCoroutine(SlideCard(column, nextIndex, direction));
         }
 
@@ -681,20 +701,7 @@ namespace MyFirst3D.CardPresentation
 
         private static void BuildIntroductionContent(RectTransform content, int index)
         {
-            var text = CardPresentationMiniGameUi.AddText(
-                "Introduction Copy",
-                content,
-                CardCopy[0][index],
-                24,
-                TextAnchor.MiddleCenter,
-                CardPresentationMiniGameUi.Ink,
-                FontStyle.Bold);
-            CardPresentationMiniGameUi.Anchor(
-                text.rectTransform,
-                new Vector2(0.06f, 0.72f),
-                new Vector2(0.94f, 0.98f),
-                Vector2.zero,
-                Vector2.zero);
+            AddCardCopy(content, "Introduction Copy", CardCopy[0][index]);
 
             var artPanel = CardPresentationMiniGameUi.AddPanel(
                 "Introduction Pixel Art Frame",
@@ -703,8 +710,8 @@ namespace MyFirst3D.CardPresentation
                 true);
             CardPresentationMiniGameUi.Anchor(
                 artPanel.rectTransform,
-                new Vector2(0.04f, 0.06f),
-                new Vector2(0.96f, 0.69f),
+                new Vector2(0.04f, 0.04f),
+                new Vector2(0.96f, 0.68f),
                 Vector2.zero,
                 Vector2.zero);
             artPanel.gameObject.AddComponent<RectMask2D>();
@@ -718,26 +725,13 @@ namespace MyFirst3D.CardPresentation
 
         private static void BuildSystemContent(RectTransform content, int index)
         {
-            var text = CardPresentationMiniGameUi.AddText(
-                "System Copy",
-                content,
-                CardCopy[1][index],
-                21,
-                TextAnchor.MiddleCenter,
-                CardPresentationMiniGameUi.Ink,
-                FontStyle.Bold);
-            CardPresentationMiniGameUi.Anchor(
-                text.rectTransform,
-                new Vector2(0.06f, 0.68f),
-                new Vector2(0.94f, 0.98f),
-                Vector2.zero,
-                Vector2.zero);
+            AddCardCopy(content, "System Copy", CardCopy[1][index]);
 
             var diagram = CardPresentationMiniGameUi.AddPanel("System Pixel Art Frame", content, CardPresentationMiniGameUi.SoftPink, true);
             CardPresentationMiniGameUi.Anchor(
                 diagram.rectTransform,
-                new Vector2(0.04f, 0.06f),
-                new Vector2(0.96f, 0.64f),
+                new Vector2(0.04f, 0.04f),
+                new Vector2(0.96f, 0.68f),
                 Vector2.zero,
                 Vector2.zero);
             diagram.gameObject.AddComponent<RectMask2D>();
@@ -751,36 +745,35 @@ namespace MyFirst3D.CardPresentation
 
         private static void BuildVideoContent(RectTransform content, int index)
         {
+            AddCardCopy(content, "Video Caption", CardCopy[2][index]);
+
             var previewRoot = CardPresentationMiniGameUi.AddRect("Loop Preview", content);
             CardPresentationMiniGameUi.Anchor(
                 previewRoot,
-                new Vector2(0.03f, 0.24f),
-                new Vector2(0.97f, 0.97f),
+                new Vector2(0.04f, 0.04f),
+                new Vector2(0.96f, 0.68f),
                 Vector2.zero,
                 Vector2.zero);
             previewRoot.gameObject.AddComponent<CardPresentationLoopPreview>().Configure(index);
+        }
 
-            var captionPanel = CardPresentationMiniGameUi.AddPanel(
-                "Video Caption Panel",
-                content,
-                new Color(CardPresentationMiniGameUi.Card.r, CardPresentationMiniGameUi.Card.g, CardPresentationMiniGameUi.Card.b, 0.96f),
-                true);
-            CardPresentationMiniGameUi.Anchor(
-                captionPanel.rectTransform,
-                new Vector2(0.03f, 0.02f),
-                new Vector2(0.97f, 0.20f),
-                Vector2.zero,
-                Vector2.zero);
-
-            var caption = CardPresentationMiniGameUi.AddText(
-                "Video Caption",
-                captionPanel.transform,
-                CardCopy[2][index],
-                19,
+        private static void AddCardCopy(Transform parent, string name, string value)
+        {
+            var text = CardPresentationMiniGameUi.AddText(
+                name,
+                parent,
+                value,
+                CardCopyFontSize,
                 TextAnchor.MiddleCenter,
                 CardPresentationMiniGameUi.Ink,
                 FontStyle.Bold);
-            CardPresentationMiniGameUi.Stretch(caption.rectTransform, 14f, 14f, 6f, 6f);
+            text.resizeTextForBestFit = false;
+            CardPresentationMiniGameUi.Anchor(
+                text.rectTransform,
+                new Vector2(0.06f, 0.72f),
+                new Vector2(0.94f, 0.98f),
+                Vector2.zero,
+                Vector2.zero);
         }
 
         private void UpdatePageIndicator(int column)
@@ -830,6 +823,7 @@ namespace MyFirst3D.CardPresentation
 
             _feedbackText.text = "맥락이 자연스럽지 않습니다. 각 카드를 다시 살펴보세요.";
             _feedbackText.color = CardPresentationMiniGameUi.Failure;
+            _soundEffects?.PlayMismatch();
             StartCoroutine(BumpSubmitButton());
         }
 
@@ -860,6 +854,15 @@ namespace MyFirst3D.CardPresentation
             _running = false;
             SetControlsInteractable(false);
 
+            if (success)
+            {
+                _soundEffects?.PlaySuccess();
+            }
+            else
+            {
+                _soundEffects?.PlayTimeout();
+            }
+
             _resultOverlay.SetActive(true);
             _resultTitle.text = success ? "발표 구성 완료!" : "시간 종료";
             _resultTitle.color = success ? CardPresentationMiniGameUi.Success : CardPresentationMiniGameUi.Failure;
@@ -886,6 +889,67 @@ namespace MyFirst3D.CardPresentation
             for (var i = _root.childCount - 1; i >= 0; i--)
             {
                 Destroy(_root.GetChild(i).gameObject);
+            }
+        }
+
+        private sealed class CardPresentationSoundEffects
+        {
+            private const string ResourcePath = "SoundEffects/";
+
+            private readonly AudioSource _source;
+            private readonly bool _enabled;
+            private readonly float _volume;
+            private readonly AudioClip _start;
+            private readonly AudioClip _cardMove;
+            private readonly AudioClip _mismatch;
+            private readonly AudioClip _success;
+            private readonly AudioClip _timeout;
+
+            public CardPresentationSoundEffects(AudioSource source, bool enabled, float volume)
+            {
+                _enabled = enabled;
+                _volume = volume;
+                _source = source;
+                _source.playOnAwake = false;
+                _source.loop = false;
+                _source.pitch = 1f;
+                _source.volume = 1f;
+                _source.spatialBlend = 0f;
+                _source.dopplerLevel = 0f;
+                _source.bypassEffects = true;
+                _source.bypassListenerEffects = true;
+                _source.bypassReverbZones = true;
+
+                _start = LoadClip("CleanCuteV4_Start");
+                _cardMove = LoadClip("CleanCuteV4_CardMove");
+                _mismatch = LoadClip("CleanCuteV4_Mismatch");
+                _success = LoadClip("CleanCuteV4_Success");
+                _timeout = LoadClip("CleanCuteV4_Timeout");
+            }
+
+            public void PlayStart() => Play(_start);
+            public void PlayCardMove() => Play(_cardMove);
+            public void PlayMismatch() => Play(_mismatch);
+            public void PlaySuccess() => Play(_success);
+            public void PlayTimeout() => Play(_timeout);
+
+            private void Play(AudioClip clip)
+            {
+                if (_enabled && _source != null && clip != null)
+                {
+                    _source.PlayOneShot(clip, _volume);
+                }
+            }
+
+            private static AudioClip LoadClip(string clipName)
+            {
+                var clip = Resources.Load<AudioClip>(ResourcePath + clipName);
+                if (clip == null)
+                {
+                    Debug.LogWarning($"Mini game sound effect not found: {clipName}");
+                }
+
+                return clip;
             }
         }
 
