@@ -27,41 +27,38 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 {
                     new ThoughtTypingRound
                     {
-                        title = "\uc7a1\uc0dd\uac01 \uc81c\uac70",
+                        title = "산책길 가은 생각 정리",
                         warningText = "\uc7a1\uc0dd\uac01 \ucd9c\ud604!!",
-                        instruction = "\ube68\uac04 \uc7a1\uc0dd\uac01\ub9cc \uc785\ub825\ud558\uace0, \ubc1d\uc740 \ub2e8\uc5b4\ub294 \uac74\ub4dc\ub9ac\uc9c0 \ub9c8.",
-                        bubbleText = "\uc9c0\uae08 \uc9d1\uc911\ud574\uc57c \ud558\ub294\ub370...",
-                        timeLimitSeconds = 45f,
-                        mistakePenaltySeconds = 1.5f,
+                        instruction = "가은 관련 문장만 그대로 입력한 뒤 Enter로 지우세요. 나머지는 페이크입니다.",
+                        bubbleText = "\uadf8\uac8c\u2026\u2026.",
+                        timeLimitSeconds = 55f,
+                        mistakePenaltySeconds = 2f,
                         maxHealth = 3,
-                        simultaneousThoughtCount = 22,
+                        simultaneousThoughtCount = 10,
                         thoughtLifetimeSeconds = 5.5f,
-                        fadeInSeconds = 0.55f,
-                        fadeOutSeconds = 0.85f,
-                        wordFontSize = 54,
+                        fadeInSeconds = 0.45f,
+                        fadeOutSeconds = 0.35f,
+                        wordFontSize = 30,
                         successResultKey = "thought_success",
                         failureResultKey = "thought_failure",
                         harmfulThoughts = new List<string>
                         {
-                            "\uc9c8\ud22c",
-                            "\ub9dd\uc0c1",
-                            "\ubd88\uc548",
-                            "\ucd08\uc870",
-                            "\ud6c4\ud68c",
-                            "\uc7a1\ub150",
-                            "\uc758\uc2ec",
-                            "\ub3c4\ub9dd"
+                            "가은과 대화",
+                            "가은과 작업",
+                            "가은에게 솔직히",
+                            "가은이 고마움",
+                            "가은과 산책"
                         },
                         protectedThoughts = new List<string>
                         {
-                            "\ubbfc\uc218",
-                            "\ub208\ub9de\ucda4",
-                            "\uc2ec\uc7a5\uc18c\ub9ac",
-                            "\uc6c3\uc74c",
-                            "\uc9c4\uc2ec",
-                            "\uc6a9\uae30",
-                            "\uc57d\uc18d",
-                            "\uc0ac\ub791"
+                            "민용 생각",
+                            "보름달",
+                            "너무 빠름",
+                            "도망치자",
+                            "잠이나 자자",
+                            "발표 걱정",
+                            "물병",
+                            "아무 말 말자"
                         }
                     }
                 }

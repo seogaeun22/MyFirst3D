@@ -247,6 +247,9 @@ namespace MyFirst3D.InteractiveNovel
                     ReleaseVideoOutput();
                     StoryEnded?.Invoke();
                     break;
+                case StoryNodeType.None:
+                    _phase = PlaybackPhase.Video;
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }

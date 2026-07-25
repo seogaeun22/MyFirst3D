@@ -12,6 +12,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
     public sealed class WordSentenceClickBootstrap : MonoBehaviour
     {
         private const string RootName = "[Word Sentence Click Prototype]";
+        private const string GaeunScenarioMemoryResourcePath = "WordSentenceClickPrototype/GaeunScenarioMemory";
 
         private RectTransform _root;
         private GameObject _startPanel;
@@ -25,12 +26,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _thoughtButton;
         private RectTransform _loveShoutButton;
         private RectTransform _momoTalkButton;
+        private RectTransform _gaeunMemoryTalkButton;
+        private RectTransform _favoriteGameQuestionButton;
+        private RectTransform _presentationButton;
         private WordSentenceClickConfig _wordConfig;
         private ThoughtTypingConfig _thoughtConfig;
         private WordSentenceClickGame _wordGame;
         private ThoughtTypingGame _thoughtGame;
         private LoveShoutGame _loveShoutGame;
         private MomoTalkChatGame _momoTalkGame;
+        private PresentationArrangementGame _presentationGame;
         private VisualNovelRouteGame _routeGame;
         private bool _routeSuspendedByMiniGame;
 
@@ -90,7 +95,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Update()
         {
-            if (_wordGame == null && _thoughtGame == null && _loveShoutGame == null && _momoTalkGame == null && _routeGame == null)
+            if (_wordGame == null && _thoughtGame == null && _loveShoutGame == null && _momoTalkGame == null && _presentationGame == null && _routeGame == null)
             {
                 if (WasNumberPressed(1) || WasClicked(_wordButton))
                 {
@@ -113,6 +118,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 if (WasNumberPressed(4) || WasClicked(_momoTalkButton))
                 {
                     StartMomoTalkGame();
+                    return;
+                }
+
+                if (WasNumberPressed(5) || WasClicked(_gaeunMemoryTalkButton))
+                {
+                    StartMomoTalkGame(true);
+                    return;
+                }
+
+                if (WasNumberPressed(6) || WasClicked(_favoriteGameQuestionButton))
+                {
+                    StartFavoriteGameQuestionGame();
+                    return;
+                }
+
+                if (WasNumberPressed(7) || WasClicked(_presentationButton))
+                {
+                    StartPresentationGame();
                     return;
                 }
 
@@ -150,7 +173,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     _wordGame == null &&
                     _thoughtGame == null &&
                     _loveShoutGame == null &&
-                    _momoTalkGame == null)
+                    _momoTalkGame == null &&
+                    _presentationGame == null)
                 {
                     return;
                 }
@@ -266,7 +290,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private void BuildTitleMiniGames(RectTransform parent)
         {
             _titleMiniGamePanel = WordSentenceClickUi.AddRect("Title Mini Games", parent);
-            WordSentenceClickUi.Center(_titleMiniGamePanel, new Vector2(850f, 360f), new Vector2(-520f, -314f));
+            WordSentenceClickUi.Center(_titleMiniGamePanel, new Vector2(850f, 700f), new Vector2(-520f, -168f));
 
             var accent = WordSentenceClickUi.AddPillPanel(
                 "Title Mini Games Accent",
@@ -288,7 +312,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var prompt = WordSentenceClickUi.AddText(
                 "Title Mini Games Prompt",
                 _titleMiniGamePanel,
-                "숫자키 1~4 또는 카드를 눌러 바로 시작",
+                "숫자키 1~7 또는 카드를 눌러 바로 시작",
                 19,
                 TextAnchor.MiddleLeft,
                 new Color(0.56f, 0.5f, 0.54f, 1f));
@@ -302,7 +326,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "1",
                 "\ubb38\uc7a5 \ub9cc\ub4e4\uae30",
                 "\ub2e8\uc5b4\ub97c \uace8\ub77c \ubb38\uc7a5\uc744 \uc644\uc131",
-                new Vector2(-214f, 48f),
+                new Vector2(-214f, 170f),
                 new Color(1f, 0.45f, 0.62f, 1f));
 
             _thoughtButton = CreateMiniGameCard(
@@ -311,7 +335,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "2",
                 "\uc7a1\uc0dd\uac01 \uc81c\uac70",
                 "\uad6c\ub984 \uc18d \ub2e8\uc5b4\ub97c \uc785\ub825",
-                new Vector2(214f, 48f),
+                new Vector2(214f, 170f),
                 new Color(0.98f, 0.58f, 0.7f, 1f));
 
             _loveShoutButton = CreateMiniGameCard(
@@ -320,7 +344,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "3",
                 "\uc0ac\ub791\ud574 \uc678\uce58\uae30",
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\ub85c \ud638\uac10\ub3c4 \uc0c1\uc2b9",
-                new Vector2(-214f, -98f),
+                new Vector2(-214f, 24f),
                 new Color(0.94f, 0.42f, 0.58f, 1f));
 
             _momoTalkButton = CreateMiniGameCard(
@@ -329,8 +353,35 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 "4",
                 "\uac00\uc740 \ud1a1 \ub300\ud654",
                 "\uba54\uc2dc\uc9c0\ub85c \uc810\uc218\uc640 \ud638\uac10\ub3c4 \ud655\uc778",
-                new Vector2(214f, -98f),
+                new Vector2(214f, 24f),
                 new Color(0.96f, 0.36f, 0.6f, 1f));
+
+            _gaeunMemoryTalkButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
+                "Start Gaeun Memory Talk Button",
+                "5",
+                "\uac00\uc740 \uae30\uc5b5 \ud1a1",
+                "\ub300\ubcf8 \ud750\ub984\uc744 \uae30\uc5b5\ud55c LLM \ub300\ud654",
+                new Vector2(-214f, -122f),
+                new Color(0.9f, 0.2f, 0.43f, 1f));
+
+            _favoriteGameQuestionButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
+                "Start Favorite Game Question Button",
+                "6",
+                "\uc88b\uc544\ud558\ub294 \uac8c\uc784",
+                "\ub2f5\uc7a5\uc744 LLM\uc774 \ud3c9\uac00",
+                new Vector2(214f, -122f),
+                new Color(1f, 0.52f, 0.66f, 1f));
+
+            _presentationButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
+                "Start Presentation Button",
+                "7",
+                "\ubc1c\ud45c \ud654\uba74 \ubc30\uce58",
+                "3\uce78\uc744 \uc21c\uc11c\ub300\ub85c \uc644\uc131",
+                new Vector2(0f, -268f),
+                new Color(0.96f, 0.48f, 0.63f, 1f));
         }
 
         private RectTransform CreateTitleMenuButton(
@@ -476,7 +527,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void StartWordGame()
         {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _routeGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
             {
                 return;
             }
@@ -496,7 +547,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void StartThoughtGame()
         {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _routeGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
             {
                 return;
             }
@@ -516,7 +567,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void StartLoveShoutGame()
         {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _routeGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
             {
                 return;
             }
@@ -533,9 +584,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _loveShoutGame.Begin();
         }
 
-        private void StartMomoTalkGame()
+        private void StartMomoTalkGame(bool useScenarioMemory = false)
         {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _routeGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
             {
                 return;
             }
@@ -548,12 +599,45 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
 
             _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            if (useScenarioMemory)
+            {
+                var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
+                _momoTalkGame.ConfigureChapter4ContactSelect(memory != null ? memory.text : string.Empty);
+            }
+            else
+            {
+                _momoTalkGame.ConfigureChapter2ScriptedPhone();
+            }
+
+            _momoTalkGame.Completed += HandleGameCompleted;
             _momoTalkGame.Begin();
+        }
+
+        private void StartFavoriteGameQuestionGame()
+        {
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
+            {
+                return;
+            }
+
+            _startPanel.SetActive(false);
+            StartFavoriteGameQuestionGameCore();
+        }
+
+        private void StartPresentationGame()
+        {
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
+            {
+                return;
+            }
+
+            _startPanel.SetActive(false);
+            StartPresentationGameCore();
         }
 
         private void StartVisualNovelRoute(string sceneId, bool showFlowchart)
         {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _routeGame != null)
+            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _presentationGame != null || _routeGame != null)
             {
                 return;
             }
@@ -583,7 +667,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _wordGame != null ||
                 _thoughtGame != null ||
                 _loveShoutGame != null ||
-                _momoTalkGame != null)
+                _momoTalkGame != null ||
+                _presentationGame != null)
             {
                 return;
             }
@@ -593,8 +678,29 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
             {
+                case "word":
+                    StartWordGameFromRoute();
+                    break;
                 case "thought":
                     StartThoughtGameFromRoute();
+                    break;
+                case "chat":
+                case "gaeun":
+                case "gaeuntalk":
+                    StartGaeunMemoryTalkGameFromRoute();
+                    break;
+                case "message":
+                case "momotalk":
+                case "check":
+                    StartMessageCheckGameFromRoute();
+                    break;
+                case "favorite":
+                case "favoritegame":
+                case "phone":
+                    StartFavoriteGameQuestionGameFromRoute();
+                    break;
+                case "presentation":
+                    StartPresentationGameFromRoute();
                     break;
                 case "love":
                 case "shout":
@@ -658,6 +764,68 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _loveShoutGame.Begin();
         }
 
+        private void StartFavoriteGameQuestionGameFromRoute()
+        {
+            StartFavoriteGameQuestionGameCore();
+        }
+
+        private void StartGaeunMemoryTalkGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Gaeun Memory Talk Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
+            _momoTalkGame.ConfigureRouteGaeunChat(memory != null ? memory.text : string.Empty);
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartMessageCheckGameFromRoute()
+        {
+            var gameRoot = new GameObject("Route Message Check Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            _momoTalkGame.ConfigureMessageCheck();
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartPresentationGameFromRoute()
+        {
+            StartPresentationGameCore();
+        }
+
+        private void StartFavoriteGameQuestionGameCore()
+        {
+            var gameRoot = new GameObject("Favorite Game Question Mini Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
+            _momoTalkGame.ConfigureFavoriteGameQuestion();
+            _momoTalkGame.Completed += HandleGameCompleted;
+            _momoTalkGame.Begin();
+        }
+
+        private void StartPresentationGameCore()
+        {
+            var gameRoot = new GameObject("Presentation Arrangement Game", typeof(RectTransform));
+            var rect = gameRoot.GetComponent<RectTransform>();
+            rect.SetParent(_root, false);
+            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
+
+            _presentationGame = gameRoot.AddComponent<PresentationArrangementGame>();
+            _presentationGame.Completed += HandleGameCompleted;
+            _presentationGame.Begin();
+        }
+
         private void CloseGame(string resultKey)
         {
             _routeSuspendedByMiniGame = false;
@@ -699,8 +867,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_momoTalkGame != null)
             {
+                _momoTalkGame.Completed -= HandleGameCompleted;
                 Destroy(_momoTalkGame.gameObject);
                 _momoTalkGame = null;
+            }
+
+            if (_presentationGame != null)
+            {
+                _presentationGame.Completed -= HandleGameCompleted;
+                Destroy(_presentationGame.gameObject);
+                _presentationGame = null;
             }
         }
 
@@ -721,6 +897,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                      Keyboard.current.numpad3Key.wasPressedThisFrame,
                 4 => Keyboard.current.digit4Key.wasPressedThisFrame ||
                      Keyboard.current.numpad4Key.wasPressedThisFrame,
+                5 => Keyboard.current.digit5Key.wasPressedThisFrame ||
+                     Keyboard.current.numpad5Key.wasPressedThisFrame,
+                6 => Keyboard.current.digit6Key.wasPressedThisFrame ||
+                     Keyboard.current.numpad6Key.wasPressedThisFrame,
+                7 => Keyboard.current.digit7Key.wasPressedThisFrame ||
+                     Keyboard.current.numpad7Key.wasPressedThisFrame,
                 _ => false
             };
         }

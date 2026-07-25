@@ -386,7 +386,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 rank + "\n\n" +
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\n" +
                 _maxGameDb.ToString("0.0") + " dB\n\n" +
-                "\ud638\uac10\ub3c4 +" + affection;
+                "\ubc18\uc751 \uae30\ub85d \uc644\ub8cc";
 
             _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_" + affection));
         }

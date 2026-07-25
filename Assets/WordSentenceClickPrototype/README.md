@@ -1,22 +1,28 @@
 # Word Sentence Click Prototype
 
-Play the project to open the visual novel title screen. Press `START` first, then choose scene `1`, `2`, `3`, or `4`.
+Play the project to open the visual novel title screen. Press `START` first, then choose scene `1` through `7`.
 
-The title screen is a bright romantic visual novel style menu with a large empty artwork area on the left, the title logo on the right, and `START`, `FLOWCHART`, `CONFIG`, and `EXIT` in the lower-right menu area. The three prototype scenes are shown only after choosing `START`. It uses the MapleStory typeface from `Assets/WordSentenceClickPrototype/Resources/Fonts`.
+The title screen is a bright romantic visual novel style menu with a large empty artwork area on the left, the title logo on the right, and `START`, `FLOWCHART`, `CONFIG`, and `EXIT` in the lower-right menu area. The prototype scenes are shown only after choosing `START`. It uses the MapleStory typeface from `Assets/WordSentenceClickPrototype/Resources/Fonts`.
 
 Optional title art can be added as a Sprite resource at:
 
 `Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/TitleArtwork.png`
 
-`1` opens the moving word sentence mini game. The timer gauge shrinks as time runs out, words speed up under pressure, and a picked word fails immediately if it cannot lead to any accepted answer.
+`1` opens the defense-planning sentence mini game. It uses the chapter 1 scene where Hyunbin has to answer Gaeun and Minyong about a defense game idea. The player completes a short 4-word sentence by clicking words in order. Correct words lock into the current slot, wrong clicks immediately reduce the 3 lives shown on screen, and the sentence resolves automatically when all 4 slots are filled.
 
-`2` opens the thought typing mini game. It starts with a warning, then many overlapping word clouds appear at the same time. Each word is written inside its own cloud. Type harmful red thoughts in the bottom input display, then press `Enter` to remove that cloud layer. Protected words use a different bright color; typing one reduces HP. Clear the harmful words before the timer ends. HP starts at `3`; when HP reaches `0`, the round fails.
+`2` opens the thought typing mini game. It uses the chapter 5 walk scene where Hyunbin has to sort out what to say to Gaeun. It starts with a warning, then overlapping thought clouds appear inside the game box. Type only the short Gaeun-related sentences in the bottom input display, then press `Enter` to remove that cloud. Other clouds are fakes; typing one reduces HP. HP starts at `3`; when HP reaches `0`, the round fails.
 
 Korean thoughts use a built-in 2-beolsik composer, so Korean words can be typed by their keyboard positions even if Unity does not deliver IME text correctly.
 
 `3` opens the love shout mini game. It uses the Windows default microphone for 3 seconds, records the highest game decibel value, shows a live shout rank, and turns that into an affection gain.
 
-`4` opens the phone chat check prototype. It starts on a centered vertical phone UI, shows a new message from `가은`, then opens the chat room when the message card is clicked. The profile image is a blank default profile. After the player types and sends any chat message, `가은` replies with `.`. Long messages keep their font size, grow into taller chat bubbles, and the chat history can be scrolled with the mouse wheel or by dragging. The input cursor can be moved by clicking inside the input field or using the arrow keys.
+`4` opens the chapter 2 phone scene. The first notification is `현빈씨 지금 뭐해요??`, then script choices appear inside the chat. Choosing a reply adds Hyunbin's scripted answer as the player's bubble, and the final `현빈씨는 좋아하는 게임 있으세요?` prompt lets the player type a free answer for the favorite-game scoring.
+
+`5` opens the chapter 4 phone scene. The phone shows choices for `가은`, `민용`, and sleeping. The sleep route starts Gaeun's late-night LLM chat, runs for 5 scored replies with scenario memory, and ends directly without showing the score as a character message.
+
+`6` opens the chapter 2 favorite-game phone mini game. Gaeun asks `현빈씨는 좋아하는 게임 있으세요?`; the player types an answer, the LLM scores it, and the game shows fixed script reactions. Answers mentioning `더파이널스` pass even if the API is temporarily unavailable.
+
+`7` opens the chapter 6 presentation arrangement mini game. Choose the right card for each of the three slots: `게임 소개`, `핵심 시스템`, and `플레이 영상`.
 
 Edit the word sentence game data here:
 
@@ -25,6 +31,10 @@ Edit the word sentence game data here:
 Edit the thought typing game data here:
 
 `Assets/WordSentenceClickPrototype/Resources/ThoughtTypingPrototype/ThoughtTypingConfig.json`
+
+Edit route mini game placement here:
+
+`Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/VisualNovelRouteScenario.json`
 
 Word sentence fields:
 
@@ -40,8 +50,8 @@ Word sentence fields:
 
 Thought typing fields:
 
-- `harmfulThoughts`: words to type and remove.
-- `protectedThoughts`: words not to type. If one is typed, HP is reduced.
+- `harmfulThoughts`: Gaeun-related sentences to type and remove.
+- `protectedThoughts`: fake sentences not to type. If one is typed, HP is reduced.
 - `simultaneousThoughtCount`: how many words appear at the same time. The game spawns harmful words at about twice the protected word count.
 - `warningText`: start warning text.
 - `bubbleText`: text shown at the top of the thought bubble.
@@ -49,7 +59,7 @@ Thought typing fields:
 - `maxHealth`: starting HP.
 - `fadeInSeconds`: how long the thought takes to appear.
 - `fadeOutSeconds`: how long a thought takes to fade away near the end of its lifetime.
-- `thoughtLifetimeSeconds`: how long each thought stays before it fades out. Harmful thoughts that escape reduce HP.
+- `thoughtLifetimeSeconds`: legacy field. Current clouds stay until typed or the round ends.
 - `mistakePenaltySeconds`: time removed after a wrong typed word or protected word.
 - `timeLimitSeconds`: time limit. If harmful words remain when it ends, the round fails.
 

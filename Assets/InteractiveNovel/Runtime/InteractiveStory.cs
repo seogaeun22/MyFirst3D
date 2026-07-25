@@ -8,9 +8,10 @@ namespace MyFirst3D.InteractiveNovel
 {
     public enum StoryNodeType
     {
-        Choice,
-        MiniGame,
-        Ending
+        Choice = 0,
+        MiniGame = 1,
+        Ending = 2,
+        None = 3
     }
 
     [Serializable]
@@ -48,7 +49,7 @@ namespace MyFirst3D.InteractiveNovel
         public MiniGameBehaviour MiniGamePrefab;
 
         [LabelText("Transitions")]
-        [HideIf(nameof(IsEnding))]
+        [HideIf(nameof(HasNoTransitions))]
         [ListDrawerSettings(DefaultExpandedState = true, ShowPaging = false)]
         public List<StoryTransition> Transitions = new();
 
@@ -56,7 +57,7 @@ namespace MyFirst3D.InteractiveNovel
         public Vector2 EditorPosition = new(80f, 80f);
 
         private bool UsesMiniGame => Type == StoryNodeType.MiniGame;
-        private bool IsEnding => Type == StoryNodeType.Ending;
+        private bool HasNoTransitions => Type == StoryNodeType.Ending || Type == StoryNodeType.None;
 
         public StoryTransition FindTransition(string key)
         {
@@ -158,7 +159,7 @@ namespace MyFirst3D.InteractiveNovel
                 errors.Add($"'{nodeName}' has no video clip.");
             }
 
-            if (node.Type == StoryNodeType.Ending)
+            if (node.Type == StoryNodeType.Ending || node.Type == StoryNodeType.None)
             {
                 return;
             }

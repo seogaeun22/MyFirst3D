@@ -11,18 +11,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
     [RequireComponent(typeof(RectTransform))]
     public sealed class VisualNovelRouteGame : MonoBehaviour
     {
-        public const string StartSceneId = "prologue_nexon_hall";
+        public const string StartSceneId = "game_start";
 
         private const string ScenarioResourcePath = "WordSentenceClickPrototype/VisualNovelRouteScenario";
         private const string UnlocksPlayerPrefsKey = "MyFirst3D.VisualNovelRoute.Unlocks.v1";
         private const float ChoiceStartY = 116f;
         private const float ChoiceGap = 84f;
-        private const float FlowNodeWidth = 152f;
-        private const float FlowNodeHeight = 54f;
+        private const float FlowNodeWidth = 320f;
+        private const float FlowNodeHeight = 96f;
         private const float FlowViewportWidth = 1640f;
         private const float FlowViewportHeight = 920f;
-        private const float FlowContentMinWidth = 2320f;
+        private const float FlowContentMinWidth = 3600f;
         private const float FlowContentPadding = 360f;
+        private const float FlowHorizontalScale = 1.45f;
+        private const float FlowVerticalScale = 1.22f;
         private const int DefaultStartingAffection = 3;
 
         private static readonly Color Surface = Color.white;
@@ -43,8 +45,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private string _currentSceneId;
         private bool _flowchartFromTitle;
         private bool _showingFlowchart;
-        private int _affection;
-        private Text _affectionText;
+        private int _gaeunAffection;
+        private int _minyongAffection;
         private string _routeNotice;
         private RectTransform _escapeMenu;
         private readonly HashSet<string> _completedMiniGameSceneIds = new HashSet<string>();
@@ -59,7 +61,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             LoadUnlocks();
             UnlockScene(GetStartSceneId());
             _completedMiniGameSceneIds.Clear();
-            _affection = Mathf.Max(0, _scenario.startingAffection);
+            var startingGaeunAffection = _scenario.startingGaeunAffection != 0
+                ? _scenario.startingGaeunAffection
+                : _scenario.startingAffection;
+            _gaeunAffection = Mathf.Max(0, startingGaeunAffection);
+            _minyongAffection = Mathf.Max(0, _scenario.startingMinyongAffection);
 
             if (showFlowchart)
             {
@@ -151,7 +157,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             UnlockScene(scene.id);
             ClearChildren();
             BuildBackground();
-            AddAffectionHud();
 
             var chapterText = WordSentenceClickUi.AddText(
                 "Route Chapter",
@@ -182,7 +187,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (IsEnding(scene))
             {
                 AddRouteNotice();
-                AddEndingScoreNote(scene);
                 AddEndingReturnButton(scene);
                 return;
             }
@@ -190,27 +194,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             AddRouteNotice();
             AddMiniGameSlot(scene);
             AddChoiceList(scene);
-        }
-
-        private void AddAffectionHud()
-        {
-            var panel = WordSentenceClickUi.AddRoundedPanel("Affection Badge", _root, Surface);
-            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(250f, 56f), new Vector2(-690f, 456f));
-            var outline = panel.gameObject.AddComponent<Outline>();
-            outline.effectColor = BorderColor;
-            outline.effectDistance = new Vector2(2f, -2f);
-
-            _affectionText = WordSentenceClickUi.AddText(
-                "Affection Badge Text",
-                panel.rectTransform,
-                string.Empty,
-                22,
-                TextAnchor.MiddleCenter,
-                DeepPink,
-                FontStyle.Bold);
-            _affectionText.resizeTextForBestFit = false;
-            WordSentenceClickUi.Stretch(_affectionText.rectTransform, 14f, 14f, 5f, 5f);
-            UpdateAffectionText();
         }
 
         private void AddRouteNotice()
@@ -233,20 +216,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _routeNotice = string.Empty;
         }
 
-        private void AddEndingScoreNote(VisualNovelRouteScene scene)
-        {
-            var note = WordSentenceClickUi.AddText(
-                "Ending Affection Note",
-                _root,
-                IsBadEnding(scene) ? "호감도와 관계없이 배드엔딩입니다." : $"최종 호감도 {_affection}",
-                24,
-                TextAnchor.MiddleCenter,
-                SoftText,
-                FontStyle.Bold);
-            note.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(note.rectTransform, new Vector2(760f, 48f), new Vector2(0f, 154f));
-        }
-
         private void AddChoiceList(VisualNovelRouteScene scene)
         {
             var choiceStartY = HasMiniGameSlot(scene) ? -22f : ChoiceStartY;
@@ -263,6 +232,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (scene.choices == null || scene.choices.Length == 0)
             {
+                if (HasMiniGameSlot(scene))
+                {
+                    return;
+                }
+
                 AddRouteButton("Main Return Button", "메인화면으로", new Vector2(0f, 0f), MainPink, ReturnToTitle);
                 return;
             }
@@ -287,20 +261,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static string BuildChoiceLabel(int choiceIndex, VisualNovelRouteChoice choice)
         {
-            var label = $"{choiceIndex + 1}. {choice.label}";
-            if (choice.affectionDelta != 0)
-            {
-                label += choice.affectionDelta > 0
-                    ? $"  호감도 +{choice.affectionDelta}"
-                    : $"  호감도 {choice.affectionDelta}";
-            }
-
-            if (choice.minAffection > 0)
-            {
-                label += $"  필요 {choice.minAffection}";
-            }
-
-            return label;
+            return $"{choiceIndex + 1}. {choice.label}";
         }
 
         private void AddMiniGameSlot(VisualNovelRouteScene scene)
@@ -385,7 +346,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            ApplyAffection(choice.affectionDelta);
+            ApplyAffection(choice.GetGaeunAffectionDelta(), choice.minyongAffectionDelta);
             var targetId = ResolveChoiceTarget(choice);
             if (string.IsNullOrWhiteSpace(targetId) || !_sceneById.ContainsKey(targetId))
             {
@@ -399,27 +360,28 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private string ResolveChoiceTarget(VisualNovelRouteChoice choice)
         {
-            if (choice.minAffection > 0 &&
-                _affection < choice.minAffection &&
+            var minGaeunAffection = choice.GetMinGaeunAffection();
+            var minMinyongAffection = Mathf.Max(0, choice.minMinyongAffection);
+            if ((minGaeunAffection > 0 || minMinyongAffection > 0) &&
+                (_gaeunAffection < minGaeunAffection || _minyongAffection < minMinyongAffection) &&
                 !string.IsNullOrWhiteSpace(choice.fallbackTargetId))
             {
-                _routeNotice = $"호감도 {_affection}. 필요한 호감도 {choice.minAffection}에 닿지 못했습니다.";
+                _routeNotice = "아직 이 선택으로 이어질 만큼 마음이 닿지 않았습니다.";
                 return choice.fallbackTargetId;
             }
 
             return choice.targetId;
         }
 
-        private void ApplyAffection(int delta)
+        private void ApplyAffection(int gaeunDelta, int minyongDelta)
         {
-            if (delta == 0)
+            if (gaeunDelta == 0 && minyongDelta == 0)
             {
                 return;
             }
 
-            _affection = Mathf.Max(0, _affection + delta);
-            _routeNotice = delta > 0 ? $"호감도 +{delta}" : $"호감도 {delta}";
-            UpdateAffectionText();
+            _gaeunAffection = Mathf.Max(0, _gaeunAffection + gaeunDelta);
+            _minyongAffection = Mathf.Max(0, _minyongAffection + minyongDelta);
         }
 
         public void ApplyMiniGameResult(string resultKey)
@@ -433,8 +395,55 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _completedMiniGameSceneIds.Add(_currentSceneId);
+            var slot = scene.miniGame;
             var success = IsSuccessResultKey(resultKey);
-            ApplyAffection(success ? scene.miniGame.successAffectionDelta : scene.miniGame.failureAffectionDelta);
+            var resultTarget = FindMiniGameResultTarget(slot, resultKey);
+            ApplyAffection(
+                (success ? slot.GetSuccessGaeunAffectionDelta() : slot.GetFailureGaeunAffectionDelta()) +
+                (resultTarget?.GetGaeunAffectionDelta() ?? 0),
+                (success ? slot.successMinyongAffectionDelta : slot.failureMinyongAffectionDelta) +
+                (resultTarget?.minyongAffectionDelta ?? 0));
+
+            var targetId = ResolveMiniGameTarget(slot, resultTarget, success);
+            if (!string.IsNullOrWhiteSpace(targetId) && _sceneById.ContainsKey(targetId))
+            {
+                UnlockScene(targetId);
+                ShowScene(targetId);
+            }
+        }
+
+        private static VisualNovelRouteResultTarget FindMiniGameResultTarget(VisualNovelRouteMiniGame slot, string resultKey)
+        {
+            if (slot?.resultTargets != null && !string.IsNullOrWhiteSpace(resultKey))
+            {
+                for (var i = 0; i < slot.resultTargets.Length; i++)
+                {
+                    var resultTarget = slot.resultTargets[i];
+                    if (resultTarget == null ||
+                        string.IsNullOrWhiteSpace(resultTarget.resultKey) ||
+                        string.IsNullOrWhiteSpace(resultTarget.targetId))
+                    {
+                        continue;
+                    }
+
+                    if (string.Equals(resultTarget.resultKey.Trim(), resultKey.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        return resultTarget;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static string ResolveMiniGameTarget(VisualNovelRouteMiniGame slot, VisualNovelRouteResultTarget resultTarget, bool success)
+        {
+            if (!string.IsNullOrWhiteSpace(resultTarget?.targetId))
+            {
+                return resultTarget.targetId;
+            }
+
+            return success ? slot?.successTargetId : slot?.failureTargetId;
         }
 
         private static bool IsSuccessResultKey(string resultKey)
@@ -449,14 +458,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
                    !key.Contains("fail") &&
                    !key.Contains("no_mic") &&
                    !key.Contains("closed");
-        }
-
-        private void UpdateAffectionText()
-        {
-            if (_affectionText != null)
-            {
-                _affectionText.text = $"호감도 {_affection}";
-            }
         }
 
         private void RequestMiniGame(string miniGameKind)
@@ -503,15 +504,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var viewport = image.rectTransform;
             WordSentenceClickUi.Center(viewport, new Vector2(FlowViewportWidth, FlowViewportHeight), new Vector2(0f, -48f));
 
-            var mask = viewport.gameObject.AddComponent<Mask>();
-            mask.showMaskGraphic = false;
+            viewport.gameObject.AddComponent<RectMask2D>();
             return viewport;
         }
 
         private RectTransform AddFlowContent(RectTransform viewport, HashSet<string> visibleSceneIds)
         {
             var bounds = CalculateFlowBounds(visibleSceneIds);
-            var contentWidth = Mathf.Max(FlowContentMinWidth, bounds.x + FlowContentPadding * 2f);
+            var maxAbsoluteX = CalculateMaxAbsoluteFlowX(visibleSceneIds);
+            var contentWidth = Mathf.Max(
+                FlowContentMinWidth,
+                bounds.x + FlowContentPadding * 2f,
+                FlowViewportWidth + maxAbsoluteX * 2f + FlowNodeWidth + FlowContentPadding);
             var contentHeight = Mathf.Max(FlowViewportHeight, bounds.y + 220f);
             var content = WordSentenceClickUi.AddRect("Flowchart Tree", viewport);
             WordSentenceClickUi.Center(content, new Vector2(contentWidth, contentHeight), Vector2.zero);
@@ -541,21 +545,37 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
                 if (!hasAny)
                 {
-                    minX = scene.flowX;
-                    maxX = scene.flowX;
-                    minY = scene.flowY;
-                    maxY = scene.flowY;
+                    var position = GetFlowPosition(scene);
+                    minX = position.x;
+                    maxX = position.x;
+                    minY = position.y;
+                    maxY = position.y;
                     hasAny = true;
                     continue;
                 }
 
-                minX = Mathf.Min(minX, scene.flowX);
-                maxX = Mathf.Max(maxX, scene.flowX);
-                minY = Mathf.Min(minY, scene.flowY);
-                maxY = Mathf.Max(maxY, scene.flowY);
+                var flowPosition = GetFlowPosition(scene);
+                minX = Mathf.Min(minX, flowPosition.x);
+                maxX = Mathf.Max(maxX, flowPosition.x);
+                minY = Mathf.Min(minY, flowPosition.y);
+                maxY = Mathf.Max(maxY, flowPosition.y);
             }
 
             return new Vector2(maxX - minX + FlowNodeWidth, maxY - minY + FlowNodeHeight);
+        }
+
+        private float CalculateMaxAbsoluteFlowX(HashSet<string> visibleSceneIds)
+        {
+            var maxAbsoluteX = 0f;
+            foreach (var scene in _scenario.scenes)
+            {
+                if (scene != null && visibleSceneIds.Contains(scene.id))
+                {
+                    maxAbsoluteX = Mathf.Max(maxAbsoluteX, Mathf.Abs(GetFlowPosition(scene).x));
+                }
+            }
+
+            return maxAbsoluteX;
         }
 
         private float GetInitialFlowOffsetX(float maxHorizontalOffset)
@@ -566,7 +586,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return 0f;
             }
 
-            return Mathf.Clamp(-focusScene.flowX, -maxHorizontalOffset, maxHorizontalOffset);
+            return Mathf.Clamp(-GetFlowPosition(focusScene).x, -maxHorizontalOffset, maxHorizontalOffset);
         }
 
         private HashSet<string> BuildFlowVisibleSceneIds()
@@ -581,22 +601,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             visibleSceneIds.Add(GetStartSceneId());
-            foreach (var sceneId in _unlockedSceneIds)
-            {
-                if (!_sceneById.TryGetValue(sceneId, out var scene) || scene.choices == null)
-                {
-                    continue;
-                }
-
-                foreach (var choice in scene.choices)
-                {
-                    if (choice != null && _sceneById.ContainsKey(choice.targetId))
-                    {
-                        visibleSceneIds.Add(choice.targetId);
-                    }
-                }
-            }
-
             return visibleSceneIds;
         }
 
@@ -606,17 +610,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
             foreach (var scene in _scenario.scenes)
             {
                 if (scene == null ||
-                    scene.choices == null ||
                     !_unlockedSceneIds.Contains(scene.id) ||
                     !visibleSceneIds.Contains(scene.id))
                 {
                     continue;
                 }
 
-                var from = new Vector2(scene.flowX, scene.flowY);
-                for (var i = 0; i < scene.choices.Length; i++)
+                var from = GetFlowPosition(scene);
+                foreach (var targetId in GetSceneTargetIds(scene))
                 {
-                    var targetId = scene.choices[i]?.targetId;
                     if (string.IsNullOrWhiteSpace(targetId) ||
                         !_sceneById.TryGetValue(targetId, out var target) ||
                         !visibleSceneIds.Contains(targetId))
@@ -634,7 +636,66 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     var color = targetUnlocked
                         ? new Color(0.9f, 0.2f, 0.43f, 0.62f)
                         : new Color(0.91f, 0.81f, 0.85f, 0.55f);
-                    AddLine(content, from, new Vector2(target.flowX, target.flowY), color);
+                    AddLine(content, from, GetFlowPosition(target), color);
+                }
+            }
+        }
+
+        private IEnumerable<string> GetSceneTargetIds(VisualNovelRouteScene scene)
+        {
+            if (scene == null)
+            {
+                yield break;
+            }
+
+            if (scene.choices != null)
+            {
+                for (var i = 0; i < scene.choices.Length; i++)
+                {
+                    var choice = scene.choices[i];
+                    if (choice == null)
+                    {
+                        continue;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(choice.targetId))
+                    {
+                        yield return choice.targetId;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(choice.fallbackTargetId))
+                    {
+                        yield return choice.fallbackTargetId;
+                    }
+                }
+            }
+
+            if (scene.miniGame == null)
+            {
+                yield break;
+            }
+
+            if (!string.IsNullOrWhiteSpace(scene.miniGame.successTargetId))
+            {
+                yield return scene.miniGame.successTargetId;
+            }
+
+            if (!string.IsNullOrWhiteSpace(scene.miniGame.failureTargetId))
+            {
+                yield return scene.miniGame.failureTargetId;
+            }
+
+            if (scene.miniGame.resultTargets == null)
+            {
+                yield break;
+            }
+
+            for (var i = 0; i < scene.miniGame.resultTargets.Length; i++)
+            {
+                var resultTarget = scene.miniGame.resultTargets[i];
+                if (!string.IsNullOrWhiteSpace(resultTarget?.targetId))
+                {
+                    yield return resultTarget.targetId;
                 }
             }
         }
@@ -649,27 +710,28 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
 
                 var unlocked = _unlockedSceneIds.Contains(scene.id);
-                var color = unlocked ? GetSceneTitleColor(scene) : LockedColor;
+                var isMiniGame = HasMiniGameSlot(scene);
+                var color = isMiniGame ? AccentPink : GetSceneTitleColor(scene);
                 var node = WordSentenceClickUi.AddPillPanel("Flow Node " + scene.id, content, color);
                 var rect = node.rectTransform;
-                WordSentenceClickUi.Center(rect, new Vector2(FlowNodeWidth, FlowNodeHeight), new Vector2(scene.flowX, scene.flowY));
+                WordSentenceClickUi.Center(rect, new Vector2(FlowNodeWidth, FlowNodeHeight), GetFlowPosition(scene));
                 node.raycastTarget = unlocked;
                 var outline = node.gameObject.AddComponent<Outline>();
-                outline.effectColor = unlocked ? Color.white : BorderColor;
-                outline.effectDistance = new Vector2(2f, -2f);
+                outline.effectColor = Color.white;
+                outline.effectDistance = new Vector2(3f, -3f);
 
                 var text = WordSentenceClickUi.AddText(
                     "Flow Node Text",
                     rect,
-                    unlocked ? scene.title : "?",
-                    15,
+                    scene.title,
+                    22,
                     TextAnchor.MiddleCenter,
-                    unlocked ? Color.white : SoftText,
+                    Color.white,
                     FontStyle.Bold);
                 text.resizeTextForBestFit = true;
-                text.resizeTextMinSize = 10;
-                text.resizeTextMaxSize = 15;
-                WordSentenceClickUi.Stretch(text.rectTransform, 12f, 12f, 6f, 6f);
+                text.resizeTextMinSize = 14;
+                text.resizeTextMaxSize = 22;
+                WordSentenceClickUi.Stretch(text.rectTransform, 18f, 18f, 10f, 10f);
 
                 if (!unlocked)
                 {
@@ -679,6 +741,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 WordSentenceClickUi.AddPressFeedback(rect);
                 AddClick(rect, () => ShowScene(scene.id));
             }
+        }
+
+        private static Vector2 GetFlowPosition(VisualNovelRouteScene scene)
+        {
+            return scene == null
+                ? Vector2.zero
+                : new Vector2(scene.flowX * FlowHorizontalScale, scene.flowY * FlowVerticalScale);
         }
 
         private void ToggleEscapeMenu()
@@ -810,7 +879,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var image = WordSentenceClickUi.AddPanel("Flow Line", parent, color);
             image.raycastTarget = false;
             var rect = image.rectTransform;
-            WordSentenceClickUi.Center(rect, new Vector2(length, 4f), (from + to) * 0.5f);
+            WordSentenceClickUi.Center(rect, new Vector2(length, 8f), (from + to) * 0.5f);
             rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             rect.SetAsFirstSibling();
         }
@@ -905,6 +974,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 startSceneId = StartSceneId,
                 startingAffection = DefaultStartingAffection,
+                startingGaeunAffection = DefaultStartingAffection,
+                startingMinyongAffection = 0,
                 scenes = new[]
                 {
                     new VisualNovelRouteScene
@@ -927,6 +998,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
     {
         public string startSceneId;
         public int startingAffection;
+        public int startingGaeunAffection;
+        public int startingMinyongAffection;
         public VisualNovelRouteScene[] scenes;
     }
 
@@ -949,9 +1022,41 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public string kind;
         public int successAffectionDelta = 1;
         public int failureAffectionDelta = -1;
+        public int successGaeunAffectionDelta;
+        public int failureGaeunAffectionDelta;
+        public int successMinyongAffectionDelta;
+        public int failureMinyongAffectionDelta;
+        public string successTargetId;
+        public string failureTargetId;
         public string title;
         public string description;
         public string buttonLabel;
+        public VisualNovelRouteResultTarget[] resultTargets;
+
+        public int GetSuccessGaeunAffectionDelta()
+        {
+            return successGaeunAffectionDelta != 0 ? successGaeunAffectionDelta : successAffectionDelta;
+        }
+
+        public int GetFailureGaeunAffectionDelta()
+        {
+            return failureGaeunAffectionDelta != 0 ? failureGaeunAffectionDelta : failureAffectionDelta;
+        }
+    }
+
+    [Serializable]
+    public sealed class VisualNovelRouteResultTarget
+    {
+        public string resultKey;
+        public string targetId;
+        public int affectionDelta;
+        public int gaeunAffectionDelta;
+        public int minyongAffectionDelta;
+
+        public int GetGaeunAffectionDelta()
+        {
+            return gaeunAffectionDelta != 0 ? gaeunAffectionDelta : affectionDelta;
+        }
     }
 
     [Serializable]
@@ -960,8 +1065,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public string label;
         public string targetId;
         public int affectionDelta;
+        public int gaeunAffectionDelta;
+        public int minyongAffectionDelta;
         public int minAffection;
+        public int minGaeunAffection;
+        public int minMinyongAffection;
         public string fallbackTargetId;
+
+        public int GetGaeunAffectionDelta()
+        {
+            return gaeunAffectionDelta != 0 ? gaeunAffectionDelta : affectionDelta;
+        }
+
+        public int GetMinGaeunAffection()
+        {
+            return minGaeunAffection != 0 ? minGaeunAffection : minAffection;
+        }
     }
 
     internal sealed class VisualNovelFlowchartPan :

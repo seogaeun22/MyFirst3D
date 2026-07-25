@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using MyFirst3D.InteractiveNovel;
+using MyFirst3D.WordSentenceClickPrototype;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
@@ -26,10 +28,23 @@ namespace MyFirst3D.InteractiveNovel.Editor
         private Vector2 _inspectorScroll;
         private int _fingerprint;
 
+        private const string RuntimeRouteJsonPath = "Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/VisualNovelRouteScenario.json";
+        private const string GeneratedRouteStoryPath = "Assets/InteractiveNovel/GeneratedJamRouteStory.asset";
+        private const float ImportedRouteXScale = 0.55f;
+        private const float ImportedRouteYScale = 0.9f;
+
         [MenuItem("Tools/Interactive Novel/Story Graph")]
         private static void Open()
         {
             GetWindow<InteractiveStoryEditorWindow>("Story Graph").Show();
+        }
+
+        [MenuItem("Tools/Interactive Novel/Import Current Jam Route")]
+        private static void ImportRuntimeRouteScenarioMenu()
+        {
+            var window = GetWindow<InteractiveStoryEditorWindow>("Story Graph");
+            window.Show();
+            window.ImportRuntimeRouteScenario();
         }
 
         private void OnEnable()
@@ -97,6 +112,8 @@ namespace MyFirst3D.InteractiveNovel.Editor
             toolbar.Add(_storyField);
 
             toolbar.Add(new ToolbarButton(CreateStory) { text = "새 스토리" });
+
+            toolbar.Add(new ToolbarButton(ImportRuntimeRouteScenario) { text = "현재 루트 가져오기" });
 
             var addButton = new ToolbarButton(() => CreateNode()) { text = "+ 노드" };
             addButton.SetEnabled(story != null);
@@ -382,6 +399,265 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 "Story Graph",
                 $"{errors.Count}개의 설정 오류가 있습니다. Console을 확인하세요.",
                 "확인");
+        }
+
+        private void ImportRuntimeRouteScenario()
+        {
+            if (!File.Exists(RuntimeRouteJsonPath))
+            {
+                EditorUtility.DisplayDialog(
+                    "Story Graph",
+                    $"루트 파일을 찾을 수 없습니다.\n{RuntimeRouteJsonPath}",
+                    "확인");
+                return;
+            }
+
+            var json = File.ReadAllText(RuntimeRouteJsonPath);
+            var scenario = JsonUtility.FromJson<VisualNovelRouteScenarioConfig>(json);
+            if (scenario?.scenes == null || scenario.scenes.Length == 0)
+            {
+                EditorUtility.DisplayDialog("Story Graph", "가져올 루트 장면이 없습니다.", "확인");
+                return;
+            }
+
+            var routeStory = GetOrCreateGeneratedRouteStory();
+            ClearGeneratedRouteStory(routeStory);
+            routeStory.Id = string.IsNullOrWhiteSpace(scenario.startSceneId)
+                ? "jam_route"
+                : scenario.startSceneId.Trim();
+
+            var nodeBySceneId = new Dictionary<string, StoryNode>(StringComparer.Ordinal);
+            foreach (var scene in scenario.scenes)
+            {
+                if (scene == null || string.IsNullOrWhiteSpace(scene.id))
+                {
+                    continue;
+                }
+
+                var node = CreateRouteNode(routeStory, scene);
+                nodeBySceneId[scene.id] = node;
+                routeStory.Nodes.Add(node);
+            }
+
+            routeStory.StartNode = !string.IsNullOrWhiteSpace(scenario.startSceneId) &&
+                                   nodeBySceneId.TryGetValue(scenario.startSceneId, out var startNode)
+                ? startNode
+                : routeStory.Nodes.FirstOrDefault(item => item != null);
+
+            foreach (var scene in scenario.scenes)
+            {
+                if (scene == null ||
+                    string.IsNullOrWhiteSpace(scene.id) ||
+                    !nodeBySceneId.TryGetValue(scene.id, out var source))
+                {
+                    continue;
+                }
+
+                AddRouteChoiceTransitions(nodeBySceneId, source, scene);
+                AddRouteMiniGameTransitions(nodeBySceneId, source, scene.miniGame);
+                EditorUtility.SetDirty(source);
+            }
+
+            EditorUtility.SetDirty(routeStory);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            SetStory(routeStory);
+            Selection.activeObject = routeStory;
+            EditorUtility.DisplayDialog(
+                "Story Graph",
+                $"현재 미연시 루트를 에디터 스토리로 가져왔습니다.\n노드 {routeStory.Nodes.Count}개",
+                "확인");
+        }
+
+        private static InteractiveStory GetOrCreateGeneratedRouteStory()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<InteractiveStory>(GeneratedRouteStoryPath);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            EnsureAssetFolder(GeneratedRouteStoryPath);
+            var created = CreateInstance<InteractiveStory>();
+            created.name = Path.GetFileNameWithoutExtension(GeneratedRouteStoryPath);
+            AssetDatabase.CreateAsset(created, GeneratedRouteStoryPath);
+            return created;
+        }
+
+        private static void EnsureAssetFolder(string assetPath)
+        {
+            var folderPath = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
+            if (string.IsNullOrEmpty(folderPath) || AssetDatabase.IsValidFolder(folderPath))
+            {
+                return;
+            }
+
+            var parts = folderPath.Split('/');
+            var current = parts[0];
+            for (var i = 1; i < parts.Length; i++)
+            {
+                var next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                {
+                    AssetDatabase.CreateFolder(current, parts[i]);
+                }
+
+                current = next;
+            }
+        }
+
+        private static void ClearGeneratedRouteStory(InteractiveStory routeStory)
+        {
+            var path = AssetDatabase.GetAssetPath(routeStory);
+            foreach (var node in AssetDatabase.LoadAllAssetsAtPath(path).OfType<StoryNode>().ToArray())
+            {
+                DestroyImmediate(node, true);
+            }
+
+            routeStory.Nodes.Clear();
+            routeStory.StartNode = null;
+        }
+
+        private static StoryNode CreateRouteNode(InteractiveStory routeStory, VisualNovelRouteScene scene)
+        {
+            var node = CreateInstance<StoryNode>();
+            node.Id = scene.id.Trim();
+            node.name = MakeRouteNodeAssetName(scene);
+            node.DisplayName = MakeRouteNodeDisplayName(scene);
+            node.Type = scene.miniGame != null
+                ? StoryNodeType.MiniGame
+                : IsRouteEnding(scene)
+                    ? StoryNodeType.Ending
+                    : IsRouteNone(scene)
+                        ? StoryNodeType.None
+                        : StoryNodeType.Choice;
+            node.EditorPosition = new Vector2(
+                scene.flowX * ImportedRouteXScale,
+                scene.flowY * ImportedRouteYScale);
+
+            AssetDatabase.AddObjectToAsset(node, routeStory);
+            EditorUtility.SetDirty(node);
+            return node;
+        }
+
+        private static void AddRouteChoiceTransitions(
+            IReadOnlyDictionary<string, StoryNode> nodeBySceneId,
+            StoryNode source,
+            VisualNovelRouteScene scene)
+        {
+            if (HasNoOutputs(source.Type) || scene.choices == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < scene.choices.Length; i++)
+            {
+                var choice = scene.choices[i];
+                if (choice == null)
+                {
+                    continue;
+                }
+
+                var label = string.IsNullOrWhiteSpace(choice.label)
+                    ? "선택"
+                    : choice.label.Trim();
+                AddRouteTransition(nodeBySceneId, source, label, choice.targetId);
+
+                if (!string.IsNullOrWhiteSpace(choice.fallbackTargetId))
+                {
+                    AddRouteTransition(nodeBySceneId, source, label + " (조건 실패)", choice.fallbackTargetId);
+                }
+            }
+        }
+
+        private static void AddRouteMiniGameTransitions(
+            IReadOnlyDictionary<string, StoryNode> nodeBySceneId,
+            StoryNode source,
+            VisualNovelRouteMiniGame miniGame)
+        {
+            if (HasNoOutputs(source.Type) || miniGame == null)
+            {
+                return;
+            }
+
+            AddRouteTransition(nodeBySceneId, source, "성공", miniGame.successTargetId);
+            AddRouteTransition(nodeBySceneId, source, "실패", miniGame.failureTargetId);
+
+            if (miniGame.resultTargets == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < miniGame.resultTargets.Length; i++)
+            {
+                var resultTarget = miniGame.resultTargets[i];
+                if (resultTarget == null || string.IsNullOrWhiteSpace(resultTarget.resultKey))
+                {
+                    continue;
+                }
+
+                AddRouteTransition(nodeBySceneId, source, resultTarget.resultKey.Trim(), resultTarget.targetId);
+            }
+        }
+
+        private static void AddRouteTransition(
+            IReadOnlyDictionary<string, StoryNode> nodeBySceneId,
+            StoryNode source,
+            string key,
+            string targetId)
+        {
+            if (source == null ||
+                string.IsNullOrWhiteSpace(targetId) ||
+                !nodeBySceneId.TryGetValue(targetId, out var target))
+            {
+                return;
+            }
+
+            source.Transitions.Add(new StoryTransition
+            {
+                Key = string.IsNullOrWhiteSpace(key) ? "분기" : key,
+                Target = target
+            });
+        }
+
+        private static bool IsRouteEnding(VisualNovelRouteScene scene)
+        {
+            return string.Equals(scene.kind, "ending", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(scene.kind, "badEnding", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsRouteNone(VisualNovelRouteScene scene)
+        {
+            return string.Equals(scene.kind, "none", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool HasNoOutputs(StoryNodeType type)
+        {
+            return type == StoryNodeType.Ending || type == StoryNodeType.None;
+        }
+
+        private static string MakeRouteNodeDisplayName(VisualNovelRouteScene scene)
+        {
+            var title = string.IsNullOrWhiteSpace(scene.title) ? scene.id : scene.title.Trim();
+            return string.IsNullOrWhiteSpace(scene.chapter)
+                ? title
+                : scene.chapter.Trim() + " / " + title;
+        }
+
+        private static string MakeRouteNodeAssetName(VisualNovelRouteScene scene)
+        {
+            var raw = string.IsNullOrWhiteSpace(scene.id) ? "route_node" : scene.id.Trim();
+            return raw
+                .Replace('/', '_')
+                .Replace('\\', '_')
+                .Replace(':', '_')
+                .Replace('*', '_')
+                .Replace('?', '_')
+                .Replace('"', '_')
+                .Replace('<', '_')
+                .Replace('>', '_')
+                .Replace('|', '_');
         }
 
         private void UpdateToolbar()
@@ -738,6 +1014,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 StoryNodeType.Choice => new Color(0.18f, 0.42f, 0.72f),
                 StoryNodeType.MiniGame => new Color(0.57f, 0.28f, 0.66f),
                 StoryNodeType.Ending => new Color(0.55f, 0.25f, 0.25f),
+                StoryNodeType.None => new Color(0.33f, 0.33f, 0.36f),
                 _ => Color.gray
             };
             titleContainer.style.backgroundColor = color;
@@ -745,7 +1022,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
             extensionContainer.Add(new Label(
                 $"{NodeTypeName(model.Type)} · {(model.Video == null ? "영상 없음" : model.Video.name)}"));
 
-            if (model.Type != StoryNodeType.Ending)
+            if (!HasNoOutputs(model.Type))
             {
                 foreach (var transition in model.Transitions.Where(item => item != null))
                 {
@@ -791,8 +1068,14 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 StoryNodeType.Choice => "객관식",
                 StoryNodeType.MiniGame => "미니게임",
                 StoryNodeType.Ending => "엔딩",
+                StoryNodeType.None => "없음",
                 _ => type.ToString()
             };
+        }
+
+        private static bool HasNoOutputs(StoryNodeType type)
+        {
+            return type == StoryNodeType.Ending || type == StoryNodeType.None;
         }
     }
 }
