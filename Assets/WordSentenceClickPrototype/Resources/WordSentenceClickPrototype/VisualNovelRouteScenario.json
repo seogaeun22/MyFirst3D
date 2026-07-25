@@ -322,8 +322,7 @@
       "choices": [
         {
           "label": "가은에게 선톡한다",
-          "targetId": "chapter4_gaeun_text",
-          "affectionDelta": -1
+          "targetId": "chapter4_gaeun_text"
         },
         {
           "label": "민용에게 선톡한다",
@@ -343,12 +342,23 @@
       "video": "가은에게선톡_자막.mp4",
       "flowX": 1280,
       "flowY": -180,
-      "choices": [
-        {
-          "label": "답장이 오지 않는다",
-          "targetId": "chapter4_gaeun_bad"
-        }
-      ]
+      "miniGame": {
+        "kind": "gaeunfirst",
+        "title": "가은에게 선톡한다",
+        "description": "현빈이 달빛 메시지를 보내고 답장이 오지 않는 장면을 톡 UI로 보여준다.",
+        "buttonLabel": "가은에게 톡하기",
+        "successAffectionDelta": 0,
+        "failureAffectionDelta": -1,
+        "successTargetId": "chapter4_gaeun_bad",
+        "failureTargetId": "chapter4_gaeun_bad",
+        "resultTargets": [
+          {
+            "resultKey": "chat_failure",
+            "targetId": "chapter4_gaeun_bad"
+          }
+        ]
+      },
+      "choices": []
     },
     {
       "id": "chapter4_gaeun_bad",

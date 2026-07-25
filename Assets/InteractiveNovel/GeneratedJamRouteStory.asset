@@ -422,7 +422,7 @@ MonoBehaviour:
   Type: 3
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "답장이 오지 않는다"
+  - Key: "chat_failure"
     Target: {fileID: 100019}
   EditorPosition: {x: 704, y: -162}
 --- !u!114 &100019
