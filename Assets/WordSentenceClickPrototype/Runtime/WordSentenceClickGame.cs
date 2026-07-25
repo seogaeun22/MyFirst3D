@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using PresentationUi = MyFirst3D.CardPresentation.CardPresentationMiniGameUi;
 
 namespace MyFirst3D.WordSentenceClickPrototype
 {
@@ -14,9 +15,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const int MaxLives = 3;
         private const string CompletedSentence =
             "단순히 적을 막는 게임보다는, 이전 라운드의 플레이가 다음 라운드에 영향을 주는 구조를 넣으면 차별점이 생길 것 같습니다.";
-        private static readonly Color EnemyBlankColor = new Color(0.63f, 0.9f, 1f, 1f);
-        private static readonly Color RoundBlankColor = new Color(1f, 0.88f, 0.42f, 1f);
-        private static readonly Color DifferenceBlankColor = new Color(0.72f, 0.94f, 0.5f, 1f);
+        private static readonly Color EnemyBlankColor = PresentationUi.SoftPink;
+        private static readonly Color RoundBlankColor = PresentationUi.MainPink;
+        private static readonly Color DifferenceBlankColor = PresentationUi.Disabled;
 
         [SerializeField] private int roundIndex;
 
@@ -36,6 +37,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Text _feedbackText;
         private Text _resultText;
         private Image _timerFill;
+        private Image _playAreaBorder;
         private GameObject _resultPanel;
         private Canvas _canvas;
         private Camera _eventCamera;
@@ -106,140 +108,197 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void BuildUi()
         {
-            WordSentenceClickUi.Stretch(_root, 0f, 0f, 0f, 0f);
+            PresentationUi.Stretch(_root, 0f, 0f, 0f, 0f);
 
-            var background = WordSentenceClickUi.AddPanel("Background", _root, WordSentenceClickUi.Ink);
-            WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
+            var background = PresentationUi.AddTitleBackground("Background", _root);
+            PresentationUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
-            var header = WordSentenceClickUi.AddPanel("Header", _root, WordSentenceClickUi.Panel);
-            WordSentenceClickUi.StretchHorizontalFromTop(header.rectTransform, 24f, 24f, 24f, 220f);
+            var boardColor = new Color(
+                PresentationUi.Card.r,
+                PresentationUi.Card.g,
+                PresentationUi.Card.b,
+                0.94f);
+            var board = PresentationUi.AddPanel("Word Sentence Board", _root, boardColor, true, true);
+            PresentationUi.Anchor(
+                board.rectTransform,
+                new Vector2(0.035f, 0.05f),
+                new Vector2(0.965f, 0.95f),
+                Vector2.zero,
+                Vector2.zero);
+            var boardBorder = PresentationUi.AddRoundedBorder("Board Border", board.transform, PresentationUi.Border);
+            PresentationUi.Stretch(boardBorder.rectTransform, 0f, 0f, 0f, 0f);
 
-            _titleText = WordSentenceClickUi.AddText(
+            var header = PresentationUi.AddPanel("Header", board.transform, Color.clear);
+            PresentationUi.StretchHorizontalFromTop(header.rectTransform, 30f, 30f, 14f, 270f);
+
+            _titleText = PresentationUi.AddLogoText(
                 "Title",
                 header.transform,
                 _round.title,
-                30,
-                TextAnchor.UpperLeft,
-                WordSentenceClickUi.Paper,
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_titleText.rectTransform, 18f, 230f, 12f, 74f);
+                44,
+                TextAnchor.MiddleCenter);
+            PresentationUi.Anchor(
+                _titleText.rectTransform,
+                new Vector2(0.24f, 0.73f),
+                new Vector2(0.76f, 0.98f),
+                Vector2.zero,
+                Vector2.zero);
+            _titleText.resizeTextForBestFit = false;
 
-            _timerText = WordSentenceClickUi.AddText(
-                "Timer",
+            var timerPill = PresentationUi.AddPanel(
+                "Timer Pill",
                 header.transform,
+                PresentationUi.SoftPink,
+                true);
+            PresentationUi.Anchor(
+                timerPill.rectTransform,
+                new Vector2(0.83f, 0.77f),
+                new Vector2(0.97f, 0.96f),
+                Vector2.zero,
+                Vector2.zero);
+            var timerBorder = PresentationUi.AddRoundedBorder("Timer Border", timerPill.transform, PresentationUi.Border);
+            PresentationUi.Stretch(timerBorder.rectTransform, 0f, 0f, 0f, 0f);
+
+            _timerText = PresentationUi.AddText(
+                "Timer",
+                timerPill.transform,
                 "60",
-                28,
-                TextAnchor.UpperRight,
-                WordSentenceClickUi.Gold,
+                31,
+                TextAnchor.MiddleCenter,
+                PresentationUi.LogoOutline,
                 FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_timerText.rectTransform, 18f, 18f, 12f, 80f);
+            PresentationUi.Stretch(_timerText.rectTransform, 12f, 12f, 3f, 3f);
+            _timerText.resizeTextForBestFit = false;
 
-            var timerFrame = WordSentenceClickUi.AddPanel("Timer Gauge", header.transform, new Color(1f, 0.89f, 0.93f, 1f));
-            timerFrame.rectTransform.anchorMin = new Vector2(1f, 1f);
-            timerFrame.rectTransform.anchorMax = new Vector2(1f, 1f);
-            timerFrame.rectTransform.pivot = new Vector2(1f, 1f);
-            timerFrame.rectTransform.anchoredPosition = new Vector2(-18f, -54f);
-            timerFrame.rectTransform.sizeDelta = new Vector2(210f, 12f);
+            var timerFrame = PresentationUi.AddPanel("Timer Gauge", header.transform, PresentationUi.SoftPink, true);
+            PresentationUi.Anchor(
+                timerFrame.rectTransform,
+                new Vector2(0.83f, 0.69f),
+                new Vector2(0.97f, 0.73f),
+                Vector2.zero,
+                Vector2.zero);
 
-            _timerFill = WordSentenceClickUi.AddPanel("Timer Gauge Fill", timerFrame.transform, WordSentenceClickUi.Gold);
+            _timerFill = PresentationUi.AddPanel("Timer Gauge Fill", timerFrame.transform, PresentationUi.MainPink, true);
             _timerFill.rectTransform.anchorMin = new Vector2(0f, 0f);
             _timerFill.rectTransform.anchorMax = new Vector2(1f, 1f);
             _timerFill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _timerFill.rectTransform.offsetMin = Vector2.zero;
-            _timerFill.rectTransform.offsetMax = Vector2.zero;
+            _timerFill.rectTransform.offsetMin = new Vector2(3f, 3f);
+            _timerFill.rectTransform.offsetMax = new Vector2(-3f, -3f);
 
             CreateSentenceBoard(header.rectTransform);
 
-            _hintText = WordSentenceClickUi.AddText(
+            _hintText = PresentationUi.AddText(
                 "Hint",
-                _root,
+                board.transform,
                 _round.instruction,
-                20,
-                TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper);
-            WordSentenceClickUi.StretchHorizontalFromTop(_hintText.rectTransform, 38f, 170f, 252f, 40f);
-
-            _progressText = WordSentenceClickUi.AddText(
-                "Progress",
-                _root,
-                string.Empty,
-                20,
-                TextAnchor.MiddleRight,
-                WordSentenceClickUi.Gold,
+                26,
+                TextAnchor.MiddleLeft,
+                PresentationUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.StretchHorizontalFromTop(_progressText.rectTransform, 38f, 38f, 252f, 40f);
+            PresentationUi.StretchHorizontalFromTop(_hintText.rectTransform, 48f, 330f, 294f, 68f);
+            _hintText.resizeTextForBestFit = false;
 
-            var playAreaImage = WordSentenceClickUi.AddPanel("Word Play Area", _root, new Color(1f, 0.89f, 0.93f, 0.88f));
+            _progressText = PresentationUi.AddText(
+                "Progress",
+                board.transform,
+                string.Empty,
+                22,
+                TextAnchor.MiddleRight,
+                PresentationUi.DeepPink,
+                FontStyle.Bold);
+            PresentationUi.StretchHorizontalFromTop(_progressText.rectTransform, 660f, 48f, 294f, 48f);
+            _progressText.resizeTextForBestFit = false;
+
+            var playAreaColor = new Color(
+                PresentationUi.SoftPink.r,
+                PresentationUi.SoftPink.g,
+                PresentationUi.SoftPink.b,
+                0.72f);
+            var playAreaImage = PresentationUi.AddPanel("Word Play Area", board.transform, playAreaColor, true);
             _playArea = playAreaImage.rectTransform;
-            WordSentenceClickUi.Stretch(_playArea, 34f, 34f, 304f, 92f);
+            PresentationUi.Stretch(_playArea, 42f, 42f, 374f, 88f);
+            _playAreaBorder = PresentationUi.AddRoundedBorder("Play Area Border", _playArea, PresentationUi.Border);
+            PresentationUi.Stretch(_playAreaBorder.rectTransform, 0f, 0f, 0f, 0f);
             _playArea.gameObject.AddComponent<RectMask2D>();
             CreateSpotlight();
 
-            _feedbackText = WordSentenceClickUi.AddText(
+            _feedbackText = PresentationUi.AddText(
                 "Footer",
-                _root,
+                board.transform,
                 "목숨은 3개입니다. 엉뚱한 단어를 누르면 바로 목숨이 줄어듭니다.",
-                17,
+                22,
                 TextAnchor.MiddleCenter,
-                new Color(0.56f, 0.5f, 0.54f, 1f));
-            WordSentenceClickUi.StretchHorizontalFromBottom(_feedbackText.rectTransform, 34f, 34f, 24f, 42f);
+                PresentationUi.Muted);
+            PresentationUi.StretchHorizontalFromBottom(_feedbackText.rectTransform, 42f, 42f, 24f, 46f);
+            _feedbackText.resizeTextForBestFit = false;
 
-            var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
-            _resultPanel = resultImage.gameObject;
-            WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
-            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
-            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
-            resultOutline.effectDistance = new Vector2(3f, -3f);
+            var resultDimmer = PresentationUi.AddPanel(
+                "Result Overlay",
+                board.transform,
+                new Color(0.22f, 0.10f, 0.16f, 0.18f));
+            PresentationUi.Stretch(resultDimmer.rectTransform, 0f, 0f, 0f, 0f);
+            resultDimmer.raycastTarget = true;
+            _resultPanel = resultDimmer.gameObject;
+
+            var resultImage = PresentationUi.AddPanel(
+                "Result Card",
+                resultDimmer.transform,
+                PresentationUi.Card,
+                true,
+                true);
+            PresentationUi.Center(resultImage.rectTransform, new Vector2(760f, 270f), Vector2.zero);
+            var resultBorder = PresentationUi.AddRoundedBorder("Result Border", resultImage.transform, PresentationUi.Border);
+            PresentationUi.Stretch(resultBorder.rectTransform, 0f, 0f, 0f, 0f);
             _resultPanel.SetActive(false);
 
-            _resultText = WordSentenceClickUi.AddText(
+            _resultText = PresentationUi.AddText(
                 "Result Text",
                 resultImage.transform,
                 string.Empty,
-                28,
+                30,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
+                PresentationUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_resultText.rectTransform, 28f, 28f, 28f, 28f);
+            PresentationUi.Stretch(_resultText.rectTransform, 42f, 42f, 34f, 34f);
         }
 
         private void CreateSentenceBoard(RectTransform header)
         {
             _sentenceBlanks.Clear();
 
-            var board = WordSentenceClickUi.AddRect("Answer Sentence", header);
-            WordSentenceClickUi.Stretch(board, 18f, 18f, 62f, 10f);
+            var board = PresentationUi.AddRect("Answer Sentence", header);
+            PresentationUi.Stretch(board, 28f, 28f, 82f, 8f);
 
             CreateSentenceRow(
                 board,
                 0f,
-                SentencePart.Text("단순히 ", 72f),
-                SentencePart.Blank(0, 74f, EnemyBlankColor),
-                SentencePart.Text("을 막는 게임보다는,", 210f));
+                SentencePart.Text("단순히 ", 86f),
+                SentencePart.Blank(0, 92f, EnemyBlankColor),
+                SentencePart.Text("을 막는 게임보다는,", 244f));
 
             CreateSentenceRow(
                 board,
-                44f,
-                SentencePart.Text("이전 ", 58f),
-                SentencePart.Blank(1, 104f, RoundBlankColor),
-                SentencePart.Text("의 플레이가 다음 ", 184f),
-                SentencePart.Blank(1, 104f, RoundBlankColor),
-                SentencePart.Text("에 영향을 주는 구조를 넣으면", 292f));
+                48f,
+                SentencePart.Text("이전 ", 68f),
+                SentencePart.Blank(1, 124f, RoundBlankColor),
+                SentencePart.Text("의 플레이가 다음 ", 218f),
+                SentencePart.Blank(1, 124f, RoundBlankColor),
+                SentencePart.Text("에 영향을 주는 구조를 넣으면", 344f));
 
             CreateSentenceRow(
                 board,
-                88f,
-                SentencePart.Blank(2, 116f, DifferenceBlankColor),
-                SentencePart.Text("이 생길 것 같습니다.", 210f));
+                96f,
+                SentencePart.Blank(2, 140f, DifferenceBlankColor),
+                SentencePart.Text("이 생길 것 같습니다.", 248f));
         }
 
         private void CreateSentenceRow(RectTransform parent, float top, params SentencePart[] parts)
         {
-            var row = WordSentenceClickUi.AddRect("Sentence Row", parent);
-            WordSentenceClickUi.StretchHorizontalFromTop(row, 0f, 0f, top, 40f);
+            var row = PresentationUi.AddRect("Sentence Row", parent);
+            PresentationUi.StretchHorizontalFromTop(row, 0f, 0f, top, 44f);
 
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childAlignment = TextAnchor.MiddleCenter;
             layout.spacing = 3f;
             layout.childControlWidth = false;
             layout.childControlHeight = true;
@@ -261,42 +320,43 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static void AddSentenceText(Transform parent, string value, float width)
         {
-            var text = WordSentenceClickUi.AddText(
+            var text = PresentationUi.AddText(
                 "Sentence Text",
                 parent,
                 value,
-                23,
+                26,
                 TextAnchor.MiddleLeft,
-                WordSentenceClickUi.Paper,
+                PresentationUi.Ink,
                 FontStyle.Bold);
             text.raycastTarget = false;
-            text.rectTransform.sizeDelta = new Vector2(width, 40f);
+            text.resizeTextForBestFit = false;
+            text.rectTransform.sizeDelta = new Vector2(width, 44f);
             var layoutElement = text.gameObject.AddComponent<LayoutElement>();
             layoutElement.preferredWidth = width;
         }
 
         private void AddSentenceBlank(Transform parent, int stepIndex, float width, Color color)
         {
-            var panel = WordSentenceClickUi.AddRoundedPanel("Sentence Blank", parent, color);
+            var panel = PresentationUi.AddPanel("Sentence Blank", parent, color, true);
             panel.raycastTarget = false;
-            panel.rectTransform.sizeDelta = new Vector2(width, 38f);
+            panel.rectTransform.sizeDelta = new Vector2(width, 42f);
             var layoutElement = panel.gameObject.AddComponent<LayoutElement>();
             layoutElement.preferredWidth = width;
 
-            var outline = panel.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.22f, 0.2f, 0.22f, 0.24f);
-            outline.effectDistance = new Vector2(1f, -1f);
+            var border = PresentationUi.AddRoundedBorder("Blank Border", panel.transform, PresentationUi.Border);
+            PresentationUi.Stretch(border.rectTransform, 0f, 0f, 0f, 0f);
 
-            var label = WordSentenceClickUi.AddText(
+            var label = PresentationUi.AddText(
                 "Blank Value",
                 panel.transform,
                 "_____",
-                22,
+                26,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
+                PresentationUi.Ink,
                 FontStyle.Bold);
             label.raycastTarget = false;
-            WordSentenceClickUi.Stretch(label.rectTransform, 8f, 8f, 3f, 3f);
+            label.resizeTextForBestFit = false;
+            PresentationUi.Stretch(label.rectTransform, 8f, 8f, 3f, 3f);
 
             _sentenceBlanks.Add(new SentenceBlank
             {
@@ -356,6 +416,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (_spotlight != null)
             {
                 _spotlight.transform.SetAsLastSibling();
+            }
+
+            if (_playAreaBorder != null)
+            {
+                _playAreaBorder.transform.SetAsLastSibling();
             }
         }
 
@@ -471,23 +536,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private void CreateToken(string word)
         {
             var fontSize = Mathf.Max(24, _round.wordFontSize);
-            var label = WordSentenceClickUi.AddText(
+            var label = PresentationUi.AddText(
                 "Word - " + word,
                 _playArea,
                 word,
                 fontSize,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
+                PresentationUi.Ink,
                 FontStyle.Bold);
             label.raycastTarget = false;
-
-            var shadow = label.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
-            shadow.effectDistance = new Vector2(3f, -3f);
-
-            var outline = label.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
-            outline.effectDistance = new Vector2(2f, 2f);
 
             var rect = label.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -567,8 +624,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var scale = (hovered ? 1.18f : 1f) + pulse;
                 token.Rect.localScale = new Vector3(scale, scale, 1f);
                 token.Text.color = hovered
-                    ? new Color(0.79f, 0.09f, 0.33f, 1f)
-                    : WordSentenceClickUi.Paper;
+                    ? PresentationUi.Accent
+                    : PresentationUi.Ink;
             }
         }
 
@@ -683,6 +740,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _resultPanel.SetActive(true);
+            _resultText.color = success ? PresentationUi.Success : PresentationUi.Failure;
             _resultText.text = success
                 ? $"성공\n{detail}"
                 : $"실패\n{detail}";
@@ -698,19 +756,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            var burst = WordSentenceClickUi.AddText(
+            var burst = PresentationUi.AddText(
                 "Pick Burst",
                 _playArea,
                 "+" + word,
                 27,
                 TextAnchor.MiddleCenter,
-                new Color(0.79f, 0.09f, 0.33f, 1f),
+                PresentationUi.Accent,
                 FontStyle.Bold);
             burst.raycastTarget = false;
-            WordSentenceClickUi.Center(burst.rectTransform, new Vector2(320f, 56f), position);
-            var outline = burst.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(2f, -2f);
+            PresentationUi.Center(burst.rectTransform, new Vector2(320f, 56f), position);
             StartCoroutine(AnimatePickBurst(burst));
         }
 
@@ -731,7 +786,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var alpha = 1f - t;
                 rect.anchoredPosition = startPosition + new Vector2(0f, 34f * t);
                 rect.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.84f, t);
-                burst.color = new Color(0.79f, 0.09f, 0.33f, alpha);
+                burst.color = new Color(
+                    PresentationUi.Accent.r,
+                    PresentationUi.Accent.g,
+                    PresentationUi.Accent.b,
+                    alpha);
                 yield return null;
             }
 
@@ -759,8 +818,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 var normalizedTime = Mathf.Clamp01(_remainingTime / Mathf.Max(0.01f, _timeLimit));
                 _timerFill.rectTransform.anchorMax = new Vector2(normalizedTime, 1f);
                 _timerFill.color = normalizedTime < 0.28f
-                    ? new Color(1f, 0.25f, 0.28f, 1f)
-                    : WordSentenceClickUi.Gold;
+                    ? PresentationUi.Failure
+                    : PresentationUi.MainPink;
             }
 
             UpdateSentenceBlanks();

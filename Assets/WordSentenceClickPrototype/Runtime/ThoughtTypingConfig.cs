@@ -27,14 +27,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 {
                     new ThoughtTypingRound
                     {
-                        title = "산책길 가은 생각 정리",
-                        warningText = "\uc7a1\uc0dd\uac01 \ucd9c\ud604!!",
-                        instruction = "가은 관련 문장만 그대로 입력한 뒤 Enter로 지우세요. 나머지는 페이크입니다.",
-                        bubbleText = "\uadf8\uac8c\u2026\u2026.",
-                        timeLimitSeconds = 55f,
+                        title = "쓸데 없는 생각 없애기",
+                        warningText = "쓸데 없는 생각 출현!!",
+                        instruction = "쓸데 없는 생각을 입력한 뒤 Enter로 없애버리세요!",
+                        bubbleText = string.Empty,
+                        timeLimitSeconds = 30f,
                         mistakePenaltySeconds = 2f,
-                        maxHealth = 3,
-                        simultaneousThoughtCount = 10,
+                        simultaneousThoughtCount = 16,
                         thoughtLifetimeSeconds = 5.5f,
                         fadeInSeconds = 0.45f,
                         fadeOutSeconds = 0.35f,
@@ -43,22 +42,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
                         failureResultKey = "thought_failure",
                         harmfulThoughts = new List<string>
                         {
-                            "가은과 대화",
-                            "가은과 작업",
-                            "가은에게 솔직히",
-                            "가은이 고마움",
-                            "가은과 산책"
-                        },
-                        protectedThoughts = new List<string>
-                        {
                             "민용 생각",
                             "보름달",
                             "너무 빠름",
                             "도망치자",
                             "잠이나 자자",
                             "발표 걱정",
-                            "물병",
-                            "아무 말 말자"
+                            "아무 말 말자",
+                            "괜히 걱정"
+                        },
+                        protectedThoughts = new List<string>
+                        {
+                            "가은과 대화",
+                            "가은과 작업",
+                            "가은에게 솔직히",
+                            "가은이 고마움",
+                            "가은과 산책",
+                            "가은의 미소",
+                            "가은과 게임",
+                            "가은에게 연락"
                         }
                     }
                 }
@@ -69,14 +71,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
     [Serializable]
     public sealed class ThoughtTypingRound
     {
-        public string title = "\uc7a1\uc0dd\uac01 \uc81c\uac70";
-        public string warningText = "\uc7a1\uc0dd\uac01 \ucd9c\ud604!!";
-        public string instruction = "\ube68\uac04 \uc7a1\uc0dd\uac01\ub9cc \uc785\ub825\ud558\uace0, \ubc1d\uc740 \ub2e8\uc5b4\ub294 \uac74\ub4dc\ub9ac\uc9c0 \ub9c8.";
-        public string bubbleText = "\uc9c0\uae08 \uc9d1\uc911\ud574\uc57c \ud558\ub294\ub370...";
-        public float timeLimitSeconds = 45f;
+        public string title = "쓸데 없는 생각 없애기";
+        public string warningText = "쓸데 없는 생각 출현!!";
+        public string instruction = "쓸데 없는 생각을 입력한 뒤 Enter로 없애버리세요!";
+        public string bubbleText = string.Empty;
+        public float timeLimitSeconds = 30f;
         public float mistakePenaltySeconds = 1.5f;
-        public int maxHealth = 3;
-        public int simultaneousThoughtCount = 22;
+        public int simultaneousThoughtCount = 16;
         public float thoughtLifetimeSeconds = 5.5f;
         public float fadeInSeconds = 0.55f;
         public float fadeOutSeconds = 0.85f;
@@ -106,6 +107,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static List<string> GetCleanWords(List<string> words)
         {
             var result = new List<string>();
+            var seen = new HashSet<string>();
             if (words == null)
             {
                 return result;
@@ -115,7 +117,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 if (!string.IsNullOrWhiteSpace(word))
                 {
-                    result.Add(word.Trim());
+                    var cleanWord = word.Trim();
+                    if (seen.Add(cleanWord))
+                    {
+                        result.Add(cleanWord);
+                    }
                 }
             }
 

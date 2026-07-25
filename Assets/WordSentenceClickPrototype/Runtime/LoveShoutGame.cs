@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using SharedMiniGameUi = MyFirst3D.CardPresentation.CardPresentationMiniGameUi;
 
 namespace MyFirst3D.WordSentenceClickPrototype
 {
@@ -14,12 +15,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const int ClipSeconds = 4;
         private const int SampleWindow = 1024;
         private const float MinimumDbfs = -60f;
-        private const float MeterWidth = 980f;
-
+        private const float TargetDb = 75f;
+        private const float GoodDb = 82f;
+        private const float ExplosionDb = 92f;
         private readonly float[] _sampleBuffer = new float[SampleWindow];
 
         private RectTransform _root;
         private RectTransform _auraRect;
+        private RectTransform _meterFrame;
         private RectTransform _meterFill;
         private RectTransform _peakMarker;
         private Image _auraImage;
@@ -123,7 +126,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _recording = true;
-            _statusText.text = "\uc9c0\uae08 \uc678\uccd0!  \uc0ac\ub791\ud574!!";
+            _statusText.text = "\ud06c\uac8c \uc678\uce58\uc138\uc694!";
             UpdateHud();
         }
 
@@ -140,64 +143,168 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void BuildUi()
         {
-            WordSentenceClickUi.Stretch(_root, 0f, 0f, 0f, 0f);
+            SharedMiniGameUi.Stretch(_root, 0f, 0f, 0f, 0f);
 
-            var background = WordSentenceClickUi.AddPanel("Background", _root, WordSentenceClickUi.Ink);
-            WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
+            var background = SharedMiniGameUi.AddTitleBackground("Background", _root);
+            SharedMiniGameUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
-            var auraImage = WordSentenceClickUi.AddCircle("Voice Aura", _root, new Color(1f, 0.72f, 0.82f, 0.18f), true);
+            var boardColor = new Color(
+                SharedMiniGameUi.Card.r,
+                SharedMiniGameUi.Card.g,
+                SharedMiniGameUi.Card.b,
+                0.94f);
+            var board = SharedMiniGameUi.AddPanel("Love Shout Board", _root, boardColor, true);
+            SharedMiniGameUi.Anchor(
+                board.rectTransform,
+                new Vector2(0.075f, 0.06f),
+                new Vector2(0.925f, 0.94f),
+                Vector2.zero,
+                Vector2.zero);
+
+            var boardBorder = SharedMiniGameUi.AddRoundedBorder(
+                "Love Shout Board Border",
+                board.transform,
+                SharedMiniGameUi.Border);
+            SharedMiniGameUi.Stretch(boardBorder.rectTransform, 0f, 0f, 0f, 0f);
+
+            var auraColor = new Color(
+                SharedMiniGameUi.SoftPink.r,
+                SharedMiniGameUi.SoftPink.g,
+                SharedMiniGameUi.SoftPink.b,
+                0.2f);
+            var auraImage = SharedMiniGameUi.AddCircle("Voice Aura", board.transform, auraColor);
             _auraImage = auraImage;
             _auraRect = auraImage.rectTransform;
-            WordSentenceClickUi.Center(_auraRect, new Vector2(560f, 560f), new Vector2(0f, 28f));
-            _auraRect.SetSiblingIndex(1);
+            SharedMiniGameUi.Anchor(
+                _auraRect,
+                new Vector2(0.33f, 0.22f),
+                new Vector2(0.67f, 0.74f),
+                Vector2.zero,
+                Vector2.zero);
 
-            var title = WordSentenceClickUi.AddText(
-                "Title",
-                _root,
+            var header = SharedMiniGameUi.AddPanel("Header", board.transform, Color.clear);
+            SharedMiniGameUi.Anchor(
+                header.rectTransform,
+                new Vector2(0f, 0.86f),
+                new Vector2(1f, 1f),
+                Vector2.zero,
+                Vector2.zero);
+
+            var title = SharedMiniGameUi.AddLogoText(
+                "Game Title",
+                header.transform,
                 "\uc0ac\ub791\ud574!!",
-                82,
-                TextAnchor.MiddleCenter,
-                new Color(0.79f, 0.09f, 0.33f, 1f),
-                FontStyle.Bold);
-            WordSentenceClickUi.Center(title.rectTransform, new Vector2(960f, 120f), new Vector2(0f, 268f));
+                96,
+                TextAnchor.MiddleCenter);
+            SharedMiniGameUi.Anchor(
+                title.rectTransform,
+                new Vector2(0.2f, -0.1f),
+                new Vector2(0.8f, 1.1f),
+                Vector2.zero,
+                Vector2.zero);
+            title.color = SharedMiniGameUi.MainPink;
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.verticalOverflow = VerticalWrapMode.Overflow;
+            title.resizeTextForBestFit = false;
 
-            _statusText = WordSentenceClickUi.AddText(
+            var timerPill = SharedMiniGameUi.AddPanel(
+                "Timer Pill",
+                header.transform,
+                SharedMiniGameUi.SoftPink,
+                true);
+            SharedMiniGameUi.Anchor(
+                timerPill.rectTransform,
+                new Vector2(0.82f, 0.2f),
+                new Vector2(0.965f, 0.84f),
+                Vector2.zero,
+                Vector2.zero);
+
+            _countdownText = SharedMiniGameUi.AddText(
+                "Countdown",
+                timerPill.transform,
+                "3.0",
+                31,
+                TextAnchor.MiddleCenter,
+                SharedMiniGameUi.LogoOutline,
+                FontStyle.Bold);
+            SharedMiniGameUi.Stretch(_countdownText.rectTransform, 10f, 10f, 4f, 4f);
+            _countdownText.resizeTextForBestFit = false;
+
+            var headerLine = SharedMiniGameUi.AddPanel("Header Divider", header.transform, SharedMiniGameUi.Border);
+            SharedMiniGameUi.StretchHorizontalFromBottom(headerLine.rectTransform, 0f, 0f, 0f, 1.5f);
+
+            _statusText = SharedMiniGameUi.AddText(
                 "Status",
-                _root,
+                board.transform,
                 string.Empty,
                 34,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
+                SharedMiniGameUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.Center(_statusText.rectTransform, new Vector2(1200f, 64f), new Vector2(0f, 158f));
+            SharedMiniGameUi.Anchor(
+                _statusText.rectTransform,
+                new Vector2(0.16f, 0.75f),
+                new Vector2(0.84f, 0.84f),
+                Vector2.zero,
+                Vector2.zero);
+            _statusText.resizeTextForBestFit = false;
 
-            _countdownText = WordSentenceClickUi.AddText(
-                "Countdown",
-                _root,
-                "3.0",
-                118,
+            _currentDbText = SharedMiniGameUi.AddText(
+                "Current Decibel",
+                board.transform,
+                string.Empty,
+                46,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Gold,
+                SharedMiniGameUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.Center(_countdownText.rectTransform, new Vector2(520f, 150f), new Vector2(0f, 32f));
+            SharedMiniGameUi.Anchor(
+                _currentDbText.rectTransform,
+                new Vector2(0.23f, 0.54f),
+                new Vector2(0.77f, 0.68f),
+                Vector2.zero,
+                Vector2.zero);
+            _currentDbText.resizeTextForBestFit = false;
 
-            _rankText = WordSentenceClickUi.AddText(
+            _rankText = SharedMiniGameUi.AddText(
                 "Shout Rank",
-                _root,
+                board.transform,
                 "준비",
-                42,
+                34,
                 TextAnchor.MiddleCenter,
-                new Color(0.9f, 0.2f, 0.43f, 1f),
+                SharedMiniGameUi.Accent,
                 FontStyle.Bold);
-            WordSentenceClickUi.Center(_rankText.rectTransform, new Vector2(860f, 64f), new Vector2(0f, -54f));
+            SharedMiniGameUi.Anchor(
+                _rankText.rectTransform,
+                new Vector2(0.26f, 0.46f),
+                new Vector2(0.74f, 0.53f),
+                Vector2.zero,
+                Vector2.zero);
+            _rankText.resizeTextForBestFit = false;
 
-            var meterFrame = WordSentenceClickUi.AddRoundedPanel("Decibel Meter", _root, new Color(1f, 0.89f, 0.93f, 1f));
-            WordSentenceClickUi.Center(meterFrame.rectTransform, new Vector2(MeterWidth, 62f), new Vector2(0f, -112f));
-            var meterOutline = meterFrame.gameObject.AddComponent<Outline>();
-            meterOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.35f);
-            meterOutline.effectDistance = new Vector2(2f, -2f);
+            var meterFrame = SharedMiniGameUi.AddPanel(
+                "Decibel Meter",
+                board.transform,
+                SharedMiniGameUi.SoftPink,
+                true);
+            _meterFrame = meterFrame.rectTransform;
+            SharedMiniGameUi.Anchor(
+                _meterFrame,
+                new Vector2(0.16f, 0.37f),
+                new Vector2(0.84f, 0.435f),
+                Vector2.zero,
+                Vector2.zero);
 
-            var meterFillImage = WordSentenceClickUi.AddRoundedPanel("Decibel Meter Fill", meterFrame.rectTransform, new Color(0.9f, 0.2f, 0.43f, 1f));
+            var meterBorder = SharedMiniGameUi.AddRoundedBorder(
+                "Decibel Meter Border",
+                meterFrame.transform,
+                SharedMiniGameUi.Border);
+            SharedMiniGameUi.Stretch(meterBorder.rectTransform, 0f, 0f, 0f, 0f);
+
+            var meterFillImage = SharedMiniGameUi.AddPanel(
+                "Decibel Meter Fill",
+                meterFrame.rectTransform,
+                SharedMiniGameUi.MainPink,
+                true);
             _meterFillImage = meterFillImage;
             _meterFill = meterFillImage.rectTransform;
             _meterFill.anchorMin = new Vector2(0f, 0.5f);
@@ -206,55 +313,73 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _meterFill.anchoredPosition = new Vector2(8f, 0f);
             _meterFill.sizeDelta = new Vector2(0f, 46f);
 
-            _peakMarker = WordSentenceClickUi.AddPillPanel("Peak Marker", meterFrame.rectTransform, new Color(0.79f, 0.09f, 0.33f, 1f)).rectTransform;
-            WordSentenceClickUi.Center(_peakMarker, new Vector2(8f, 74f), new Vector2(-(MeterWidth - 16f) * 0.5f, 0f));
+            _peakMarker = SharedMiniGameUi.AddPanel(
+                "Peak Marker",
+                meterFrame.rectTransform,
+                SharedMiniGameUi.DeepPink,
+                true).rectTransform;
+            SharedMiniGameUi.Center(_peakMarker, new Vector2(8f, 74f), Vector2.zero);
 
-            _currentDbText = WordSentenceClickUi.AddText(
-                "Current Decibel",
-                _root,
-                string.Empty,
-                32,
-                TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
-                FontStyle.Bold);
-            WordSentenceClickUi.Center(_currentDbText.rectTransform, new Vector2(900f, 60f), new Vector2(0f, -190f));
-
-            _maxDbText = WordSentenceClickUi.AddText(
+            _maxDbText = SharedMiniGameUi.AddText(
                 "Max Decibel",
-                _root,
+                board.transform,
                 string.Empty,
                 34,
                 TextAnchor.MiddleCenter,
-                new Color(0.79f, 0.09f, 0.33f, 1f),
+                SharedMiniGameUi.Accent,
                 FontStyle.Bold);
-            WordSentenceClickUi.Center(_maxDbText.rectTransform, new Vector2(1000f, 64f), new Vector2(0f, -258f));
+            SharedMiniGameUi.Anchor(
+                _maxDbText.rectTransform,
+                new Vector2(0.25f, 0.275f),
+                new Vector2(0.75f, 0.35f),
+                Vector2.zero,
+                Vector2.zero);
+            _maxDbText.resizeTextForBestFit = false;
 
-            var hint = WordSentenceClickUi.AddText(
+            var hint = SharedMiniGameUi.AddText(
                 "Hint",
-                _root,
-                "3\ucd08 \ub3d9\uc548 Windows \uae30\ubcf8 \ub9c8\uc774\ud06c\uc5d0 \ub300\uace0 \uc678\uccd0.",
+                board.transform,
+                "3\ucd08 \ub3d9\uc548 Windows \uae30\ubcf8 \ub9c8\uc774\ud06c\uc5d0 \ub300\uace0 \uc678\uccd0.  \ubaa9\ud45c 75 dB",
                 22,
                 TextAnchor.MiddleCenter,
-                new Color(0.56f, 0.5f, 0.54f, 1f));
-            WordSentenceClickUi.Center(hint.rectTransform, new Vector2(1200f, 48f), new Vector2(0f, -344f));
+                SharedMiniGameUi.Muted);
+            SharedMiniGameUi.Anchor(
+                hint.rectTransform,
+                new Vector2(0.12f, 0.17f),
+                new Vector2(0.88f, 0.245f),
+                Vector2.zero,
+                Vector2.zero);
+            hint.resizeTextForBestFit = false;
 
-            var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
+            var resultImage = SharedMiniGameUi.AddPanel(
+                "Result Panel",
+                board.transform,
+                SharedMiniGameUi.Card,
+                true);
             _resultPanel = resultImage.gameObject;
-            WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(780f, 310f), Vector2.zero);
-            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
-            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
-            resultOutline.effectDistance = new Vector2(3f, -3f);
+            SharedMiniGameUi.Anchor(
+                resultImage.rectTransform,
+                new Vector2(0.25f, 0.28f),
+                new Vector2(0.75f, 0.66f),
+                Vector2.zero,
+                Vector2.zero);
+
+            var resultBorder = SharedMiniGameUi.AddRoundedBorder(
+                "Result Border",
+                resultImage.transform,
+                SharedMiniGameUi.Border);
+            SharedMiniGameUi.Stretch(resultBorder.rectTransform, 0f, 0f, 0f, 0f);
             _resultPanel.SetActive(false);
 
-            _resultText = WordSentenceClickUi.AddText(
+            _resultText = SharedMiniGameUi.AddText(
                 "Result Text",
                 resultImage.transform,
                 string.Empty,
-                38,
+                32,
                 TextAnchor.MiddleCenter,
-                WordSentenceClickUi.Paper,
+                SharedMiniGameUi.Ink,
                 FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_resultText.rectTransform, 34f, 34f, 28f, 28f);
+            SharedMiniGameUi.Stretch(_resultText.rectTransform, 34f, 34f, 28f, 28f);
         }
 
         private void SampleMicrophone()
@@ -331,13 +456,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void SetMeter(float normalized)
         {
-            if (_meterFill == null)
+            if (_meterFrame == null || _meterFill == null)
             {
                 return;
             }
 
             var clamped = Mathf.Clamp01(normalized);
-            _meterFill.sizeDelta = new Vector2((MeterWidth - 16f) * clamped, Mathf.Lerp(46f, 56f, clamped));
+            var availableWidth = Mathf.Max(0f, _meterFrame.rect.width - 16f);
+            _meterFill.sizeDelta = new Vector2(availableWidth * clamped, Mathf.Lerp(46f, 56f, clamped));
             if (_meterFillImage != null)
             {
                 _meterFillImage.color = GetRankColor(clamped * 100f);
@@ -346,13 +472,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void SetPeakMarker(float normalized)
         {
-            if (_peakMarker == null)
+            if (_meterFrame == null || _peakMarker == null)
             {
                 return;
             }
 
             var clamped = Mathf.Clamp01(normalized);
-            var x = Mathf.Lerp(-(MeterWidth - 16f) * 0.5f, (MeterWidth - 16f) * 0.5f, clamped);
+            var availableWidth = Mathf.Max(0f, _meterFrame.rect.width - 16f);
+            var x = Mathf.Lerp(-availableWidth * 0.5f, availableWidth * 0.5f, clamped);
             _peakMarker.anchoredPosition = new Vector2(x, 0f);
             _peakMarker.localScale = Vector3.one * Mathf.Lerp(0.82f, 1.12f, clamped);
         }
@@ -369,17 +496,30 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var pulse = Mathf.Sin(Time.unscaledTime * Mathf.Lerp(3f, 9f, current)) * 0.025f;
             var scale = Mathf.Lerp(0.9f, 1.22f, current) + pulse;
             _auraRect.localScale = new Vector3(scale, scale, 1f);
-            _auraImage.color = new Color(1f, 0.72f, 0.82f, Mathf.Lerp(0.1f, 0.34f, Mathf.Max(current, peak * 0.6f)));
+            _auraImage.color = new Color(
+                SharedMiniGameUi.SoftPink.r,
+                SharedMiniGameUi.SoftPink.g,
+                SharedMiniGameUi.SoftPink.b,
+                Mathf.Lerp(0.1f, 0.34f, Mathf.Max(current, peak * 0.6f)));
         }
 
         private void FinishRound()
         {
             _recording = false;
             _finished = true;
-            _soundEffects?.PlaySuccess();
             StopMicrophone();
 
             var affection = Mathf.RoundToInt(_maxGameDb);
+            var succeeded = _maxGameDb >= TargetDb;
+            if (succeeded)
+            {
+                _soundEffects?.PlaySuccess();
+            }
+            else
+            {
+                _soundEffects?.PlayMistake();
+            }
+
             _statusText.text = "\uce21\uc815 \uc644\ub8cc";
             _countdownText.text = "0.0";
             SetMeter(_maxGameDb / 100f);
@@ -387,7 +527,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var rank = GetShoutRank(_maxGameDb);
             _resultPanel.SetActive(true);
             _resultText.text =
-                rank + "\n\n" +
+                (succeeded ? rank : "\uc2e4\ud328") + "\n\n" +
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\n" +
                 _maxGameDb.ToString("0.0") + " dB\n\n" +
                 "\ubc18\uc751 \uae30\ub85d \uc644\ub8cc";
@@ -416,17 +556,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static string GetShoutRank(float value)
         {
-            if (value >= 86f)
+            if (value >= ExplosionDb)
             {
                 return "사랑 폭발";
             }
 
-            if (value >= 68f)
+            if (value >= GoodDb)
             {
                 return "좋음";
             }
 
-            if (value >= 45f)
+            if (value >= TargetDb)
             {
                 return "성공";
             }
@@ -436,22 +576,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private static Color GetRankColor(float value)
         {
-            if (value >= 86f)
+            if (value >= ExplosionDb)
             {
-                return new Color(0.79f, 0.09f, 0.33f, 1f);
+                return SharedMiniGameUi.DeepPink;
             }
 
-            if (value >= 68f)
+            if (value >= GoodDb)
             {
-                return new Color(1f, 0.36f, 0.6f, 1f);
+                return SharedMiniGameUi.Accent;
             }
 
-            if (value >= 45f)
+            if (value >= TargetDb)
             {
-                return new Color(0.96f, 0.48f, 0.63f, 1f);
+                return SharedMiniGameUi.Success;
             }
 
-            return new Color(0.56f, 0.5f, 0.54f, 1f);
+            return SharedMiniGameUi.Muted;
         }
 
         private void StopMicrophone()
