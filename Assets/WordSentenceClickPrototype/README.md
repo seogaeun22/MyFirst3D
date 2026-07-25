@@ -8,7 +8,7 @@ Optional title art can be added as a Sprite resource at:
 
 `Assets/WordSentenceClickPrototype/Resources/WordSentenceClickPrototype/TitleArtwork.png`
 
-`1` opens the defense-planning sentence mini game. It uses the chapter 1 scene where Hyunbin has to answer Gaeun and Minyong about a defense game idea. The player completes a short 4-word sentence by clicking words in order. Correct words lock into the current slot, wrong clicks immediately reduce the 3 lives shown on screen, and the sentence resolves automatically when all 4 slots are filled.
+`1` opens the defense-planning sentence mini game. It uses the chapter 1 scene where Hyunbin has to answer Gaeun and Minyong about a defense game idea. The player clicks `적`, `라운드`, and `차별점` in order to complete the colored blanks in a full sentence. The two yellow `라운드` blanks fill together. Wrong clicks immediately reduce the 3 lives shown on screen, and the sentence resolves automatically when all three selection steps are complete.
 
 `2` opens the thought typing mini game. It uses the chapter 5 walk scene where Hyunbin has to sort out what to say to Gaeun. It starts with a warning, then overlapping thought clouds appear inside the game box. Type only the short Gaeun-related sentences in the bottom input display, then press `Enter` to remove that cloud. Other clouds are fakes; typing one reduces HP. HP starts at `3`; when HP reaches `0`, the round fails.
 

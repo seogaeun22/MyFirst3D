@@ -12,12 +12,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
     {
         private const float PickBurstSeconds = 0.45f;
         private const int MaxLives = 3;
+        private const string CompletedSentence =
+            "단순히 적을 막는 게임보다는, 이전 라운드의 플레이가 다음 라운드에 영향을 주는 구조를 넣으면 차별점이 생길 것 같습니다.";
+        private static readonly Color EnemyBlankColor = new Color(0.63f, 0.9f, 1f, 1f);
+        private static readonly Color RoundBlankColor = new Color(1f, 0.88f, 0.42f, 1f);
+        private static readonly Color DifferenceBlankColor = new Color(0.72f, 0.94f, 0.5f, 1f);
 
         [SerializeField] private int roundIndex;
 
         private readonly List<WordToken> _tokens = new List<WordToken>();
         private readonly List<string> _selectedWords = new List<string>();
         private readonly List<string> _answers = new List<string>();
+        private readonly List<SentenceBlank> _sentenceBlanks = new List<SentenceBlank>();
 
         private WordSentenceClickRound _round;
         private RectTransform _root;
@@ -25,7 +31,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private WordSentenceClickSpotlight _spotlight;
         private Text _titleText;
         private Text _timerText;
-        private Text _sentenceText;
         private Text _hintText;
         private Text _progressText;
         private Text _feedbackText;
@@ -107,7 +112,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Stretch(background.rectTransform, 0f, 0f, 0f, 0f);
 
             var header = WordSentenceClickUi.AddPanel("Header", _root, WordSentenceClickUi.Panel);
-            WordSentenceClickUi.StretchHorizontalFromTop(header.rectTransform, 24f, 24f, 24f, 132f);
+            WordSentenceClickUi.StretchHorizontalFromTop(header.rectTransform, 24f, 24f, 24f, 220f);
 
             _titleText = WordSentenceClickUi.AddText(
                 "Title",
@@ -143,15 +148,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _timerFill.rectTransform.offsetMin = Vector2.zero;
             _timerFill.rectTransform.offsetMax = Vector2.zero;
 
-            _sentenceText = WordSentenceClickUi.AddText(
-                "Sentence",
-                header.transform,
-                string.Empty,
-                24,
-                TextAnchor.MiddleLeft,
-                WordSentenceClickUi.Paper,
-                FontStyle.Bold);
-            WordSentenceClickUi.Stretch(_sentenceText.rectTransform, 18f, 18f, 58f, 24f);
+            CreateSentenceBoard(header.rectTransform);
 
             _hintText = WordSentenceClickUi.AddText(
                 "Hint",
@@ -160,7 +157,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 20,
                 TextAnchor.MiddleCenter,
                 WordSentenceClickUi.Paper);
-            WordSentenceClickUi.StretchHorizontalFromTop(_hintText.rectTransform, 38f, 170f, 164f, 40f);
+            WordSentenceClickUi.StretchHorizontalFromTop(_hintText.rectTransform, 38f, 170f, 252f, 40f);
 
             _progressText = WordSentenceClickUi.AddText(
                 "Progress",
@@ -170,18 +167,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 TextAnchor.MiddleRight,
                 WordSentenceClickUi.Gold,
                 FontStyle.Bold);
-            WordSentenceClickUi.StretchHorizontalFromTop(_progressText.rectTransform, 38f, 38f, 164f, 40f);
+            WordSentenceClickUi.StretchHorizontalFromTop(_progressText.rectTransform, 38f, 38f, 252f, 40f);
 
             var playAreaImage = WordSentenceClickUi.AddPanel("Word Play Area", _root, new Color(1f, 0.89f, 0.93f, 0.88f));
             _playArea = playAreaImage.rectTransform;
-            WordSentenceClickUi.Stretch(_playArea, 34f, 34f, 216f, 92f);
+            WordSentenceClickUi.Stretch(_playArea, 34f, 34f, 304f, 92f);
             _playArea.gameObject.AddComponent<RectMask2D>();
             CreateSpotlight();
 
             _feedbackText = WordSentenceClickUi.AddText(
                 "Footer",
                 _root,
-                "목숨은 3개입니다. 틀린 단어를 누르면 바로 목숨이 줄어듭니다.",
+                "목숨은 3개입니다. 엉뚱한 단어를 누르면 바로 목숨이 줄어듭니다.",
                 17,
                 TextAnchor.MiddleCenter,
                 new Color(0.56f, 0.5f, 0.54f, 1f));
@@ -204,6 +201,108 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 WordSentenceClickUi.Paper,
                 FontStyle.Bold);
             WordSentenceClickUi.Stretch(_resultText.rectTransform, 28f, 28f, 28f, 28f);
+        }
+
+        private void CreateSentenceBoard(RectTransform header)
+        {
+            _sentenceBlanks.Clear();
+
+            var board = WordSentenceClickUi.AddRect("Answer Sentence", header);
+            WordSentenceClickUi.Stretch(board, 18f, 18f, 62f, 10f);
+
+            CreateSentenceRow(
+                board,
+                0f,
+                SentencePart.Text("단순히 ", 72f),
+                SentencePart.Blank(0, 74f, EnemyBlankColor),
+                SentencePart.Text("을 막는 게임보다는,", 210f));
+
+            CreateSentenceRow(
+                board,
+                44f,
+                SentencePart.Text("이전 ", 58f),
+                SentencePart.Blank(1, 104f, RoundBlankColor),
+                SentencePart.Text("의 플레이가 다음 ", 184f),
+                SentencePart.Blank(1, 104f, RoundBlankColor),
+                SentencePart.Text("에 영향을 주는 구조를 넣으면", 292f));
+
+            CreateSentenceRow(
+                board,
+                88f,
+                SentencePart.Blank(2, 116f, DifferenceBlankColor),
+                SentencePart.Text("이 생길 것 같습니다.", 210f));
+        }
+
+        private void CreateSentenceRow(RectTransform parent, float top, params SentencePart[] parts)
+        {
+            var row = WordSentenceClickUi.AddRect("Sentence Row", parent);
+            WordSentenceClickUi.StretchHorizontalFromTop(row, 0f, 0f, top, 40f);
+
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.spacing = 3f;
+            layout.childControlWidth = false;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            foreach (var part in parts)
+            {
+                if (part.IsBlank)
+                {
+                    AddSentenceBlank(row, part.StepIndex, part.Width, part.Color);
+                }
+                else
+                {
+                    AddSentenceText(row, part.Value, part.Width);
+                }
+            }
+        }
+
+        private static void AddSentenceText(Transform parent, string value, float width)
+        {
+            var text = WordSentenceClickUi.AddText(
+                "Sentence Text",
+                parent,
+                value,
+                23,
+                TextAnchor.MiddleLeft,
+                WordSentenceClickUi.Paper,
+                FontStyle.Bold);
+            text.raycastTarget = false;
+            text.rectTransform.sizeDelta = new Vector2(width, 40f);
+            var layoutElement = text.gameObject.AddComponent<LayoutElement>();
+            layoutElement.preferredWidth = width;
+        }
+
+        private void AddSentenceBlank(Transform parent, int stepIndex, float width, Color color)
+        {
+            var panel = WordSentenceClickUi.AddRoundedPanel("Sentence Blank", parent, color);
+            panel.raycastTarget = false;
+            panel.rectTransform.sizeDelta = new Vector2(width, 38f);
+            var layoutElement = panel.gameObject.AddComponent<LayoutElement>();
+            layoutElement.preferredWidth = width;
+
+            var outline = panel.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.22f, 0.2f, 0.22f, 0.24f);
+            outline.effectDistance = new Vector2(1f, -1f);
+
+            var label = WordSentenceClickUi.AddText(
+                "Blank Value",
+                panel.transform,
+                "_____",
+                22,
+                TextAnchor.MiddleCenter,
+                WordSentenceClickUi.Paper,
+                FontStyle.Bold);
+            label.raycastTarget = false;
+            WordSentenceClickUi.Stretch(label.rectTransform, 8f, 8f, 3f, 3f);
+
+            _sentenceBlanks.Add(new SentenceBlank
+            {
+                StepIndex = stepIndex,
+                Label = label
+            });
         }
 
         private void CreateSpotlight()
@@ -557,7 +656,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private void ResolveSelection()
         {
             var sentence = WordSentenceClickRound.NormalizeSentence(string.Join(" ", _selectedWords));
-            Finish(_answers.Contains(sentence), sentence);
+            var success = _answers.Contains(sentence);
+            Finish(success, success ? CompletedSentence : sentence);
         }
 
         private void Finish(bool success, string detail, bool timedOut = false, bool failureSoundAlreadyPlayed = false)
@@ -663,10 +763,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     : WordSentenceClickUi.Gold;
             }
 
-            if (_sentenceText != null)
-            {
-                _sentenceText.text = BuildSentenceProgress();
-            }
+            UpdateSentenceBlanks();
 
             if (_progressText != null)
             {
@@ -685,15 +782,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
-        private string BuildSentenceProgress()
+        private void UpdateSentenceBlanks()
         {
-            var parts = new List<string>();
-            for (var i = 0; i < _slotCount; i++)
+            foreach (var blank in _sentenceBlanks)
             {
-                parts.Add(i < _selectedWords.Count ? _selectedWords[i] : "___");
+                if (blank.Label != null)
+                {
+                    blank.Label.text = blank.StepIndex < _selectedWords.Count
+                        ? _selectedWords[blank.StepIndex]
+                        : "_____";
+                }
             }
-
-            return string.Join(" ", parts);
         }
 
         private void ClearChildren()
@@ -742,6 +841,40 @@ namespace MyFirst3D.WordSentenceClickPrototype
             public RectTransform Rect;
             public Vector2 Velocity;
             public float Phase;
+        }
+
+        private sealed class SentenceBlank
+        {
+            public int StepIndex;
+            public Text Label;
+        }
+
+        private readonly struct SentencePart
+        {
+            public readonly bool IsBlank;
+            public readonly string Value;
+            public readonly int StepIndex;
+            public readonly float Width;
+            public readonly Color Color;
+
+            private SentencePart(bool isBlank, string value, int stepIndex, float width, Color color)
+            {
+                IsBlank = isBlank;
+                Value = value;
+                StepIndex = stepIndex;
+                Width = width;
+                Color = color;
+            }
+
+            public static SentencePart Text(string value, float width)
+            {
+                return new SentencePart(false, value, -1, width, Color.clear);
+            }
+
+            public static SentencePart Blank(int stepIndex, float width, Color color)
+            {
+                return new SentencePart(true, string.Empty, stepIndex, width, color);
+            }
         }
     }
 }
