@@ -49,13 +49,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private int _health;
         private int _removedHarmfulCount;
         private int _protectedHitCount;
+        private int _combo;
+        private int _bestCombo;
+        private int _score;
         private string _typedCommitted = string.Empty;
         private string _compositionText = string.Empty;
         private string _ignoredCompositionCommit = string.Empty;
         private string _wrongPreviewText = string.Empty;
         private bool _running;
         private bool _finished;
-        private bool _clearPending;
         private Coroutine _completionRoutine;
         private static Sprite _thoughtBubbleSprite;
 
@@ -190,7 +192,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             AnimateThoughts();
             UpdateInputVisuals();
 
-            if (_clearPending && CountActiveThoughts(false) == 0 && !HasRemovingThought(false))
+            if (CountActiveThoughts(false) == 0 && !HasRemovingThought(false))
             {
                 Finish(true, "Bad thoughts cleared.");
             }
@@ -368,12 +370,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _ignoreCommitUntilTime = 0f;
             _removedHarmfulCount = 0;
             _protectedHitCount = 0;
+            _combo = 0;
+            _bestCombo = 0;
+            _score = 0;
             _health = Mathf.Max(1, _round.maxHealth);
             _typedCommitted = string.Empty;
             _compositionText = string.Empty;
             _ignoredCompositionCommit = string.Empty;
             _wrongPreviewText = string.Empty;
-            _clearPending = false;
             _hangulComposer.Reset();
             _activeThoughts.Clear();
             _harmfulThoughts.Clear();
@@ -542,28 +546,47 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (matchedThought == null)
             {
                 _wrongFlashRemaining = 0.32f;
-                _feedbackText.text = "No matching word.";
+                _combo = 0;
+                ApplyMistakeTimePenalty();
+                _feedbackText.text = "No matching word. Time penalty.";
                 return;
             }
 
             if (matchedThought.isProtected)
             {
                 _protectedHitCount++;
+                _combo = 0;
+                ApplyMistakeTimePenalty();
                 DamageHealth("Protected word typed. HP -1.");
                 RemoveActiveThought(matchedThought);
                 return;
             }
 
             _removedHarmfulCount++;
+            _combo++;
+            _bestCombo = Mathf.Max(_bestCombo, _combo);
+            var gainedScore = 100 + (_combo * 25);
+            _score += gainedScore;
+            _remainingTime = Mathf.Min(Mathf.Max(5f, _round.timeLimitSeconds), _remainingTime + 0.25f);
             RemoveActiveThought(matchedThought);
             if (CountActiveThoughts(false) == 0)
             {
-                _clearPending = true;
-                _feedbackText.text = "Clouds fading.";
+                _feedbackText.text = $"+{gainedScore}  Combo x{_combo}";
                 return;
             }
 
-            _feedbackText.text = "Cloud fading.";
+            _feedbackText.text = $"+{gainedScore}  Combo x{_combo}";
+        }
+
+        private void ApplyMistakeTimePenalty()
+        {
+            var penalty = Mathf.Max(0f, _round.mistakePenaltySeconds);
+            if (penalty <= 0f)
+            {
+                return;
+            }
+
+            _remainingTime = Mathf.Max(0f, _remainingTime - penalty);
         }
 
         private ActiveThought FindActiveThought(string word)
@@ -704,7 +727,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 cloudImage = cloudImage,
                 rectTransform = cloudRect,
                 position = FindOpenThoughtPosition(cloudRect.sizeDelta),
-                phase = UnityEngine.Random.Range(0f, 20f)
+                phase = UnityEngine.Random.Range(0f, 20f),
+                lifetime = Mathf.Max(1.5f, _round.thoughtLifetimeSeconds + UnityEngine.Random.Range(-0.75f, 1.25f))
             };
 
             cloudRect.anchoredPosition = thought.position;
@@ -759,10 +783,29 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
                 thought.age += Time.deltaTime;
                 var fadeIn = Mathf.Max(0.05f, _round.fadeInSeconds);
+                var fadeOut = Mathf.Max(0.05f, _round.fadeOutSeconds);
+                var lifetime = Mathf.Max(fadeIn + fadeOut + 0.2f, thought.lifetime);
+                if (thought.age >= lifetime)
+                {
+                    if (!thought.isProtected)
+                    {
+                        _combo = 0;
+                        DamageHealth("Bad thought escaped. HP -1.");
+                    }
+
+                    RemoveActiveThoughtAt(i);
+                    continue;
+                }
+
                 var t = Smooth01(thought.age / fadeIn);
-                var alpha = t;
+                var fadeOutStart = Mathf.Max(fadeIn, lifetime - fadeOut);
+                var outT = Smooth01((thought.age - fadeOutStart) / fadeOut);
+                var alpha = t * (1f - outT);
                 var pulse = Mathf.Sin(Time.time * 3.6f + thought.phase) * 0.02f;
-                var scale = Mathf.Lerp(0.72f, 1.04f, t) + pulse;
+                var dangerPulse = !thought.isProtected && outT > 0.01f
+                    ? Mathf.Sin(Time.time * 18f + thought.phase) * 0.04f
+                    : 0f;
+                var scale = Mathf.Lerp(0.72f, 1.04f, t) + pulse + dangerPulse;
 
                 alpha = Mathf.Clamp01(alpha);
 
@@ -882,7 +925,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_progressText != null)
             {
-                _progressText.text = $"Removed {_removedHarmfulCount}  Mistakes {_protectedHitCount}";
+                _progressText.text = $"Score {_score}  Combo x{_combo}  Mistakes {_protectedHitCount}";
             }
         }
 
@@ -942,8 +985,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _running = false;
             _resultPanel.SetActive(true);
             _resultText.text = success
-                ? $"CLEAR\n{detail}"
-                : $"FAILED\n{detail}";
+                ? $"CLEAR\n{detail}\nScore {_score}\nBest Combo x{_bestCombo}"
+                : $"FAILED\n{detail}\nScore {_score}\nBest Combo x{_bestCombo}";
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
@@ -1200,6 +1243,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public Vector2 position;
         public float age;
         public float phase;
+        public float lifetime;
         public float removeAge;
         public bool isRemoving;
     }

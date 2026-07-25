@@ -24,11 +24,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Text _timerText;
         private Text _sentenceText;
         private Text _hintText;
+        private Text _progressText;
+        private Text _feedbackText;
         private Text _resultText;
+        private Image _timerFill;
         private GameObject _resultPanel;
         private Canvas _canvas;
         private Camera _eventCamera;
         private float _remainingTime;
+        private float _timeLimit;
+        private float _feedbackPulseRemaining;
         private int _slotCount;
         private bool _running;
         private bool _finished;
@@ -70,6 +75,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _remainingTime -= Time.deltaTime;
             MoveTokens(Time.deltaTime);
+            UpdateTokenVisuals();
             UpdateSpotlight();
 
             if (WordSentenceClickUi.TryGetPrimaryClick(out var clickPosition))
@@ -115,6 +121,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             WordSentenceClickUi.Stretch(_timerText.rectTransform, 18f, 18f, 12f, 80f);
 
+            var timerFrame = WordSentenceClickUi.AddPanel("Timer Gauge", header.transform, new Color(0.05f, 0.055f, 0.075f, 1f));
+            timerFrame.rectTransform.anchorMin = new Vector2(1f, 1f);
+            timerFrame.rectTransform.anchorMax = new Vector2(1f, 1f);
+            timerFrame.rectTransform.pivot = new Vector2(1f, 1f);
+            timerFrame.rectTransform.anchoredPosition = new Vector2(-18f, -54f);
+            timerFrame.rectTransform.sizeDelta = new Vector2(210f, 12f);
+
+            _timerFill = WordSentenceClickUi.AddPanel("Timer Gauge Fill", timerFrame.transform, WordSentenceClickUi.Gold);
+            _timerFill.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _timerFill.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _timerFill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _timerFill.rectTransform.offsetMin = Vector2.zero;
+            _timerFill.rectTransform.offsetMax = Vector2.zero;
+
             _sentenceText = WordSentenceClickUi.AddText(
                 "Sentence",
                 header.transform,
@@ -132,7 +152,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 20,
                 TextAnchor.MiddleCenter,
                 WordSentenceClickUi.Paper);
-            WordSentenceClickUi.StretchHorizontalFromTop(_hintText.rectTransform, 38f, 38f, 164f, 40f);
+            WordSentenceClickUi.StretchHorizontalFromTop(_hintText.rectTransform, 38f, 170f, 164f, 40f);
+
+            _progressText = WordSentenceClickUi.AddText(
+                "Progress",
+                _root,
+                string.Empty,
+                20,
+                TextAnchor.MiddleRight,
+                WordSentenceClickUi.Gold,
+                FontStyle.Bold);
+            WordSentenceClickUi.StretchHorizontalFromTop(_progressText.rectTransform, 38f, 38f, 164f, 40f);
 
             var playAreaImage = WordSentenceClickUi.AddPanel("Word Play Area", _root, new Color(0.18f, 0.19f, 0.24f, 0.88f));
             _playArea = playAreaImage.rectTransform;
@@ -140,14 +170,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _playArea.gameObject.AddComponent<RectMask2D>();
             CreateSpotlight();
 
-            var footer = WordSentenceClickUi.AddText(
+            _feedbackText = WordSentenceClickUi.AddText(
                 "Footer",
                 _root,
                 "Fill every slot to finish. A wrong sentence fails the round.",
                 17,
                 TextAnchor.MiddleCenter,
                 new Color(0.82f, 0.84f, 0.88f, 1f));
-            WordSentenceClickUi.StretchHorizontalFromBottom(footer.rectTransform, 34f, 34f, 24f, 42f);
+            WordSentenceClickUi.StretchHorizontalFromBottom(_feedbackText.rectTransform, 34f, 34f, 24f, 42f);
 
             var resultImage = WordSentenceClickUi.AddPanel("Result Panel", _root, new Color(0.03f, 0.03f, 0.04f, 0.9f));
             _resultPanel = resultImage.gameObject;
@@ -186,7 +216,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ResetRoundState()
         {
-            _remainingTime = Mathf.Max(5f, _round.timeLimitSeconds);
+            _timeLimit = Mathf.Max(5f, _round.timeLimitSeconds);
+            _remainingTime = _timeLimit;
+            _feedbackPulseRemaining = 0f;
             _slotCount = Mathf.Max(1, _round.GetSlotCount());
             _selectedWords.Clear();
             _answers.Clear();
@@ -369,14 +401,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _tokens.Add(new WordToken
             {
                 Word = word,
+                Text = label,
                 Rect = rect,
-                Velocity = direction * UnityEngine.Random.Range(80f, 155f)
+                Velocity = direction * UnityEngine.Random.Range(80f, 155f),
+                Phase = UnityEngine.Random.Range(0f, 20f)
             });
         }
 
         private void MoveTokens(float deltaTime)
         {
             var bounds = _playArea.rect;
+            var pressure = 1f - Mathf.Clamp01(_remainingTime / Mathf.Max(0.01f, _timeLimit));
+            var speedMultiplier = Mathf.Lerp(1f, 1.42f, pressure);
             foreach (var token in _tokens)
             {
                 if (token.Rect == null)
@@ -384,7 +420,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     continue;
                 }
 
-                var position = token.Rect.anchoredPosition + token.Velocity * deltaTime;
+                var position = token.Rect.anchoredPosition + token.Velocity * (deltaTime * speedMultiplier);
                 var halfSize = token.Rect.sizeDelta * 0.5f;
 
                 if (position.x - halfSize.x < bounds.xMin || position.x + halfSize.x > bounds.xMax)
@@ -400,6 +436,28 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
 
                 token.Rect.anchoredPosition = position;
+            }
+        }
+
+        private void UpdateTokenVisuals()
+        {
+            WordSentenceClickUi.TryGetPrimaryPointer(out var pointerPosition);
+
+            for (var i = 0; i < _tokens.Count; i++)
+            {
+                var token = _tokens[i];
+                if (token.Rect == null || token.Text == null)
+                {
+                    continue;
+                }
+
+                var hovered = pointerPosition != Vector2.zero && IsClicked(token.Rect, pointerPosition);
+                var pulse = Mathf.Sin(Time.time * 4.8f + token.Phase) * 0.035f;
+                var scale = (hovered ? 1.18f : 1f) + pulse;
+                token.Rect.localScale = new Vector3(scale, scale, 1f);
+                token.Text.color = hovered
+                    ? new Color(1f, 0.9f, 0.34f, 1f)
+                    : WordSentenceClickUi.Paper;
             }
         }
 
@@ -434,12 +492,34 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _selectedWords.Add(token.Word);
             _tokens.Remove(token);
             Destroy(token.Rect.gameObject);
+            _feedbackPulseRemaining = 0.28f;
+            _feedbackText.text = "PICKED: " + token.Word;
             UpdateHud();
+
+            if (!IsValidAnswerPrefix())
+            {
+                Finish(false, WordSentenceClickRound.NormalizeSentence(string.Join(" ", _selectedWords)));
+                return;
+            }
 
             if (_selectedWords.Count >= _slotCount)
             {
                 ResolveSelection();
             }
+        }
+
+        private bool IsValidAnswerPrefix()
+        {
+            var sentence = WordSentenceClickRound.NormalizeSentence(string.Join(" ", _selectedWords));
+            for (var i = 0; i < _answers.Count; i++)
+            {
+                if (_answers[i] == sentence || _answers[i].StartsWith(sentence + " ", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void ResolveSelection()
@@ -479,9 +559,34 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _timerText.text = Mathf.CeilToInt(Mathf.Max(0f, _remainingTime)).ToString();
             }
 
+            if (_timerFill != null)
+            {
+                var normalizedTime = Mathf.Clamp01(_remainingTime / Mathf.Max(0.01f, _timeLimit));
+                _timerFill.rectTransform.anchorMax = new Vector2(normalizedTime, 1f);
+                _timerFill.color = normalizedTime < 0.28f
+                    ? new Color(1f, 0.25f, 0.28f, 1f)
+                    : WordSentenceClickUi.Gold;
+            }
+
             if (_sentenceText != null)
             {
                 _sentenceText.text = BuildSentenceProgress();
+            }
+
+            if (_progressText != null)
+            {
+                _progressText.text = $"{_selectedWords.Count}/{_slotCount}";
+            }
+
+            if (_feedbackText != null && _feedbackPulseRemaining > 0f)
+            {
+                _feedbackPulseRemaining -= Time.deltaTime;
+                var pulse = 1f + Mathf.Clamp01(_feedbackPulseRemaining / 0.28f) * 0.08f;
+                _feedbackText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+            }
+            else if (_feedbackText != null)
+            {
+                _feedbackText.rectTransform.localScale = Vector3.one;
             }
         }
 
@@ -537,8 +642,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private sealed class WordToken
         {
             public string Word;
+            public Text Text;
             public RectTransform Rect;
             public Vector2 Velocity;
+            public float Phase;
         }
     }
 }
