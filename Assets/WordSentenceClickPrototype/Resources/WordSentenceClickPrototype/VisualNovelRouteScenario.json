@@ -1,5 +1,6 @@
 {
   "startSceneId": "prologue_nexon_hall",
+  "startingAffection": 3,
   "scenes": [
     {
       "id": "prologue_nexon_hall",
@@ -8,14 +9,8 @@
       "kind": "scene",
       "flowX": -800,
       "flowY": 250,
-      "miniGame": {
-        "kind": "word",
-        "title": "예시 미니게임",
-        "description": "시나리오 중간에 넣을 미니게임 칸입니다.",
-        "buttonLabel": "미니게임 시작"
-      },
       "choices": [
-        { "label": "게임잼 교실로 이동", "targetId": "chapter1_intro" }
+        { "label": "게임잼 교실로 이동", "targetId": "chapter1_intro", "affectionDelta": 0 }
       ]
     },
     {
@@ -26,8 +21,8 @@
       "flowX": -640,
       "flowY": 250,
       "choices": [
-        { "label": "자신있게 자기소개 한다", "targetId": "chapter1_topic" },
-        { "label": "소심하게 자기소개 한다", "targetId": "chapter1_topic" }
+        { "label": "자신있게 자기소개 한다", "targetId": "chapter1_topic", "affectionDelta": 1 },
+        { "label": "소심하게 자기소개 한다", "targetId": "chapter1_topic", "affectionDelta": 0 }
       ]
     },
     {
@@ -38,8 +33,8 @@
       "flowX": -480,
       "flowY": 250,
       "choices": [
-        { "label": "문장 만들기 성공", "targetId": "chapter2_late_chat" },
-        { "label": "문장 만들기 실패", "targetId": "chapter2_late_chat" }
+        { "label": "문장 만들기 성공", "targetId": "chapter2_late_chat", "affectionDelta": 2 },
+        { "label": "문장 만들기 실패", "targetId": "chapter2_late_chat", "affectionDelta": -1 }
       ]
     },
     {
@@ -50,9 +45,9 @@
       "flowX": -320,
       "flowY": 250,
       "choices": [
-        { "label": "답장한다", "targetId": "chapter2_game_question" },
-        { "label": "무시한다", "targetId": "chapter3a_minyong_morning" },
-        { "label": "상황보고", "targetId": "chapter3a_minyong_morning" }
+        { "label": "답장한다", "targetId": "chapter2_game_question", "affectionDelta": 1 },
+        { "label": "무시한다", "targetId": "chapter3a_minyong_morning", "affectionDelta": -1 },
+        { "label": "상황보고", "targetId": "chapter3a_minyong_morning", "affectionDelta": 0 }
       ]
     },
     {
@@ -63,8 +58,8 @@
       "flowX": -160,
       "flowY": 250,
       "choices": [
-        { "label": "좋은 답변", "targetId": "chapter3c_good_morning" },
-        { "label": "별로인 답변", "targetId": "chapter3b_awkward_morning" }
+        { "label": "좋은 답변", "targetId": "chapter3c_good_morning", "affectionDelta": 2 },
+        { "label": "별로인 답변", "targetId": "chapter3b_awkward_morning", "affectionDelta": -1 }
       ]
     },
     {
@@ -75,7 +70,7 @@
       "flowX": 0,
       "flowY": 120,
       "choices": [
-        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+        { "label": "카페로 이동", "targetId": "chapter3_cafe", "affectionDelta": 0 }
       ]
     },
     {
@@ -86,7 +81,7 @@
       "flowX": 0,
       "flowY": 250,
       "choices": [
-        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+        { "label": "카페로 이동", "targetId": "chapter3_cafe", "affectionDelta": 0 }
       ]
     },
     {
@@ -97,7 +92,7 @@
       "flowX": 0,
       "flowY": 380,
       "choices": [
-        { "label": "카페로 이동", "targetId": "chapter3_cafe" }
+        { "label": "카페로 이동", "targetId": "chapter3_cafe", "affectionDelta": 0 }
       ]
     },
     {
@@ -108,9 +103,9 @@
       "flowX": 160,
       "flowY": 250,
       "choices": [
-        { "label": "빨대를 가은씨 커피에 꽂아준다", "targetId": "chapter4_late_chat" },
-        { "label": "빨대를 민용씨 커피에 꽂아준다", "targetId": "chapter4_late_chat" },
-        { "label": "빨대를 내 커피에 꽂는다", "targetId": "chapter4_late_chat" }
+        { "label": "빨대를 가은씨 커피에 꽂아준다", "targetId": "chapter4_late_chat", "affectionDelta": 2 },
+        { "label": "빨대를 민용씨 커피에 꽂아준다", "targetId": "chapter4_late_chat", "affectionDelta": -1 },
+        { "label": "빨대를 내 커피에 꽂는다", "targetId": "chapter4_late_chat", "affectionDelta": 0 }
       ]
     },
     {
@@ -121,9 +116,9 @@
       "flowX": 320,
       "flowY": 250,
       "choices": [
-        { "label": "가은에게 선톡한다", "targetId": "chapter6_presentation" },
-        { "label": "민용에게 선톡한다", "targetId": "chapter6_presentation" },
-        { "label": "잔다", "targetId": "chapter4_llm_chat" }
+        { "label": "가은에게 선톡한다", "targetId": "chapter6_presentation", "affectionDelta": 2 },
+        { "label": "민용에게 선톡한다", "targetId": "chapter6_presentation", "affectionDelta": -1 },
+        { "label": "잔다", "targetId": "chapter4_llm_chat", "affectionDelta": 0 }
       ]
     },
     {
@@ -134,8 +129,8 @@
       "flowX": 480,
       "flowY": 380,
       "choices": [
-        { "label": "톡 미니게임 성공", "targetId": "chapter5_walk" },
-        { "label": "톡 미니게임 실패", "targetId": "chapter6_presentation" }
+        { "label": "톡 미니게임 성공", "targetId": "chapter5_walk", "affectionDelta": 3 },
+        { "label": "톡 미니게임 실패", "targetId": "chapter6_presentation", "affectionDelta": -1 }
       ]
     },
     {
@@ -146,9 +141,9 @@
       "flowX": 640,
       "flowY": 380,
       "choices": [
-        { "label": "민용에게 인사한다", "targetId": "chapter6_presentation" },
-        { "label": "민용을 무시한다", "targetId": "chapter5_thought" },
-        { "label": "보름달이다", "targetId": "ending_wolf_bad" }
+        { "label": "민용에게 인사한다", "targetId": "chapter6_presentation", "affectionDelta": -1 },
+        { "label": "민용을 무시한다", "targetId": "chapter5_thought", "affectionDelta": 1 },
+        { "label": "보름달이다", "targetId": "ending_wolf_bad", "affectionDelta": 0 }
       ]
     },
     {
@@ -159,8 +154,8 @@
       "flowX": 800,
       "flowY": 380,
       "choices": [
-        { "label": "잡생각 정리 성공", "targetId": "chapter6_presentation" },
-        { "label": "잡생각 정리 실패", "targetId": "chapter6_presentation" }
+        { "label": "잡생각 정리 성공", "targetId": "chapter6_presentation", "affectionDelta": 1 },
+        { "label": "잡생각 정리 실패", "targetId": "chapter6_presentation", "affectionDelta": -1 }
       ]
     },
     {
@@ -171,8 +166,8 @@
       "flowX": 640,
       "flowY": 120,
       "choices": [
-        { "label": "발표 배치 성공", "targetId": "chapter7_confession" },
-        { "label": "발표 배치 실패", "targetId": "chapter7_confession" }
+        { "label": "발표 배치 성공", "targetId": "chapter7_confession", "affectionDelta": 1 },
+        { "label": "발표 배치 실패", "targetId": "chapter7_confession", "affectionDelta": -1 }
       ]
     },
     {
@@ -183,11 +178,11 @@
       "flowX": 800,
       "flowY": 120,
       "choices": [
-        { "label": "가은 엔딩", "targetId": "ending_gaeun" },
-        { "label": "외톨이 엔딩", "targetId": "ending_lonely" },
-        { "label": "어나더 엔딩", "targetId": "ending_another" },
-        { "label": "추가 엔딩", "targetId": "ending_bonus" },
-        { "label": "쿠키영상", "targetId": "ending_cookie" }
+        { "label": "가은에게 고백한다", "targetId": "ending_gaeun", "minAffection": 8, "fallbackTargetId": "ending_lonely" },
+        { "label": "조용히 마음을 정리한다", "targetId": "ending_lonely" },
+        { "label": "다른 가능성을 본다", "targetId": "ending_another", "minAffection": 4, "fallbackTargetId": "ending_lonely" },
+        { "label": "특별한 약속을 꺼낸다", "targetId": "ending_bonus", "minAffection": 11, "fallbackTargetId": "ending_gaeun" },
+        { "label": "쿠키영상으로 이동", "targetId": "ending_cookie", "minAffection": 12, "fallbackTargetId": "ending_lonely" }
       ]
     },
     {

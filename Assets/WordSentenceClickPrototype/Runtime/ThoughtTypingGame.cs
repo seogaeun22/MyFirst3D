@@ -15,6 +15,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         [SerializeField] private int roundIndex;
 
         private const float ThoughtRemoveFadeSeconds = 0.55f;
+        private const float ThoughtBurstSeconds = 0.52f;
 
         private readonly List<string> _harmfulThoughts = new List<string>();
         private readonly List<string> _protectedThoughts = new List<string>();
@@ -36,6 +37,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Text _resultText;
         private Text _clickMarkerText;
         private Image _inputImage;
+        private Image _timerFill;
         private GameObject _warningPanel;
         private GameObject _resultPanel;
         private Canvas _canvas;
@@ -245,6 +247,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FontStyle.Bold);
             WordSentenceClickUi.Stretch(_timerText.rectTransform, 18f, 18f, 12f, 80f);
 
+            var timerFrame = WordSentenceClickUi.AddRoundedPanel("Thought Timer Gauge", header.transform, new Color(1f, 0.89f, 0.93f, 1f));
+            timerFrame.rectTransform.anchorMin = new Vector2(1f, 1f);
+            timerFrame.rectTransform.anchorMax = new Vector2(1f, 1f);
+            timerFrame.rectTransform.pivot = new Vector2(1f, 1f);
+            timerFrame.rectTransform.anchoredPosition = new Vector2(-18f, -52f);
+            timerFrame.rectTransform.sizeDelta = new Vector2(210f, 12f);
+
+            _timerFill = WordSentenceClickUi.AddRoundedPanel("Thought Timer Gauge Fill", timerFrame.transform, new Color(0.79f, 0.09f, 0.33f, 1f));
+            _timerFill.rectTransform.anchorMin = Vector2.zero;
+            _timerFill.rectTransform.anchorMax = Vector2.one;
+            _timerFill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _timerFill.rectTransform.offsetMin = Vector2.zero;
+            _timerFill.rectTransform.offsetMax = Vector2.zero;
+
             _healthText = WordSentenceClickUi.AddText(
                 "Health",
                 header.transform,
@@ -354,6 +370,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
+            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
+            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
+            resultOutline.effectDistance = new Vector2(3f, -3f);
             _resultPanel.SetActive(false);
 
             _resultText = WordSentenceClickUi.AddText(
@@ -417,7 +436,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (clickedInput || clickedBubble)
             {
                 _clickPulseRemaining = 0.35f;
-                _feedbackText.text = "Typing area selected.";
+                _feedbackText.text = "입력 영역 선택됨";
             }
         }
 
@@ -541,7 +560,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var liveText = GetLiveInputText();
             if (string.IsNullOrWhiteSpace(liveText))
             {
-                _feedbackText.text = "Type something first.";
+                _feedbackText.text = "단어를 입력한 뒤 Enter";
                 return;
             }
 
@@ -554,7 +573,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _wrongFlashRemaining = 0.32f;
                 _combo = 0;
                 ApplyMistakeTimePenalty();
-                _feedbackText.text = "No matching word. Time penalty.";
+                _feedbackText.text = "일치하는 단어 없음. 시간 감소.";
                 return;
             }
 
@@ -563,6 +582,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _protectedHitCount++;
                 _combo = 0;
                 ApplyMistakeTimePenalty();
+                SpawnThoughtBurst(matchedThought, "HP -1", new Color(0.9f, 0.2f, 0.43f, 1f));
                 DamageHealth("보호 단어를 입력했습니다. HP -1.");
                 RemoveActiveThought(matchedThought);
                 return;
@@ -574,6 +594,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var gainedScore = 100 + (_combo * 25);
             _score += gainedScore;
             _remainingTime = Mathf.Min(Mathf.Max(5f, _round.timeLimitSeconds), _remainingTime + 0.25f);
+            SpawnThoughtBurst(matchedThought, $"+{gainedScore}", new Color(0.79f, 0.09f, 0.33f, 1f));
             RemoveActiveThought(matchedThought);
             if (CountActiveThoughts(false) == 0)
             {
@@ -796,6 +817,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     if (!thought.isProtected)
                     {
                         _combo = 0;
+                        SpawnThoughtBurst(thought, "MISS", new Color(0.9f, 0.2f, 0.43f, 1f));
                         DamageHealth("잡생각을 놓쳤습니다. HP -1.");
                     }
 
@@ -910,9 +932,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _timerText.text = Mathf.CeilToInt(Mathf.Max(0f, _remainingTime)).ToString();
             }
 
+            if (_timerFill != null)
+            {
+                var normalizedTime = Mathf.Clamp01(_remainingTime / Mathf.Max(0.01f, _round.timeLimitSeconds));
+                _timerFill.rectTransform.anchorMax = new Vector2(normalizedTime, 1f);
+                _timerFill.color = normalizedTime < 0.28f
+                    ? new Color(1f, 0.25f, 0.28f, 1f)
+                    : new Color(0.79f, 0.09f, 0.33f, 1f);
+            }
+
             if (_healthText != null)
             {
-                _healthText.text = $"HP {_health}/{Mathf.Max(1, _round.maxHealth)}";
+                _healthText.text = $"집중 {_health}/{Mathf.Max(1, _round.maxHealth)}";
             }
 
             if (_targetText != null)
@@ -996,6 +1027,55 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
+        }
+
+        private void SpawnThoughtBurst(ActiveThought thought, string value, Color color)
+        {
+            if (_bubble == null || thought == null || thought.rectTransform == null)
+            {
+                return;
+            }
+
+            var burst = WordSentenceClickUi.AddText(
+                "Thought Burst",
+                _bubble,
+                value,
+                30,
+                TextAnchor.MiddleCenter,
+                color,
+                FontStyle.Bold);
+            burst.raycastTarget = false;
+            WordSentenceClickUi.Center(burst.rectTransform, new Vector2(220f, 58f), thought.rectTransform.anchoredPosition);
+            var outline = burst.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2f, -2f);
+            StartCoroutine(AnimateThoughtBurst(burst, color));
+        }
+
+        private static IEnumerator AnimateThoughtBurst(Text burst, Color color)
+        {
+            if (burst == null)
+            {
+                yield break;
+            }
+
+            var rect = burst.rectTransform;
+            var startPosition = rect.anchoredPosition;
+            var elapsed = 0f;
+            while (elapsed < ThoughtBurstSeconds && burst != null)
+            {
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / ThoughtBurstSeconds);
+                rect.anchoredPosition = startPosition + new Vector2(0f, 42f * t);
+                rect.localScale = Vector3.one * Mathf.Lerp(1.12f, 0.86f, t);
+                burst.color = new Color(color.r, color.g, color.b, 1f - t);
+                yield return null;
+            }
+
+            if (burst != null)
+            {
+                Destroy(burst.gameObject);
+            }
         }
 
         private IEnumerator CompleteAfterDelay(string resultKey)
@@ -1088,7 +1168,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _wrongFlashRemaining = 0f;
             _wrongPreviewText = string.Empty;
-            _feedbackText.text = "Edit it, then press Enter again.";
+            _feedbackText.text = "수정 후 Enter";
         }
 
         private void UpdateImeCursorPosition()

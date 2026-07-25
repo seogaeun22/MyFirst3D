@@ -23,6 +23,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float FlowViewportHeight = 920f;
         private const float FlowContentMinWidth = 2320f;
         private const float FlowContentPadding = 360f;
+        private const int DefaultStartingAffection = 3;
 
         private static readonly Color Surface = Color.white;
         private static readonly Color SoftPink = new Color(1f, 0.89f, 0.93f, 1f);
@@ -42,7 +43,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private string _currentSceneId;
         private bool _flowchartFromTitle;
         private bool _showingFlowchart;
+        private int _affection;
+        private Text _affectionText;
+        private string _routeNotice;
         private RectTransform _escapeMenu;
+        private readonly HashSet<string> _completedMiniGameSceneIds = new HashSet<string>();
 
         public event Action ExitRequested;
         public event Action<string> MiniGameRequested;
@@ -53,6 +58,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             LoadScenario();
             LoadUnlocks();
             UnlockScene(GetStartSceneId());
+            _completedMiniGameSceneIds.Clear();
+            _affection = Mathf.Max(0, _scenario.startingAffection);
 
             if (showFlowchart)
             {
@@ -144,6 +151,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             UnlockScene(scene.id);
             ClearChildren();
             BuildBackground();
+            AddAffectionHud();
 
             var chapterText = WordSentenceClickUi.AddText(
                 "Route Chapter",
@@ -173,12 +181,70 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (IsEnding(scene))
             {
+                AddRouteNotice();
+                AddEndingScoreNote(scene);
                 AddEndingReturnButton(scene);
                 return;
             }
 
+            AddRouteNotice();
             AddMiniGameSlot(scene);
             AddChoiceList(scene);
+        }
+
+        private void AddAffectionHud()
+        {
+            var panel = WordSentenceClickUi.AddRoundedPanel("Affection Badge", _root, Surface);
+            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(250f, 56f), new Vector2(-690f, 456f));
+            var outline = panel.gameObject.AddComponent<Outline>();
+            outline.effectColor = BorderColor;
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            _affectionText = WordSentenceClickUi.AddText(
+                "Affection Badge Text",
+                panel.rectTransform,
+                string.Empty,
+                22,
+                TextAnchor.MiddleCenter,
+                DeepPink,
+                FontStyle.Bold);
+            _affectionText.resizeTextForBestFit = false;
+            WordSentenceClickUi.Stretch(_affectionText.rectTransform, 14f, 14f, 5f, 5f);
+            UpdateAffectionText();
+        }
+
+        private void AddRouteNotice()
+        {
+            if (string.IsNullOrWhiteSpace(_routeNotice))
+            {
+                return;
+            }
+
+            var notice = WordSentenceClickUi.AddText(
+                "Route Notice",
+                _root,
+                _routeNotice,
+                20,
+                TextAnchor.MiddleCenter,
+                SoftText,
+                FontStyle.Bold);
+            notice.resizeTextForBestFit = false;
+            WordSentenceClickUi.Center(notice.rectTransform, new Vector2(960f, 40f), new Vector2(0f, 182f));
+            _routeNotice = string.Empty;
+        }
+
+        private void AddEndingScoreNote(VisualNovelRouteScene scene)
+        {
+            var note = WordSentenceClickUi.AddText(
+                "Ending Affection Note",
+                _root,
+                IsBadEnding(scene) ? "호감도와 관계없이 배드엔딩입니다." : $"최종 호감도 {_affection}",
+                24,
+                TextAnchor.MiddleCenter,
+                SoftText,
+                FontStyle.Bold);
+            note.resizeTextForBestFit = false;
+            WordSentenceClickUi.Center(note.rectTransform, new Vector2(760f, 48f), new Vector2(0f, 154f));
         }
 
         private void AddChoiceList(VisualNovelRouteScene scene)
@@ -210,14 +276,31 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
 
                 var choiceIndex = i;
-                var targetId = choice.targetId;
                 AddRouteButton(
                     "Choice " + (choiceIndex + 1),
-                    $"{choiceIndex + 1}. {choice.label}",
+                    BuildChoiceLabel(choiceIndex, choice),
                     new Vector2(0f, choiceStartY - (choiceIndex + 1) * ChoiceGap),
                     PickChoiceColor(choiceIndex),
-                    () => Choose(targetId));
+                    () => Choose(choice));
             }
+        }
+
+        private static string BuildChoiceLabel(int choiceIndex, VisualNovelRouteChoice choice)
+        {
+            var label = $"{choiceIndex + 1}. {choice.label}";
+            if (choice.affectionDelta != 0)
+            {
+                label += choice.affectionDelta > 0
+                    ? $"  호감도 +{choice.affectionDelta}"
+                    : $"  호감도 {choice.affectionDelta}";
+            }
+
+            if (choice.minAffection > 0)
+            {
+                label += $"  필요 {choice.minAffection}";
+            }
+
+            return label;
         }
 
         private void AddMiniGameSlot(VisualNovelRouteScene scene)
@@ -295,8 +378,15 @@ namespace MyFirst3D.WordSentenceClickPrototype
             AddRouteButton("Ending Return", label, new Vector2(0f, 28f), GetSceneTitleColor(scene), ReturnToTitle);
         }
 
-        private void Choose(string targetId)
+        private void Choose(VisualNovelRouteChoice choice)
         {
+            if (choice == null)
+            {
+                return;
+            }
+
+            ApplyAffection(choice.affectionDelta);
+            var targetId = ResolveChoiceTarget(choice);
             if (string.IsNullOrWhiteSpace(targetId) || !_sceneById.ContainsKey(targetId))
             {
                 Debug.LogWarning($"Route target was not found: {targetId}");
@@ -305,6 +395,68 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             UnlockScene(targetId);
             ShowScene(targetId);
+        }
+
+        private string ResolveChoiceTarget(VisualNovelRouteChoice choice)
+        {
+            if (choice.minAffection > 0 &&
+                _affection < choice.minAffection &&
+                !string.IsNullOrWhiteSpace(choice.fallbackTargetId))
+            {
+                _routeNotice = $"호감도 {_affection}. 필요한 호감도 {choice.minAffection}에 닿지 못했습니다.";
+                return choice.fallbackTargetId;
+            }
+
+            return choice.targetId;
+        }
+
+        private void ApplyAffection(int delta)
+        {
+            if (delta == 0)
+            {
+                return;
+            }
+
+            _affection = Mathf.Max(0, _affection + delta);
+            _routeNotice = delta > 0 ? $"호감도 +{delta}" : $"호감도 {delta}";
+            UpdateAffectionText();
+        }
+
+        public void ApplyMiniGameResult(string resultKey)
+        {
+            if (string.IsNullOrWhiteSpace(_currentSceneId) ||
+                _completedMiniGameSceneIds.Contains(_currentSceneId) ||
+                !_sceneById.TryGetValue(_currentSceneId, out var scene) ||
+                scene.miniGame == null)
+            {
+                return;
+            }
+
+            _completedMiniGameSceneIds.Add(_currentSceneId);
+            var success = IsSuccessResultKey(resultKey);
+            ApplyAffection(success ? scene.miniGame.successAffectionDelta : scene.miniGame.failureAffectionDelta);
+        }
+
+        private static bool IsSuccessResultKey(string resultKey)
+        {
+            if (string.IsNullOrWhiteSpace(resultKey))
+            {
+                return false;
+            }
+
+            var key = resultKey.ToLowerInvariant();
+            return !key.Contains("failure") &&
+                   !key.Contains("fail") &&
+                   !key.Contains("no_mic") &&
+                   !key.Contains("closed");
+        }
+
+        private void UpdateAffectionText()
+        {
+            if (_affectionText != null)
+            {
+                _affectionText.text = $"호감도 {_affection}";
+            }
         }
 
         private void RequestMiniGame(string miniGameKind)
@@ -752,6 +904,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return new VisualNovelRouteScenarioConfig
             {
                 startSceneId = StartSceneId,
+                startingAffection = DefaultStartingAffection,
                 scenes = new[]
                 {
                     new VisualNovelRouteScene
@@ -773,6 +926,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
     public sealed class VisualNovelRouteScenarioConfig
     {
         public string startSceneId;
+        public int startingAffection;
         public VisualNovelRouteScene[] scenes;
     }
 
@@ -793,6 +947,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
     public sealed class VisualNovelRouteMiniGame
     {
         public string kind;
+        public int successAffectionDelta = 1;
+        public int failureAffectionDelta = -1;
         public string title;
         public string description;
         public string buttonLabel;
@@ -803,6 +959,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
     {
         public string label;
         public string targetId;
+        public int affectionDelta;
+        public int minAffection;
+        public string fallbackTargetId;
     }
 
     internal sealed class VisualNovelFlowchartPan :

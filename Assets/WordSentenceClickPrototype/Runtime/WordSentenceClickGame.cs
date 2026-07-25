@@ -10,6 +10,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
     [RequireComponent(typeof(RectTransform))]
     public sealed class WordSentenceClickGame : MonoBehaviour
     {
+        private const float PickBurstSeconds = 0.45f;
+
         [SerializeField] private int roundIndex;
 
         private readonly List<WordToken> _tokens = new List<WordToken>();
@@ -182,6 +184,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var resultImage = WordSentenceClickUi.AddRoundedPanel("Result Panel", _root, Color.white);
             _resultPanel = resultImage.gameObject;
             WordSentenceClickUi.Center(resultImage.rectTransform, new Vector2(620f, 220f), Vector2.zero);
+            var resultOutline = resultImage.gameObject.AddComponent<Outline>();
+            resultOutline.effectColor = new Color(0.9f, 0.2f, 0.43f, 0.5f);
+            resultOutline.effectDistance = new Vector2(3f, -3f);
             _resultPanel.SetActive(false);
 
             _resultText = WordSentenceClickUi.AddText(
@@ -491,9 +496,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _selectedWords.Add(token.Word);
             _tokens.Remove(token);
+            SpawnPickBurst(token.Rect.anchoredPosition, token.Word);
             Destroy(token.Rect.gameObject);
             _feedbackPulseRemaining = 0.28f;
-            _feedbackText.text = "PICKED: " + token.Word;
+            _feedbackText.text = "선택: " + token.Word;
             UpdateHud();
 
             if (!IsValidAnswerPrefix())
@@ -544,6 +550,56 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
+        }
+
+        private void SpawnPickBurst(Vector2 position, string word)
+        {
+            if (_playArea == null)
+            {
+                return;
+            }
+
+            var burst = WordSentenceClickUi.AddText(
+                "Pick Burst",
+                _playArea,
+                "+" + word,
+                27,
+                TextAnchor.MiddleCenter,
+                new Color(0.79f, 0.09f, 0.33f, 1f),
+                FontStyle.Bold);
+            burst.raycastTarget = false;
+            WordSentenceClickUi.Center(burst.rectTransform, new Vector2(320f, 56f), position);
+            var outline = burst.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2f, -2f);
+            StartCoroutine(AnimatePickBurst(burst));
+        }
+
+        private static IEnumerator AnimatePickBurst(Text burst)
+        {
+            if (burst == null)
+            {
+                yield break;
+            }
+
+            var rect = burst.rectTransform;
+            var startPosition = rect.anchoredPosition;
+            var elapsed = 0f;
+            while (elapsed < PickBurstSeconds && burst != null)
+            {
+                elapsed += Time.deltaTime;
+                var t = Mathf.Clamp01(elapsed / PickBurstSeconds);
+                var alpha = 1f - t;
+                rect.anchoredPosition = startPosition + new Vector2(0f, 34f * t);
+                rect.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.84f, t);
+                burst.color = new Color(0.79f, 0.09f, 0.33f, alpha);
+                yield return null;
+            }
+
+            if (burst != null)
+            {
+                Destroy(burst.gameObject);
+            }
         }
 
         private IEnumerator CompleteAfterDelay(string resultKey)

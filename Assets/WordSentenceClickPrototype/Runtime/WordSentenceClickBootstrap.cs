@@ -16,7 +16,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _root;
         private GameObject _startPanel;
         private RectTransform _titleMenuPanel;
-        private RectTransform _miniSelectPanel;
+        private RectTransform _titleMiniGamePanel;
         private RectTransform _titleStartButton;
         private RectTransform _titleFlowchartButton;
         private RectTransform _titleConfigButton;
@@ -25,7 +25,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _thoughtButton;
         private RectTransform _loveShoutButton;
         private RectTransform _momoTalkButton;
-        private RectTransform _miniBackButton;
         private WordSentenceClickConfig _wordConfig;
         private ThoughtTypingConfig _thoughtConfig;
         private WordSentenceClickGame _wordGame;
@@ -34,7 +33,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private MomoTalkChatGame _momoTalkGame;
         private VisualNovelRouteGame _routeGame;
         private bool _routeSuspendedByMiniGame;
-        private bool IsMiniSelectOpen => _miniSelectPanel != null && _miniSelectPanel.gameObject.activeSelf;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -94,39 +92,27 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_wordGame == null && _thoughtGame == null && _loveShoutGame == null && _momoTalkGame == null && _routeGame == null)
             {
-                if (IsMiniSelectOpen)
+                if (WasNumberPressed(1) || WasClicked(_wordButton))
                 {
-                    if (WasNumberPressed(1) || WasClicked(_wordButton))
-                    {
-                        StartWordGame();
-                        return;
-                    }
+                    StartWordGame();
+                    return;
+                }
 
-                    if (WasNumberPressed(2) || WasClicked(_thoughtButton))
-                    {
-                        StartThoughtGame();
-                        return;
-                    }
+                if (WasNumberPressed(2) || WasClicked(_thoughtButton))
+                {
+                    StartThoughtGame();
+                    return;
+                }
 
-                    if (WasNumberPressed(3) || WasClicked(_loveShoutButton))
-                    {
-                        StartLoveShoutGame();
-                        return;
-                    }
+                if (WasNumberPressed(3) || WasClicked(_loveShoutButton))
+                {
+                    StartLoveShoutGame();
+                    return;
+                }
 
-                    if (WasNumberPressed(4) || WasClicked(_momoTalkButton))
-                    {
-                        StartMomoTalkGame();
-                        return;
-                    }
-
-                    if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
-                        WasClicked(_miniBackButton))
-                    {
-                        ShowTitleMenu(string.Empty);
-                        return;
-                    }
-
+                if (WasNumberPressed(4) || WasClicked(_momoTalkButton))
+                {
+                    StartMomoTalkGame();
                     return;
                 }
 
@@ -212,7 +198,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             titleShadowEffect.effectDistance = new Vector2(1f, -2f);
 
             BuildTitleMenu(startRect);
-            BuildMiniSelect(startRect);
+            BuildTitleMiniGames(startRect);
         }
 
         private static void AddTitleArtwork(RectTransform parent)
@@ -277,83 +263,74 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 new Color(0.91f, 0.81f, 0.85f, 1f));
         }
 
-        private void BuildMiniSelect(RectTransform parent)
+        private void BuildTitleMiniGames(RectTransform parent)
         {
-            _miniSelectPanel = WordSentenceClickUi.AddRect("Start Scene Select", parent);
-            WordSentenceClickUi.Center(_miniSelectPanel, new Vector2(700f, 820f), new Vector2(510f, -92f));
+            _titleMiniGamePanel = WordSentenceClickUi.AddRect("Title Mini Games", parent);
+            WordSentenceClickUi.Center(_titleMiniGamePanel, new Vector2(850f, 360f), new Vector2(-520f, -314f));
 
             var accent = WordSentenceClickUi.AddPillPanel(
-                "Mini Select Accent",
-                _miniSelectPanel,
-                new Color(1f, 0.34f, 0.6f, 1f));
-            WordSentenceClickUi.StretchHorizontalFromTop(accent.rectTransform, 46f, 46f, 44f, 14f);
+                "Title Mini Games Accent",
+                _titleMiniGamePanel,
+                new Color(0.9f, 0.2f, 0.43f, 1f));
+            WordSentenceClickUi.StretchHorizontalFromTop(accent.rectTransform, 18f, 650f, 22f, 10f);
 
             var heading = WordSentenceClickUi.AddText(
-                "Mini Select Heading",
-                _miniSelectPanel,
-                "START",
-                46,
-                TextAnchor.MiddleCenter,
-                new Color(0.4f, 0.28f, 0.43f, 1f),
+                "Title Mini Games Heading",
+                _titleMiniGamePanel,
+                "MINI GAMES",
+                34,
+                TextAnchor.MiddleLeft,
+                new Color(0.79f, 0.09f, 0.33f, 1f),
                 FontStyle.Bold);
             heading.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(heading.rectTransform, new Vector2(620f, 62f), new Vector2(0f, 358f));
+            WordSentenceClickUi.StretchHorizontalFromTop(heading.rectTransform, 22f, 22f, 38f, 48f);
 
             var prompt = WordSentenceClickUi.AddText(
-                "Mini Select Prompt",
-                _miniSelectPanel,
-                "1 / 2 / 3 / 4 \ud0a4 \ub610\ub294 \uba54\ub274 \ud074\ub9ad",
-                22,
-                TextAnchor.MiddleCenter,
-                new Color(0.38f, 0.32f, 0.42f, 1f));
+                "Title Mini Games Prompt",
+                _titleMiniGamePanel,
+                "숫자키 1~4 또는 카드를 눌러 바로 시작",
+                19,
+                TextAnchor.MiddleLeft,
+                new Color(0.56f, 0.5f, 0.54f, 1f));
             WordSentenceClickUi.UseLightFont(prompt);
             prompt.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(prompt.rectTransform, new Vector2(620f, 38f), new Vector2(0f, 312f));
+            WordSentenceClickUi.StretchHorizontalFromTop(prompt.rectTransform, 22f, 22f, 82f, 36f);
 
-            _wordButton = CreateStartButton(
-                _miniSelectPanel,
+            _wordButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
                 "Start Word Scene Button",
                 "1",
                 "\ubb38\uc7a5 \ub9cc\ub4e4\uae30",
                 "\ub2e8\uc5b4\ub97c \uace8\ub77c \ubb38\uc7a5\uc744 \uc644\uc131",
-                new Vector2(0f, 210f),
+                new Vector2(-214f, 48f),
                 new Color(1f, 0.45f, 0.62f, 1f));
 
-            _thoughtButton = CreateStartButton(
-                _miniSelectPanel,
+            _thoughtButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
                 "Start Thought Scene Button",
                 "2",
                 "\uc7a1\uc0dd\uac01 \uc81c\uac70",
                 "\uad6c\ub984 \uc18d \ub2e8\uc5b4\ub97c \uc785\ub825",
-                new Vector2(0f, 84f),
+                new Vector2(214f, 48f),
                 new Color(0.98f, 0.58f, 0.7f, 1f));
 
-            _loveShoutButton = CreateStartButton(
-                _miniSelectPanel,
+            _loveShoutButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
                 "Start Love Shout Scene Button",
                 "3",
                 "\uc0ac\ub791\ud574 \uc678\uce58\uae30",
                 "\ucd5c\uace0 \ub370\uc2dc\ubca8\ub85c \ud638\uac10\ub3c4 \uc0c1\uc2b9",
-                new Vector2(0f, -42f),
+                new Vector2(-214f, -98f),
                 new Color(0.94f, 0.42f, 0.58f, 1f));
 
-            _momoTalkButton = CreateStartButton(
-                _miniSelectPanel,
+            _momoTalkButton = CreateMiniGameCard(
+                _titleMiniGamePanel,
                 "Start Momo Talk Scene Button",
                 "4",
-                "\ud1a1 \ud655\uc778",
-                "\uac00\uc740\uc758 \uba54\uc2dc\uc9c0\ub97c \ud655\uc778",
-                new Vector2(0f, -168f),
+                "\uac00\uc740 \ud1a1 \ub300\ud654",
+                "\uba54\uc2dc\uc9c0\ub85c \uc810\uc218\uc640 \ud638\uac10\ub3c4 \ud655\uc778",
+                new Vector2(214f, -98f),
                 new Color(0.96f, 0.36f, 0.6f, 1f));
-
-            _miniBackButton = CreateTitleMenuButton(
-                _miniSelectPanel,
-                "Mini Select Back",
-                "BACK",
-                new Vector2(0f, -340f),
-                new Color(0.91f, 0.81f, 0.85f, 1f));
-
-            _miniSelectPanel.gameObject.SetActive(false);
         }
 
         private RectTransform CreateTitleMenuButton(
@@ -396,7 +373,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             return button;
         }
 
-        private RectTransform CreateStartButton(
+        private RectTransform CreateMiniGameCard(
             RectTransform parent,
             string name,
             string number,
@@ -405,24 +382,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
             Vector2 offset,
             Color color)
         {
-            var shadow = WordSentenceClickUi.AddPillPanel(name + " Shadow", parent, new Color(0.48f, 0.22f, 0.34f, 0.2f));
-            WordSentenceClickUi.Center(shadow.rectTransform, new Vector2(594f, 116f), offset + new Vector2(0f, -9f));
+            var shadow = WordSentenceClickUi.AddRoundedPanel(name + " Shadow", parent, new Color(0.79f, 0.09f, 0.33f, 0.1f));
+            WordSentenceClickUi.Center(shadow.rectTransform, new Vector2(384f, 118f), offset + new Vector2(0f, -8f));
 
-            var buttonImage = WordSentenceClickUi.AddPillPanel(name, parent, new Color(1f, 1f, 1f, 0.97f));
+            var buttonImage = WordSentenceClickUi.AddRoundedPanel(name, parent, new Color(1f, 1f, 1f, 0.98f));
             var button = buttonImage.rectTransform;
-            WordSentenceClickUi.Center(button, new Vector2(588f, 112f), offset);
+            WordSentenceClickUi.Center(button, new Vector2(376f, 112f), offset);
             var buttonOutline = buttonImage.gameObject.AddComponent<Outline>();
             buttonOutline.effectColor = new Color(color.r, color.g, color.b, 0.72f);
             buttonOutline.effectDistance = new Vector2(2f, -2f);
 
             var numberBadge = WordSentenceClickUi.AddCircle(name + " Number Badge", button, color);
-            WordSentenceClickUi.Center(numberBadge.rectTransform, new Vector2(76f, 76f), new Vector2(-218f, 0f));
+            WordSentenceClickUi.Center(numberBadge.rectTransform, new Vector2(66f, 66f), new Vector2(-138f, 0f));
 
             var numberText = WordSentenceClickUi.AddText(
                 name + " Number",
                 numberBadge.transform,
                 number,
-                34,
+                30,
                 TextAnchor.MiddleCenter,
                 Color.white,
                 FontStyle.Bold);
@@ -433,26 +410,26 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 name + " Label",
                 button,
                 label,
-                34,
+                27,
                 TextAnchor.MiddleLeft,
                 new Color(0.24f, 0.18f, 0.28f, 1f),
                 FontStyle.Bold);
             labelText.resizeTextForBestFit = false;
-            WordSentenceClickUi.Stretch(labelText.rectTransform, 116f, 28f, 14f, 52f);
+            WordSentenceClickUi.Stretch(labelText.rectTransform, 98f, 20f, 14f, 52f);
 
             var descriptionText = WordSentenceClickUi.AddText(
                 name + " Description",
                 button,
                 description,
-                21,
+                17,
                 TextAnchor.MiddleLeft,
                 new Color(0.38f, 0.33f, 0.42f, 1f));
             WordSentenceClickUi.UseLightFont(descriptionText);
             descriptionText.resizeTextForBestFit = false;
-            WordSentenceClickUi.Stretch(descriptionText.rectTransform, 116f, 28f, 56f, 18f);
+            WordSentenceClickUi.Stretch(descriptionText.rectTransform, 98f, 20f, 56f, 18f);
 
             var highlight = WordSentenceClickUi.AddPillPanel(name + " Highlight", button, new Color(1f, 1f, 1f, 0.42f));
-            WordSentenceClickUi.StretchHorizontalFromTop(highlight.rectTransform, 34f, 34f, 8f, 20f);
+            WordSentenceClickUi.StretchHorizontalFromTop(highlight.rectTransform, 22f, 22f, 8f, 18f);
             highlight.transform.SetAsFirstSibling();
 
             WordSentenceClickUi.AddPressFeedback(button);
@@ -466,27 +443,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 _titleMenuPanel.gameObject.SetActive(true);
             }
 
-            if (_miniSelectPanel != null)
+            if (_titleMiniGamePanel != null)
             {
-                _miniSelectPanel.gameObject.SetActive(false);
+                _titleMiniGamePanel.gameObject.SetActive(true);
             }
 
             SetTitleMessage(message);
-        }
-
-        private void ShowMiniGameSelect()
-        {
-            if (_titleMenuPanel != null)
-            {
-                _titleMenuPanel.gameObject.SetActive(false);
-            }
-
-            if (_miniSelectPanel != null)
-            {
-                _miniSelectPanel.gameObject.SetActive(true);
-            }
-
-            SetTitleMessage(string.Empty);
         }
 
         private void ShowStartScreen()
@@ -648,6 +610,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_routeSuspendedByMiniGame && _routeGame != null)
             {
+                _routeGame.ApplyMiniGameResult(resultKey);
                 CloseActiveMiniGame();
                 _routeSuspendedByMiniGame = false;
                 _routeGame.gameObject.SetActive(true);
