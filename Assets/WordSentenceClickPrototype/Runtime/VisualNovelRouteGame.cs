@@ -538,7 +538,47 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             UnlockScene(targetId);
+            if (_sceneById.TryGetValue(targetId, out var targetScene) &&
+                HasMiniGameSlot(targetScene) &&
+                string.IsNullOrWhiteSpace(targetScene.video) &&
+                _sceneVideoTexture != null)
+            {
+                ShowSceneOverCurrentVideoFrame(targetScene);
+                return;
+            }
+
             ShowScene(targetId);
+        }
+
+        private void ShowSceneOverCurrentVideoFrame(VisualNovelRouteScene scene)
+        {
+            if (scene == null)
+            {
+                return;
+            }
+
+            _currentSceneId = scene.id;
+            _flowchartFromTitle = false;
+            _showingFlowchart = false;
+            ClearRouteOverlaysKeepingVideoFrame();
+            BuildSceneInteraction(scene, true);
+        }
+
+        private void ClearRouteOverlaysKeepingVideoFrame()
+        {
+            RemoveSceneVideoControls();
+            _escapeMenu = null;
+            for (var i = transform.childCount - 1; i >= 0; i--)
+            {
+                var child = transform.GetChild(i);
+                if (child.name == "Route Video Background" ||
+                    child.name == "Route Video Image")
+                {
+                    continue;
+                }
+
+                Destroy(child.gameObject);
+            }
         }
 
         private string ResolveChoiceTarget(VisualNovelRouteChoice choice)
@@ -1017,7 +1057,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             WordSentenceClickUi.Stretch(_escapeMenu, 0f, 0f, 0f, 0f);
 
             var panel = WordSentenceClickUi.AddRoundedPanel("Route Escape Menu Panel", _escapeMenu, Surface);
-            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(430f, 390f), new Vector2(570f, 86f));
+            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(430f, 460f), new Vector2(570f, 86f));
             var panelOutline = panel.gameObject.AddComponent<Outline>();
             panelOutline.effectColor = BorderColor;
             panelOutline.effectDistance = new Vector2(2f, -2f);
@@ -1031,9 +1071,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 DeepPink,
                 FontStyle.Bold);
             title.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(title.rectTransform, new Vector2(360f, 54f), new Vector2(0f, 132f));
+            WordSentenceClickUi.Center(title.rectTransform, new Vector2(360f, 54f), new Vector2(0f, 166f));
 
-            var y = 58f;
+            var y = 90f;
             AddMenuButton(panel.rectTransform, "Route Menu Title Button", "TITLE", new Vector2(0f, y), ReturnToTitle);
             y -= 78f;
 
@@ -1058,9 +1098,34 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     ShowFlowchart();
                 });
                 y -= 78f;
+
+                if (CanSkipCurrentScene())
+                {
+                    AddMenuButton(panel.rectTransform, "Route Menu Skip Button", "넘기기", new Vector2(0f, y), SkipCurrentScene);
+                    y -= 78f;
+                }
             }
 
             AddMenuButton(panel.rectTransform, "Route Menu Close Button", "CLOSE", new Vector2(0f, y), HideEscapeMenu);
+        }
+
+        private bool CanSkipCurrentScene()
+        {
+            return !_showingFlowchart &&
+                   !string.IsNullOrWhiteSpace(_sceneVideoSceneId) &&
+                   _sceneVideoPlayer != null;
+        }
+
+        private void SkipCurrentScene()
+        {
+            if (!CanSkipCurrentScene())
+            {
+                HideEscapeMenu();
+                return;
+            }
+
+            HideEscapeMenu();
+            CompleteSceneVideo();
         }
 
         private void HideEscapeMenu()

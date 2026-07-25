@@ -322,7 +322,8 @@
       "choices": [
         {
           "label": "가은에게 선톡한다",
-          "targetId": "chapter4_gaeun_text"
+          "targetId": "chapter4_gaeun_text",
+          "affectionDelta": -1
         },
         {
           "label": "민용에게 선톡한다",
@@ -330,36 +331,24 @@
         },
         {
           "label": "그냥 잔다",
-          "targetId": "presentation_scene"
+          "targetId": "chapter4_sleep_gaeun_chat"
         }
       ]
     },
     {
       "id": "chapter4_gaeun_text",
       "chapter": "챕터 4",
-      "title": "가은에게 선톡 LLM 미니게임",
+      "title": "가은에게 선톡한다",
       "kind": "scene",
       "video": "가은에게선톡_자막.mp4",
       "flowX": 1280,
       "flowY": -180,
-      "miniGame": {
-        "kind": "gaeunfirst",
-        "successAffectionDelta": 1,
-        "failureAffectionDelta": -1,
-        "successTargetId": "walk_start",
-        "failureTargetId": "chapter4_gaeun_bad",
-        "resultTargets": [
-          {
-            "resultKey": "chat_success",
-            "targetId": "walk_start"
-          },
-          {
-            "resultKey": "chat_failure",
-            "targetId": "chapter4_gaeun_bad"
-          }
-        ]
-      },
-      "choices": []
+      "choices": [
+        {
+          "label": "답장이 오지 않는다",
+          "targetId": "chapter4_gaeun_bad"
+        }
+      ]
     },
     {
       "id": "chapter4_gaeun_bad",
@@ -394,7 +383,36 @@
           {
             "resultKey": "chat_minyong_success",
             "targetId": "presentation_scene",
-            "minyongAffectionDelta": 1
+            "minyongAffectionDelta": 2
+          }
+        ]
+      },
+      "choices": []
+    },
+    {
+      "id": "chapter4_sleep_gaeun_chat",
+      "chapter": "챕터 4",
+      "title": "잔다 - 가은의 선톡",
+      "kind": "scene",
+      "flowX": 1280,
+      "flowY": 360,
+      "miniGame": {
+        "kind": "chat",
+        "title": "가은의 늦은 새벽 선톡",
+        "description": "가은이 먼저 보낸 수고 메시지에 답한 뒤, LLM 기반으로 자연스럽게 대화한다.",
+        "buttonLabel": "가은과 톡하기",
+        "successAffectionDelta": 1,
+        "failureAffectionDelta": -1,
+        "successTargetId": "walk_start",
+        "failureTargetId": "chapter4_gaeun_bad",
+        "resultTargets": [
+          {
+            "resultKey": "chat_success",
+            "targetId": "walk_start"
+          },
+          {
+            "resultKey": "chat_failure",
+            "targetId": "chapter4_gaeun_bad"
           }
         ]
       },

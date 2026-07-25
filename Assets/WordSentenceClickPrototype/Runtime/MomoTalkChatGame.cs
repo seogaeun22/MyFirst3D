@@ -125,7 +125,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool _chapter2ScriptMode;
         private bool _chapter2FavoriteAnswerReady;
         private bool _chapter4ContactSelectMode;
-        private bool _chapter4RouteChoiceOnlyMode;
         private bool _routeGaeunFirstTextMode;
         private bool _routeMinyongScriptMode;
         private bool _routeGaeunChatMode;
@@ -202,7 +201,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
-            _chapter4RouteChoiceOnlyMode = false;
             _routeGaeunFirstTextMode = false;
             _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
@@ -224,7 +222,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
-            _chapter4RouteChoiceOnlyMode = false;
             _routeGaeunFirstTextMode = false;
             _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
@@ -252,7 +249,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = true;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
-            _chapter4RouteChoiceOnlyMode = false;
             _routeGaeunFirstTextMode = false;
             _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
@@ -280,7 +276,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _chapter2ScriptMode = false;
             _chapter2FavoriteAnswerReady = false;
             _chapter4ContactSelectMode = false;
-            _chapter4RouteChoiceOnlyMode = false;
             _routeGaeunFirstTextMode = false;
             _routeMinyongScriptMode = false;
             _routeGaeunChatMode = true;
@@ -298,15 +293,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         public void ConfigureRouteChapter4GaeunFirstText(string scenarioMemory)
         {
-            ConfigureRouteGaeunChat(scenarioMemory);
+            ConfigureLlmReplies(false);
             _routeGaeunFirstTextMode = true;
             _routeGaeunChatMode = false;
-            conversationPrompt =
-                "이 장면은 챕터4 늦은 새벽, 현빈이 먼저 가은에게 연락하는 장면이다. " +
-                "가은은 대본의 기억을 가지고 있지만, 너무 쉽게 호감을 표현하지 않고 사람처럼 자연스럽게 반응한다. " +
-                "현빈이 부담스럽지 않고 진심 있게 대화하면 높은 점수를 준다. " +
-                "너무 들이대거나 엉뚱하거나 맥락을 무시하면 낮은 점수를 준다. " +
-                "가은은 짧고 따뜻하게 답장하고, 이전 대화 내용을 기억해 다음 답장에 반영한다.";
+            _routeMinyongScriptMode = false;
+            _activeContactName = "가은";
+            chatTurnLimit = 1;
         }
 
         public void ConfigureRouteChapter4MinyongScript()
@@ -321,7 +313,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             ConfigureRouteGaeunChat(scenarioMemory);
             _chapter4ContactSelectMode = true;
-            _chapter4RouteChoiceOnlyMode = false;
             _routeGaeunFirstTextMode = false;
             _routeMinyongScriptMode = false;
             _routeGaeunChatMode = false;
@@ -330,7 +321,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public void ConfigureRouteChapter4ContactSelect(string scenarioMemory)
         {
             ConfigureChapter4ContactSelect(scenarioMemory);
-            _chapter4RouteChoiceOnlyMode = true;
         }
 
         public void ConfigureMessageCheck()
@@ -1031,36 +1021,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ClearScriptChoices();
             SetActiveContact("가은");
             _chapter4ContactSelectMode = false;
-            ShowChapter4GaeunFirstMessageChoices();
-        }
-
-        private void ShowChapter4GaeunFirstMessageChoices()
-        {
-            ShowScriptChoices(
-                new ScriptChoice("가은씨, 혹시 아직 깨어 계세요?", () => StartCoroutine(Chapter4GaeunFirstMessagePath(
-                    "가은씨, 혹시 아직 깨어 계세요?",
-                    "네, 아직 안 자고 있었어요. 무슨 일이에요?"))),
-                new ScriptChoice("오늘 작업이 계속 생각나요.", () => StartCoroutine(Chapter4GaeunFirstMessagePath(
-                    "오늘 작업이 계속 생각나요.",
-                    "저도요. 오늘 있었던 일이 계속 생각났어요."))),
-                new ScriptChoice("가은씨도 오늘 수고 많으셨어요!", () => StartCoroutine(Chapter4GaeunFirstMessagePath(
-                    "가은씨도 오늘 수고 많으셨어요!",
-                    "ㅎㅎ 오늘 같이 작업해서 재밌었어요. 현빈씨는 어땠어요?"))));
-        }
-
-        private IEnumerator Chapter4GaeunFirstMessagePath(string playerMessage, string contactMessage)
-        {
-            ClearScriptChoices();
-            AddScriptMessage(true, playerMessage);
-            yield return AddContactMessageAfterDelay(contactMessage, 1f);
-            FocusMessageInput();
+            StartCoroutine(Chapter4GaeunMoonlightFailurePath());
         }
 
         private void StartRouteChapter4GaeunFirstText()
         {
             ClearScriptChoices();
             SetActiveContact("가은");
-            ShowChapter4GaeunFirstMessageChoices();
+            StartCoroutine(Chapter4GaeunMoonlightFailurePath());
+        }
+
+        private IEnumerator Chapter4GaeunMoonlightFailurePath()
+        {
+            AddScriptMessage(true, "밤의 달빛을 보니 가은씨가 떠오르네요….");
+            AddScriptMessage(true, "^^;");
+            yield return new WaitForSeconds(1f);
+            AddSystemNotice("답장이 오지 않는다.");
+            _soundEffects?.PlayMessageFailed();
+            ShowManualCompleteChoice("chat_failure");
         }
 
         private void StartChapter4MinyongFirstText()
@@ -1119,12 +1097,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ClearScriptChoices();
             SetActiveContact("가은");
             _chapter4ContactSelectMode = false;
-            if (_chapter4RouteChoiceOnlyMode)
-            {
-                StartCoroutine(CompleteScriptPathAfterDelay("chapter4_sleep_selected", 0.2f));
-                return;
-            }
-
             _routeGaeunChatMode = true;
             _useLlmReplies = true;
             _favoriteGameQuestionMode = false;
@@ -1138,23 +1110,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private void ShowRouteGaeunOpeningChoices()
         {
             AddScriptMessage(false, "현빈씨 오늘도 수고 많으셨어요~");
-            ShowScriptChoices(
-                new ScriptChoice("가은씨도 오늘 수고 많으셨어요!", () => StartCoroutine(RouteGaeunOpeningChoicePath(
-                    "가은씨도 오늘 수고 많으셨어요!",
-                    "ㅎㅎ 오늘 같이 작업해서 재밌었어요. 현빈씨는 어땠어요?"))),
-                new ScriptChoice("아직 안 자고 있었어요?", () => StartCoroutine(RouteGaeunOpeningChoicePath(
-                    "아직 안 자고 있었어요?",
-                    "네, 잠이 잘 안 와서요. 현빈씨도 아직 깨어 계셨네요."))),
-                new ScriptChoice("오늘 일 조금 더 이야기할까요?", () => StartCoroutine(RouteGaeunOpeningChoicePath(
-                    "오늘 일 조금 더 이야기할까요?",
-                    "좋아요. 저도 오늘 있었던 일이 계속 생각났어요."))));
-        }
-
-        private IEnumerator RouteGaeunOpeningChoicePath(string playerMessage, string contactMessage)
-        {
-            ClearScriptChoices();
-            AddScriptMessage(true, playerMessage);
-            yield return AddContactMessageAfterDelay(contactMessage);
+            AddScriptMessage(true, "가은씨도 오늘 수고 많으셨어요!");
             FocusMessageInput();
         }
 

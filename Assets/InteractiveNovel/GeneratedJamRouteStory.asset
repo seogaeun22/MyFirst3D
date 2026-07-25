@@ -402,7 +402,7 @@ MonoBehaviour:
   - Key: "민용에게 선톡한다"
     Target: {fileID: 100020}
   - Key: "그냥 잔다"
-    Target: {fileID: 100027}
+    Target: {fileID: 100038}
   EditorPosition: {x: 539, y: 0}
 --- !u!114 &100018
 MonoBehaviour:
@@ -417,18 +417,12 @@ MonoBehaviour:
   m_Name: chapter4_gaeun_text
   m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
   Id: chapter4_gaeun_text
-  DisplayName: "챕터 4 / 가은에게 선톡 LLM 미니게임"
+  DisplayName: "챕터 4 / 가은에게 선톡한다"
   Video: {fileID: 32900000, guid: 5207144f4edc7a74c957e8b97d4eca1d, type: 3}
-  Type: 0
+  Type: 3
   MiniGamePrefab: {fileID: 0}
   Transitions:
-  - Key: "성공"
-    Target: {fileID: 100021}
-  - Key: "실패"
-    Target: {fileID: 100019}
-  - Key: "chat_success"
-    Target: {fileID: 100021}
-  - Key: "chat_failure"
+  - Key: "답장이 오지 않는다"
     Target: {fileID: 100019}
   EditorPosition: {x: 704, y: -162}
 --- !u!114 &100019
@@ -567,8 +561,7 @@ MonoBehaviour:
   Video: {fileID: 32900000, guid: 3dac09ccb3ebdd34b8c5267411df6907, type: 3}
   Type: 2
   MiniGamePrefab: {fileID: 0}
-  Transitions:
-  []
+  Transitions: []
   EditorPosition: {x: 1045, y: 207}
 --- !u!114 &100025
 MonoBehaviour:
@@ -813,8 +806,7 @@ MonoBehaviour:
   Video: {fileID: 32900000, guid: 5efd720fe2538cd40b454edf98e95a95, type: 3}
   Type: 2
   MiniGamePrefab: {fileID: 0}
-  Transitions:
-  []
+  Transitions: []
   EditorPosition: {x: 2156, y: -162}
 --- !u!114 &100036
 MonoBehaviour:
@@ -833,8 +825,7 @@ MonoBehaviour:
   Video: {fileID: 32900000, guid: a9a2f67aafcfc604b89f7df145b4f5fa, type: 3}
   Type: 2
   MiniGamePrefab: {fileID: 0}
-  Transitions:
-  []
+  Transitions: []
   EditorPosition: {x: 2156, y: 36}
 --- !u!114 &100037
 MonoBehaviour:
@@ -853,9 +844,35 @@ MonoBehaviour:
   Video: {fileID: 32900000, guid: a9a2f67aafcfc604b89f7df145b4f5fa, type: 3}
   Type: 2
   MiniGamePrefab: {fileID: 0}
-  Transitions:
-  []
+  Transitions: []
   EditorPosition: {x: 2156, y: 207}
+--- !u!114 &100038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c775709480165054fa6f42a3539b8edb, type: 3}
+  m_Name: chapter4_sleep_gaeun_chat
+  m_EditorClassIdentifier: Assembly-CSharp:MyFirst3D.InteractiveNovel:StoryNode
+  Id: chapter4_sleep_gaeun_chat
+  DisplayName: "챕터 4 / 잔다 - 가은의 선톡 LLM"
+  Video: {fileID: 32900000, guid: 22d74e64121d99a40b8853f9746c6c7d, type: 3}
+  Type: 3
+  MiniGamePrefab: {fileID: 0}
+  Transitions:
+  - Key: "성공"
+    Target: {fileID: 100021}
+  - Key: "실패"
+    Target: {fileID: 100019}
+  - Key: "chat_success"
+    Target: {fileID: 100021}
+  - Key: "chat_failure"
+    Target: {fileID: 100019}
+  EditorPosition: {x: 704, y: 324}
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -909,3 +926,4 @@ MonoBehaviour:
   - {fileID: 100035}
   - {fileID: 100036}
   - {fileID: 100037}
+  - {fileID: 100038}

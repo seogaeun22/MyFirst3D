@@ -172,13 +172,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (_routeGame != null &&
-                    !_routeSuspendedByMiniGame &&
-                    _wordGame == null &&
-                    _thoughtGame == null &&
-                    _loveShoutGame == null &&
-                    _momoTalkGame == null &&
-                    _cardPresentationGame == null)
+                if (_routeGame != null)
                 {
                     return;
                 }

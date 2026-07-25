@@ -57,8 +57,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= HandleUndoRedo;
-            _propertyTree?.Dispose();
-            _propertyTree = null;
+            ClearInspector();
         }
 
         public void CreateGUI()
@@ -165,6 +164,11 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
         private void DrawInspector()
         {
+            if (_propertyTree != null && _inspectedObject == null)
+            {
+                Inspect(story);
+            }
+
             if (_propertyTree == null)
             {
                 EditorGUILayout.HelpBox(
@@ -174,10 +178,31 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             _inspectorScroll = EditorGUILayout.BeginScrollView(_inspectorScroll);
-            EditorGUI.BeginChangeCheck();
-            _propertyTree.Draw(false);
-            var changed = EditorGUI.EndChangeCheck();
-            EditorGUILayout.EndScrollView();
+            var changed = false;
+            var changeCheckStarted = false;
+            try
+            {
+                EditorGUI.BeginChangeCheck();
+                changeCheckStarted = true;
+                _propertyTree.Draw(false);
+                changed = EditorGUI.EndChangeCheck();
+                changeCheckStarted = false;
+            }
+            catch (Exception exception) when (IsDestroyedSerializedObjectException(exception))
+            {
+                if (changeCheckStarted)
+                {
+                    EditorGUI.EndChangeCheck();
+                }
+
+                Inspect(story);
+                Repaint();
+                return;
+            }
+            finally
+            {
+                EditorGUILayout.EndScrollView();
+            }
 
             if (!changed || _inspectedObject == null)
             {
@@ -208,7 +233,7 @@ namespace MyFirst3D.InteractiveNovel.Editor
 
         private void Inspect(UnityEngine.Object target)
         {
-            if (_inspectedObject == target)
+            if (_inspectedObject == target && target != null)
             {
                 return;
             }
@@ -224,6 +249,25 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             _inspector?.MarkDirtyRepaint();
+        }
+
+        private void ClearInspector()
+        {
+            _propertyTree?.Dispose();
+            _propertyTree = null;
+            _inspectedObject = null;
+            _inspectorScroll = Vector2.zero;
+        }
+
+        private static bool IsDestroyedSerializedObjectException(Exception exception)
+        {
+            if (exception is MissingReferenceException)
+            {
+                return true;
+            }
+
+            return exception.Message?.IndexOf("SerializedObject target has been destroyed", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   exception.Message?.IndexOf("has been destroyed", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void ReloadGraph(bool frameAll = false)
@@ -358,11 +402,11 @@ namespace MyFirst3D.InteractiveNovel.Editor
                 story.StartNode = story.Nodes.FirstOrDefault(item => item != null);
             }
 
+            _selectedNode = null;
+            Inspect(story);
             Undo.DestroyObjectImmediate(node);
             EditorUtility.SetDirty(story);
 
-            _selectedNode = null;
-            Inspect(story);
             ReloadGraph();
             UpdateToolbar();
         }
@@ -442,6 +486,9 @@ namespace MyFirst3D.InteractiveNovel.Editor
             }
 
             var routeStory = GetOrCreateGeneratedRouteStory();
+            _selectedNode = null;
+            Inspect(routeStory);
+            _graphView?.ClearSelection();
             ClearGeneratedRouteStory(routeStory);
             routeStory.Id = string.IsNullOrWhiteSpace(scenario.startSceneId)
                 ? "jam_route"
