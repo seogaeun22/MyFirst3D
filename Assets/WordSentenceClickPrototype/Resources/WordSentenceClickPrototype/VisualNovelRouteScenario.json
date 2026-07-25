@@ -12,6 +12,14 @@
       "video": "프롤로그_자막.mp4",
       "flowX": -2200,
       "flowY": 0,
+      "narration": {
+        "title": "CHAPTER 1\n자기소개와 주제 정하기",
+        "lines": [
+          "그날, 현빈은 게임잼에서 처음으로 말을 걸어준 사람을 만났다.",
+          "그 짧은 대화를 특별하게 생각한 사람이 현빈뿐이었다는 사실은 아직 알지 못했다.",
+          "우연히 시작된 만남은 세 사람의 팀으로 이어졌다."
+        ]
+      },
       "choices": [
         {
           "label": "자기소개로",
@@ -48,6 +56,12 @@
       "video": "자신있는자기소개_자막.mp4",
       "flowX": -1640,
       "flowY": -140,
+      "narration": {
+        "lines": [
+          "가은의 애매한 박수를, 현빈은 호감의 신호로 해석했다.",
+          "첫인상은 확실히 남겼다. 좋은 인상인지는 아무도 확신하지 못했다."
+        ]
+      },
       "choices": [
         {
           "label": "주제 정하기로",
@@ -63,6 +77,12 @@
       "video": "소심한자기소개_자막.mp4",
       "flowX": -1640,
       "flowY": 140,
+      "narration": {
+        "lines": [
+          "조심스러운 소개 덕분에 세 사람 사이의 긴장은 조금 누그러졌다.",
+          "현빈은 가은의 박수를 오래 기억해두기로 했다."
+        ]
+      },
       "choices": [
         {
           "label": "주제 정하기로",
@@ -105,6 +125,14 @@
       "video": "주제성공_자막.mp4",
       "flowX": -1080,
       "flowY": -130,
+      "narration": {
+        "title": "CHAPTER 2\n늦은 새벽의 연락",
+        "lines": [
+          "아이디어를 정한 세 사람은 본격적으로 게임 제작을 시작했다.",
+          "기획은 계속 바뀌고 오류도 끊이지 않았지만, 현빈은 방금 얻은 자신감으로 밤을 버텼다.",
+          "어느새 시계는 늦은 밤을 지나 새벽을 향하고 있었다."
+        ]
+      },
       "choices": [
         {
           "label": "늦은 새벽 연락으로",
@@ -120,6 +148,14 @@
       "video": "주제실패_자막.mp4",
       "flowX": -1080,
       "flowY": 130,
+      "narration": {
+        "title": "CHAPTER 2\n늦은 새벽의 연락",
+        "lines": [
+          "현빈의 문장은 망했지만, 세 사람은 흩어진 단어 속에서 쓸 만한 아이디어를 건져냈다.",
+          "기획은 계속 바뀌고 오류도 끊이지 않았지만, 게임은 조금씩 형태를 갖춰갔다.",
+          "어느새 시계는 늦은 밤을 지나 새벽을 향하고 있었다."
+        ]
+      },
       "choices": [
         {
           "label": "늦은 새벽 연락으로",
@@ -135,6 +171,12 @@
       "video": "늦은새벽의연락_자막.mp4",
       "flowX": -760,
       "flowY": 0,
+      "narration": {
+        "lines": [
+          "게임 이야기로 시작된 알림 하나에, 현빈의 잠은 완전히 달아났다.",
+          "그는 아직 답장도 하지 않았지만 이미 관계의 다음 단계를 상상하고 있었다."
+        ]
+      },
       "miniGame": {
         "kind": "message",
         "successAffectionDelta": 0,
@@ -154,12 +196,26 @@
           {
             "resultKey": "favorite_game_failure",
             "targetId": "chapter3_route_b",
-            "affectionDelta": -1
+            "affectionDelta": -1,
+            "narration": {
+              "title": "다음 날 아침",
+              "lines": [
+                "대화는 무사히 끝났지만, 현빈은 자신이 어떤 인상을 남겼는지 알 수 없었다.",
+                "답장이 멈춘 뒤에도 현빈의 혼자만의 대화는 한참 더 이어졌다."
+              ]
+            }
           },
           {
             "resultKey": "favorite_game_success",
             "targetId": "chapter3_route_c",
-            "affectionDelta": 3
+            "affectionDelta": 3,
+            "narration": {
+              "title": "다음 날 아침",
+              "lines": [
+                "게임 이야기로 시작된 대화는 조금씩 사적인 이야기로 이어졌다.",
+                "현빈은 두 사람의 거리가 가까워졌다고 확신했다."
+              ]
+            }
           }
         ]
       },
@@ -173,6 +229,13 @@
       "video": "무시한다_자막.mp4",
       "flowX": -480,
       "flowY": 180,
+      "narration": {
+        "title": "다음 날 아침",
+        "lines": [
+          "현빈이 답장을 망설이는 동안, 가은은 다른 사람에게 답을 구했다.",
+          "기회를 지켰다고 믿은 밤은, 아무 일도 없던 밤으로 끝났다."
+        ]
+      },
       "choices": [
         {
           "label": "챕터 3-a로",
@@ -203,6 +266,13 @@
       "video": "상황보고개망_자막.mp4",
       "flowX": -200,
       "flowY": 360,
+      "narration": {
+        "title": "다음 날 아침",
+        "lines": [
+          "현빈이 완벽하다고 믿은 사진은, 대화 대신 긴 침묵만 남겼다.",
+          "그가 답장을 기다리는 동안, 가은은 다른 사람에게 답을 구했다."
+        ]
+      },
       "choices": [
         {
           "label": "챕터 3-a로",
@@ -218,6 +288,12 @@
       "video": "챕터3-c_자막.mp4",
       "flowX": 80,
       "flowY": -180,
+      "narration": {
+        "title": "잠시 후 · 카페",
+        "lines": [
+          "짧은 아침 인사 하나만으로도 현빈의 하루는 가벼워졌다."
+        ]
+      },
       "choices": [
         {
           "label": "카페로",
@@ -233,6 +309,12 @@
       "video": "챕터3-b_자막.mp4",
       "flowX": 80,
       "flowY": 40,
+      "narration": {
+        "title": "잠시 후 · 카페",
+        "lines": [
+          "현빈은 어색함의 이유를 아침 탓으로 돌리고 다시 작업에 집중하기로 했다."
+        ]
+      },
       "choices": [
         {
           "label": "카페로",
@@ -248,6 +330,12 @@
       "video": "챕터3-a_자막.mp4",
       "flowX": 80,
       "flowY": 280,
+      "narration": {
+        "title": "잠시 후 · 카페",
+        "lines": [
+          "현빈은 두 사람이 웃는 이유보다 자신만 그 이유를 모른다는 사실이 더 신경 쓰였다."
+        ]
+      },
       "choices": [
         {
           "label": "카페로",
@@ -277,7 +365,15 @@
         {
           "label": "내 커피에만 꽂는다",
           "targetId": "chapter4_contact",
-          "affectionDelta": 1
+          "affectionDelta": 1,
+          "narration": {
+            "title": "CHAPTER 4\n또 늦은 새벽의 연락",
+            "lines": [
+              "각자 커피를 챙긴 세 사람은 다시 작업실로 돌아갔다.",
+              "커피는 금세 식었고, 게임잼의 두 번째 밤도 빠르게 깊어져 갔다.",
+              "함께 보내는 시간이 늘어날수록 현빈의 고민도 많아졌다."
+            ]
+          }
         }
       ]
     },
@@ -289,6 +385,14 @@
       "video": "가은에게빨대주기_자막.mp4",
       "flowX": 660,
       "flowY": -140,
+      "narration": {
+        "title": "CHAPTER 4\n또 늦은 새벽의 연락",
+        "lines": [
+          "호의를 보여주려던 손길은 커피보다 먼저 분위기를 식혔다.",
+          "세 사람은 다시 작업실로 돌아갔고, 커피는 금세 식었다.",
+          "게임잼의 두 번째 밤도 빠르게 깊어져 갔다."
+        ]
+      },
       "choices": [
         {
           "label": "새벽 연락으로",
@@ -304,6 +408,14 @@
       "video": "민용에게빨대주기_자막.mp4",
       "flowX": 660,
       "flowY": 140,
+      "narration": {
+        "title": "CHAPTER 4\n또 늦은 새벽의 연락",
+        "lines": [
+          "사소한 배려 하나에 민용의 시선이 오래 머물렀다.",
+          "세 사람은 다시 작업실로 돌아갔고, 커피는 금세 식었다.",
+          "게임잼의 두 번째 밤도 빠르게 깊어져 갔다."
+        ]
+      },
       "choices": [
         {
           "label": "새벽 연락으로",
@@ -316,7 +428,6 @@
       "chapter": "챕터 4",
       "title": "또 늦은 새벽, 누구에게 연락할까",
       "kind": "scene",
-      "video": "늦은새벽의연락_자막.mp4",
       "flowX": 980,
       "flowY": 0,
       "choices": [
@@ -330,7 +441,13 @@
         },
         {
           "label": "그냥 잔다",
-          "targetId": "chapter4_sleep_gaeun_chat"
+          "targetId": "chapter4_sleep_gaeun_chat",
+          "narration": {
+            "lines": [
+              "현빈은 이번만큼은 먼저 연락하지 않고 조용히 잠들기로 했다.",
+              "그 결심은 카카오톡 알림이 울릴 때까지 정확히 몇 초만 유지되었다."
+            ]
+          }
         }
       ]
     },
@@ -344,9 +461,6 @@
       "flowY": -180,
       "miniGame": {
         "kind": "gaeunfirst",
-        "title": "가은에게 선톡한다",
-        "description": "현빈이 달빛 메시지를 보내고 답장이 오지 않는 장면을 톡 UI로 보여준다.",
-        "buttonLabel": "가은에게 톡하기",
         "successAffectionDelta": 0,
         "failureAffectionDelta": -1,
         "successTargetId": "chapter4_gaeun_bad",
@@ -368,6 +482,14 @@
       "video": "가은에게선톡개망_자막.mp4",
       "flowX": 1560,
       "flowY": -300,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "답장이 오지 않는 밤은 생각보다 길었다.",
+          "현빈은 달빛 대신 발표 대본을 붙잡은 채 아침을 맞았다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
         {
           "label": "발표 준비로",
@@ -393,7 +515,15 @@
           {
             "resultKey": "chat_minyong_success",
             "targetId": "presentation_scene",
-            "minyongAffectionDelta": 2
+            "minyongAffectionDelta": 2,
+            "narration": {
+              "title": "CHAPTER 6\n발표",
+              "lines": [
+                "민용과의 대화는 예상보다 빠르고 편안하게 이어졌다.",
+                "현빈이 웃으며 휴대전화를 내려놓았을 때, 창밖은 이미 밝아지고 있었다.",
+                "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+              ]
+            }
           }
         ]
       },
@@ -408,9 +538,6 @@
       "flowY": 360,
       "miniGame": {
         "kind": "chat",
-        "title": "가은의 늦은 새벽 선톡",
-        "description": "가은이 먼저 보낸 수고 메시지에 답한 뒤, LLM 기반으로 자연스럽게 대화한다.",
-        "buttonLabel": "가은과 톡하기",
         "successAffectionDelta": 1,
         "failureAffectionDelta": -1,
         "successTargetId": "walk_start",
@@ -418,7 +545,14 @@
         "resultTargets": [
           {
             "resultKey": "chat_success",
-            "targetId": "walk_start"
+            "targetId": "walk_start",
+            "narration": {
+              "title": "새벽 2시 · 산책로",
+              "lines": [
+                "함께 보내는 시간이 늘어날수록 현빈의 고민도 많아졌다.",
+                "게임을 만들기 위해 만난 두 사람은 처음으로 게임이 아닌 이야기를 나누러 밖으로 나왔다."
+              ]
+            }
           },
           {
             "resultKey": "chat_failure",
@@ -462,6 +596,14 @@
       "video": "민용에게인사한다_자막.mp4",
       "flowX": 1900,
       "flowY": -210,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "두 사람만의 산책은 예상보다 일찍 끝났다.",
+          "현빈은 아쉬움을 접어둔 채 다시 작업실로 향했다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
         {
           "label": "발표 준비로",
@@ -504,6 +646,13 @@
       "video": "보름달이다_자막.mp4",
       "flowX": 1900,
       "flowY": 230,
+      "narration": {
+        "title": "BAD END",
+        "lines": [
+          "그날 새벽, 현빈은 사랑도 게임잼도 뒤로한 채 달빛 속으로 사라졌다.",
+          "가은은 끝내 그것이 농담이었는지 확인하지 못했다."
+        ]
+      },
       "choices": []
     },
     {
@@ -514,6 +663,14 @@
       "video": "산책미니게임성공_자막.mp4",
       "flowX": 2180,
       "flowY": -90,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "짧은 산책이 끝난 뒤에도 현빈은 쉽게 잠들지 못했다.",
+          "하지만 게임잼의 마지막 날은 기다려주지 않았다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
         {
           "label": "발표 준비로",
@@ -529,6 +686,14 @@
       "video": "산책미니게임실패_자막.mp4",
       "flowX": 2180,
       "flowY": 90,
+      "narration": {
+        "title": "CHAPTER 6\n발표",
+        "lines": [
+          "짧은 산책이 끝난 뒤에도 현빈은 하지 못한 말을 계속 떠올렸다.",
+          "하지만 게임잼의 마지막 날은 기다려주지 않았다.",
+          "수많은 오류와 수정 끝에 세 사람의 게임은 마침내 완성되었다."
+        ]
+      },
       "choices": [
         {
           "label": "발표 준비로",
@@ -571,6 +736,14 @@
       "video": "발표성공_자막.mp4",
       "flowX": 2760,
       "flowY": -120,
+      "narration": {
+        "title": "CHAPTER 7\n고백",
+        "lines": [
+          "발표는 끝났고, 세 사람의 게임잼도 마지막 장면만을 남겨두고 있었다.",
+          "하지만 현빈에게는 아직 끝내지 못한 일이 하나 남아 있었다.",
+          "그는 가은이 넥슨홀을 떠나기 전에 마지막 용기를 내기로 했다."
+        ]
+      },
       "choices": [
         {
           "label": "고백씬으로",
@@ -586,6 +759,14 @@
       "video": "발표실패_자막.mp4",
       "flowX": 2760,
       "flowY": 120,
+      "narration": {
+        "title": "CHAPTER 7\n고백",
+        "lines": [
+          "발표는 완벽하지 않았지만, 게임잼은 끝을 향해 가고 있었다.",
+          "현빈에게는 발표보다 더 오래 미뤄둔 일이 하나 남아 있었다.",
+          "그는 가은이 넥슨홀을 떠나기 전에 마지막 용기를 내기로 했다."
+        ]
+      },
       "choices": [
         {
           "label": "고백씬으로",
@@ -624,6 +805,12 @@
       "video": "고백미니게임성공_자막.mp4",
       "flowX": 3340,
       "flowY": -120,
+      "narration": {
+        "lines": [
+          "며칠 동안 혼자 키워온 확신이 마침내 한 문장이 되어 밖으로 나왔다.",
+          "이제 대답은 가은의 몫이었다."
+        ]
+      },
       "choices": [
         {
           "label": "고백 결과 확인",
@@ -641,6 +828,12 @@
       "video": "고백미니게임실패_자막.mp4",
       "flowX": 3340,
       "flowY": 120,
+      "narration": {
+        "lines": [
+          "용기와 목소리의 크기가 반드시 비례하는 것은 아니었다.",
+          "현빈의 고백은 끝났고, 이제 대답만이 남았다."
+        ]
+      },
       "choices": [
         {
           "label": "고백 결과 확인",
@@ -656,6 +849,11 @@
       "video": "고백미안히까임_자막.mp4",
       "flowX": 3620,
       "flowY": -10,
+      "narration": {
+        "lines": [
+          "현빈은 웃으며 괜찮다고 말했지만, 준비한 다음 문장은 끝내 꺼내지 못했다."
+        ]
+      },
       "choices": [
         {
           "label": "마지막 장면 확인",
@@ -673,6 +871,11 @@
       "video": "고백처참히까임_자막.mp4",
       "flowX": 3620,
       "flowY": 170,
+      "narration": {
+        "lines": [
+          "며칠 동안 쌓아 올린 현빈의 확신은 가은의 한마디 앞에서 조용히 무너졌다."
+        ]
+      },
       "choices": [
         {
           "label": "마지막 장면 확인",
@@ -690,6 +893,12 @@
       "video": "고백받아줌_자막.mp4",
       "flowX": 3920,
       "flowY": -180,
+      "narration": {
+        "title": "TRUE END",
+        "lines": [
+          "게임잼은 끝났지만, 두 사람의 이야기는 이제 막 시작되었다."
+        ]
+      },
       "choices": []
     },
     {
@@ -700,6 +909,12 @@
       "video": "솔로엔딩_자막.mp4",
       "flowX": 3920,
       "flowY": 40,
+      "narration": {
+        "title": "ANOTHER END",
+        "lines": [
+          "가은과의 이야기는 끝났지만, 현빈의 곁에는 예상하지 못한 사람이 남아 있었다."
+        ]
+      },
       "choices": []
     },
     {
@@ -710,6 +925,13 @@
       "video": "솔로엔딩_자막.mp4",
       "flowX": 3920,
       "flowY": 230,
+      "narration": {
+        "title": "LONELY END",
+        "lines": [
+          "현빈은 혼자 넥슨홀을 나섰다.",
+          "다음 게임잼에서는 게임에만 집중하겠다고 다짐하면서."
+        ]
+      },
       "choices": []
     }
   ]

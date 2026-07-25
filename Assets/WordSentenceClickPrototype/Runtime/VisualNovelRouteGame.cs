@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -60,6 +61,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private AspectRatioFitter _sceneVideoAspectFitter;
         private RectTransform _sceneVideoControls;
         private string _sceneVideoSceneId;
+        private bool _skippingSceneVideo;
+        private bool _playingNarration;
         private readonly HashSet<string> _completedMiniGameSceneIds = new HashSet<string>();
 
         public event Action ExitRequested;
@@ -404,7 +407,153 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sceneVideoSceneId = null;
             RemoveSceneVideoControls();
             StopSceneVideoPlayerKeepingFrame();
+
+            if (TryPlayNarration(scene.narration, () => BuildSceneInteraction(scene, true)))
+            {
+                return;
+            }
+
             BuildSceneInteraction(scene, true);
+        }
+
+        private bool TryPlayNarration(VisualNovelRouteNarration narration, Action completed)
+        {
+            if (!HasNarration(narration))
+            {
+                return false;
+            }
+
+            Debug.Assert(!_playingNarration, $"{name}: 내레이션 연출을 중복 실행하려고 했습니다.");
+            if (_playingNarration)
+            {
+                return false;
+            }
+
+            StartCoroutine(PlayNarration(narration, completed));
+            return true;
+        }
+
+        private IEnumerator PlayNarration(VisualNovelRouteNarration narration, Action completed)
+        {
+            _playingNarration = true;
+            SetInputSuspended(true);
+
+            var overlay = WordSentenceClickUi.AddRect("Route Narration", _root);
+            WordSentenceClickUi.Stretch(overlay, 0f, 0f, 0f, 0f);
+
+            var dimmer = WordSentenceClickUi.AddPanel(
+                "Narration Dimmer",
+                overlay,
+                new Color(0f, 0f, 0f, 0f));
+            WordSentenceClickUi.Stretch(dimmer.rectTransform, 0f, 0f, 0f, 0f);
+
+            var copy = WordSentenceClickUi.AddText(
+                "Narration Copy",
+                overlay,
+                string.Empty,
+                42,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            copy.resizeTextForBestFit = false;
+            copy.horizontalOverflow = HorizontalWrapMode.Wrap;
+            copy.verticalOverflow = VerticalWrapMode.Overflow;
+            WordSentenceClickUi.Center(copy.rectTransform, new Vector2(1500f, 300f), Vector2.zero);
+            var copyGroup = copy.gameObject.AddComponent<CanvasGroup>();
+            copyGroup.alpha = 0f;
+            var shadow = copy.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            shadow.effectDistance = new Vector2(3f, -3f);
+
+            yield return new WaitForSecondsRealtime(2f);
+
+            var elapsed = 0f;
+            while (elapsed < 1f)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var progress = Mathf.Clamp01(elapsed);
+                dimmer.color = new Color(0f, 0f, 0f, 0.62f * progress);
+                yield return null;
+            }
+
+            if (narration.lines != null)
+            {
+                for (var i = 0; i < narration.lines.Length; i++)
+                {
+                    if (string.IsNullOrWhiteSpace(narration.lines[i]))
+                    {
+                        continue;
+                    }
+
+                    copy.text = narration.lines[i].Trim();
+                    copy.fontSize = 42;
+                    copy.color = Color.white;
+                    yield return FadeNarrationCopy(copyGroup, 0f, 1f, 0.35f);
+                    yield return new WaitForSecondsRealtime(2f);
+                    yield return FadeNarrationCopy(copyGroup, 1f, 0f, 0.3f);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(narration.title))
+            {
+                copy.text = narration.title.Trim();
+                copy.fontSize = 54;
+                copy.color = new Color(1f, 0.74f, 0.82f, 1f);
+                yield return FadeNarrationCopy(copyGroup, 0f, 1f, 0.4f);
+                yield return new WaitForSecondsRealtime(2f);
+                yield return FadeNarrationCopy(copyGroup, 1f, 0f, 0.35f);
+            }
+
+            yield return new WaitForSecondsRealtime(0.5f);
+            Destroy(overlay.gameObject);
+            _playingNarration = false;
+            SetInputSuspended(false);
+            completed?.Invoke();
+        }
+
+        private static IEnumerator FadeNarrationCopy(
+            CanvasGroup group,
+            float from,
+            float to,
+            float duration)
+        {
+            var elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                group.alpha = Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / duration));
+                yield return null;
+            }
+
+            group.alpha = to;
+        }
+
+        private static bool HasNarration(VisualNovelRouteNarration narration)
+        {
+            if (narration == null)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(narration.title))
+            {
+                return true;
+            }
+
+            if (narration.lines == null)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < narration.lines.Length; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(narration.lines[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static string ResolveSceneVideoUrl(string video)
@@ -538,6 +687,16 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             UnlockScene(targetId);
+            if (TryPlayNarration(choice.narration, () => EnterScene(targetId)))
+            {
+                return;
+            }
+
+            EnterScene(targetId);
+        }
+
+        private void EnterScene(string targetId)
+        {
             if (_sceneById.TryGetValue(targetId, out var targetScene) &&
                 HasMiniGameSlot(targetScene) &&
                 string.IsNullOrWhiteSpace(targetScene.video) &&
@@ -631,7 +790,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (!string.IsNullOrWhiteSpace(targetId) && _sceneById.ContainsKey(targetId))
             {
                 UnlockScene(targetId);
-                ShowScene(targetId);
+                var narration = resultTarget?.narration;
+                if (!TryPlayNarration(narration, () => EnterScene(targetId)))
+                {
+                    EnterScene(targetId);
+                }
             }
         }
 
@@ -1112,6 +1275,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private bool CanSkipCurrentScene()
         {
             return !_showingFlowchart &&
+                   !_skippingSceneVideo &&
                    !string.IsNullOrWhiteSpace(_sceneVideoSceneId) &&
                    _sceneVideoPlayer != null;
         }
@@ -1125,7 +1289,56 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             HideEscapeMenu();
+            _skippingSceneVideo = true;
+            var source = _sceneVideoPlayer;
+            source.Pause();
+            source.loopPointReached -= HandleSceneVideoEnded;
+            source.seekCompleted += HandleSkipSeekCompleted;
+
+            if (_sceneVideoStatusText != null)
+            {
+                _sceneVideoStatusText.text = "마지막 장면으로 이동 중...";
+            }
+
+            if (source.frameCount > 0)
+            {
+                var lastFrame = source.frameCount - 1UL;
+                source.frame = lastFrame > (ulong)long.MaxValue ? long.MaxValue : (long)lastFrame;
+                return;
+            }
+
+            if (source.length > 0d && !double.IsInfinity(source.length))
+            {
+                var frameDuration = source.frameRate > 0f ? 1d / source.frameRate : 0.05d;
+                source.time = Math.Max(0d, source.length - frameDuration);
+                return;
+            }
+
+            source.seekCompleted -= HandleSkipSeekCompleted;
+            _skippingSceneVideo = false;
             CompleteSceneVideo();
+        }
+
+        private void HandleSkipSeekCompleted(VideoPlayer source)
+        {
+            source.seekCompleted -= HandleSkipSeekCompleted;
+            if (source != _sceneVideoPlayer)
+            {
+                return;
+            }
+
+            source.Pause();
+            StartCoroutine(CompleteSkippedSceneAfterFrameRendered(source));
+        }
+
+        private IEnumerator CompleteSkippedSceneAfterFrameRendered(VideoPlayer source)
+        {
+            yield return new WaitForEndOfFrame();
+            if (source == _sceneVideoPlayer)
+            {
+                _skippingSceneVideo = false;
+                CompleteSceneVideo();
+            }
         }
 
         private void HideEscapeMenu()
@@ -1321,6 +1534,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
                 _sceneVideoPlayer.loopPointReached -= HandleSceneVideoEnded;
+                _sceneVideoPlayer.seekCompleted -= HandleSkipSeekCompleted;
                 _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
                 if (_sceneVideoPlayer.isPlaying)
                 {
@@ -1340,6 +1554,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sceneVideoAspectFitter = null;
             _sceneVideoControls = null;
             _sceneVideoSceneId = null;
+            _skippingSceneVideo = false;
         }
 
         private void RemoveSceneVideoControls()
@@ -1362,9 +1577,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _sceneVideoPlayer.prepareCompleted -= HandleSceneVideoPrepared;
             _sceneVideoPlayer.loopPointReached -= HandleSceneVideoEnded;
+            _sceneVideoPlayer.seekCompleted -= HandleSkipSeekCompleted;
             _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
             Destroy(_sceneVideoPlayer.gameObject);
             _sceneVideoPlayer = null;
+            _skippingSceneVideo = false;
         }
 
         private static VisualNovelRouteScenarioConfig CreateFallbackScenario()
@@ -1412,6 +1629,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public string video;
         public float flowX;
         public float flowY;
+        public VisualNovelRouteNarration narration;
         public VisualNovelRouteMiniGame miniGame;
         public VisualNovelRouteChoice[] choices;
     }
@@ -1449,6 +1667,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public int affectionDelta;
         public int gaeunAffectionDelta;
         public int minyongAffectionDelta;
+        public VisualNovelRouteNarration narration;
 
         public int GetGaeunAffectionDelta()
         {
@@ -1468,6 +1687,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public int minGaeunAffection;
         public int minMinyongAffection;
         public string fallbackTargetId;
+        public VisualNovelRouteNarration narration;
 
         public int GetGaeunAffectionDelta()
         {
@@ -1478,6 +1698,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             return minGaeunAffection != 0 ? minGaeunAffection : minAffection;
         }
+    }
+
+    [Serializable]
+    public sealed class VisualNovelRouteNarration
+    {
+        public string title;
+        public string[] lines;
     }
 
     internal sealed class VisualNovelFlowchartPan :
