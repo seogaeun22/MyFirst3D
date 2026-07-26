@@ -5,6 +5,7 @@ using System.Text;
 using MyFirst3D.InteractiveNovel;
 using UnityEngine;
 using UnityEngine.UI;
+using MyFirst3D.WordSentenceClickPrototype;
 using UnityEngine.Video;
 using PhraseUi = MyFirst3D.WordSentenceClickPrototype.MiniGamePhraseUi;
 
@@ -170,7 +171,7 @@ namespace MyFirst3D.CardPresentation
 
         private void Update()
         {
-            if (!_running || _mistakeVideoPlaying)
+            if (WordSentenceClickBootstrap.IsMiniGamePaused || !_running || _mistakeVideoPlaying)
             {
                 return;
             }
@@ -1137,6 +1138,7 @@ namespace MyFirst3D.CardPresentation
                 _source.bypassEffects = true;
                 _source.bypassListenerEffects = true;
                 _source.bypassReverbZones = true;
+                WordSentenceClickAudioSettings.RegisterSfxSource(_source);
 
                 _start = LoadClip("CleanCuteV4_Start");
                 _cardMove = LoadClip("CleanCuteV4_CardMove");

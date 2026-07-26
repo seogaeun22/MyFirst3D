@@ -383,6 +383,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Update()
         {
+            if (WordSentenceClickBootstrap.IsMiniGamePaused)
+            {
+                return;
+            }
+
             SubscribeKeyboard();
             AnimateHomeNotification();
             HandlePointerInput();

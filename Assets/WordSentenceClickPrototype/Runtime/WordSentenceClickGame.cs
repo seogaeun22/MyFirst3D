@@ -83,7 +83,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void Update()
         {
-            if (!_running || _finished)
+            if (WordSentenceClickBootstrap.IsMiniGamePaused || !_running || _finished)
             {
                 return;
             }
