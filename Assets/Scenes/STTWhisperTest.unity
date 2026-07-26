@@ -168,8 +168,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   logLevel: 2
-  modelPath: Assets/STTTest/Whisper/ggml-tiny.bin
-  isModelPathInStreamingAssets: 0
+  modelPath: Whisper/ggml-tiny.bin
+  isModelPathInStreamingAssets: 1
   initOnAwake: 0
   useGpu: 0
   flashAttention: 0

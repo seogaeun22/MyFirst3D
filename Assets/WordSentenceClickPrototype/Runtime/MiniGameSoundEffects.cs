@@ -1,9 +1,89 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace MyFirst3D.WordSentenceClickPrototype
 {
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(AudioSource))]
+    internal sealed class ButtonClickSound : MonoBehaviour
+    {
+        private const string ResourcePath = "MiniGameSoundEffects/Messenger_Select";
+        private static readonly List<RaycastResult> RaycastResults = new List<RaycastResult>();
+
+        private AudioClip _clip;
+        private AudioSource _source;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Install()
+        {
+            if (FindFirstObjectByType<ButtonClickSound>() != null)
+            {
+                return;
+            }
+
+            var owner = new GameObject("[Button Click Sound]", typeof(AudioSource), typeof(ButtonClickSound));
+            DontDestroyOnLoad(owner);
+        }
+
+        private void Awake()
+        {
+            _clip = Resources.Load<AudioClip>(ResourcePath);
+            _source = GetComponent<AudioSource>();
+
+            Debug.Assert(_clip != null, $"Button click sound not found: Resources/{ResourcePath}");
+            Debug.Assert(_source != null, "ButtonClickSound requires an AudioSource.");
+
+            _source.playOnAwake = false;
+            _source.spatialBlend = 0f;
+            WordSentenceClickAudioSettings.RegisterSfxSource(_source);
+        }
+
+        private void Update()
+        {
+            if (Mouse.current == null ||
+                !Mouse.current.leftButton.wasPressedThisFrame ||
+                EventSystem.current == null)
+            {
+                return;
+            }
+
+            var eventData = new PointerEventData(EventSystem.current)
+            {
+                position = Mouse.current.position.ReadValue()
+            };
+
+            RaycastResults.Clear();
+            EventSystem.current.RaycastAll(eventData, RaycastResults);
+            if (RaycastResults.Count == 0 || !IsButton(RaycastResults[0].gameObject))
+            {
+                return;
+            }
+
+            _source.PlayOneShot(_clip);
+        }
+
+        private static bool IsButton(GameObject hit)
+        {
+            if (hit == null)
+            {
+                return false;
+            }
+
+            var button = hit.GetComponentInParent<Button>();
+            if (button != null)
+            {
+                return button.isActiveAndEnabled && button.IsInteractable();
+            }
+
+            var pressFeedback = hit.GetComponentInParent<WordSentenceClickPressFeedback>();
+            return pressFeedback != null && pressFeedback.isActiveAndEnabled;
+        }
+    }
+
     internal sealed class MiniGameSoundEffects
     {
         private const string ResourcePath = "MiniGameSoundEffects/";

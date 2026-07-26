@@ -23,8 +23,8 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
         [Header("Whisper")]
         [SerializeField] private WhisperManager whisperManager;
-        [SerializeField] private string fallbackModelPath = "Assets/STTTest/Whisper/ggml-tiny.bin";
-        [SerializeField] private bool fallbackModelPathInStreamingAssets;
+        [SerializeField] private string fallbackModelPath = "Whisper/ggml-tiny.bin";
+        [SerializeField] private bool fallbackModelPathInStreamingAssets = true;
         [SerializeField] private string language = "ko";
         [SerializeField] private string initialPrompt = "";
 
