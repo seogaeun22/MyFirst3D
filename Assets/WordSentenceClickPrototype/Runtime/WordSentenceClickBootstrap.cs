@@ -774,8 +774,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
             switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
             {
                 case "chapter4contact":
+                case "chapter2selfie":
                 case "gaeunfirst":
                 case "minyongscript":
+                case "selfiereport":
                     return true;
                 default:
                     return false;

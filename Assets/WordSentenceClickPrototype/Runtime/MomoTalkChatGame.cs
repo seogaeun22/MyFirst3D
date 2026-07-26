@@ -290,7 +290,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _routeGaeunChatMode = false;
             _autoCompleteWhenFinal = true;
             _suppressFinalScoreMessage = false;
-            _activeContactName = "가은";
+            _activeContactName = "\uAC00\uC740";
             chatTurnLimit = 1;
         }
 
