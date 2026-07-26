@@ -1474,7 +1474,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
             else
             {
-                AddEscapeMenuButton(panel.rectTransform, "Route Menu Flowchart Button", "플로우차트", new Vector2(0f, y), () =>
+                AddEscapeMenuButton(panel.rectTransform, "Route Menu Flowchart Button", "흐름도", new Vector2(0f, y), () =>
                 {
                     _flowchartFromTitle = false;
                     HideEscapeMenu(false);

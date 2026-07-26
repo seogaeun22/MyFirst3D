@@ -435,7 +435,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     _configFlowchartButton = AddConfigActionButton(
                         panel.rectTransform,
                         "Mini Game Config Flowchart",
-                        "플로우차트",
+                        "흐름도",
                         new Vector2(0f, actionY),
                         new Color(1f, 0.98f, 0.94f, 0.96f));
                     actionY -= 74f;
