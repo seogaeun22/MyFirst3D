@@ -7,7 +7,7 @@
     {
       "id": "prologue",
       "chapter": "프롤로그",
-      "title": "넥슨홀 도착과 팀 결성",
+      "title": "프롤로그",
       "kind": "scene",
       "video": "프롤로그_자막.mp4",
       "flowX": -2200,
@@ -339,7 +339,7 @@
       "flowX": 80,
       "flowY": 280,
       "narration": {
-        "title": "잠시 후 · 카페",
+        "title": "잠시 후",
         "lines": [
           "현빈은 두 사람이 웃는 이유보다 자신만 그 이유를 모른다는 사실이 더 신경 쓰였다."
         ]
