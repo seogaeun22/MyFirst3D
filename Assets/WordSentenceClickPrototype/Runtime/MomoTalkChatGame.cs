@@ -33,7 +33,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const float HangulRepeatInterval = 0.075f;
         private const float SimpleReplyDelaySeconds = 1f;
         private const float FavoriteGamePassScore = 7f;
-        private const float RouteChatPassAverageScore = 6.5f;
+        private const float RouteChatPassAverageScore = 5f;
         private const float MouseWheelScrollPixels = 180f;
         private const int SubmitInputSettleFrames = 2;
         private const string Chapter2SituationReportPhotoResourcePath = "WordSentenceClickPrototype/Chapter2SituationReportPhoto";
@@ -107,6 +107,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _scrollHandle;
         private RectTransform _typingIndicatorRow;
         private RectTransform _scriptChoicePanel;
+        private RectTransform _resultOverlay;
         private Image _inputBackgroundImage;
         private CanvasGroup _inputReadyNoticeGroup;
         private Text _statusText;
@@ -1562,6 +1563,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            if (_resultOverlay != null)
+            {
+                return;
+            }
+
             if (IsClicked(_backButton, screenPosition))
             {
                 StartTransition(OpenHomeRoutine());
@@ -2239,6 +2245,113 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }));
         }
 
+        private void ShowChatResultWindow(string resultKey, bool success)
+        {
+            ClearScriptChoices();
+            ClearResultWindow();
+
+            _inputFocused = false;
+            CommitHangulComposition();
+            _typedCommitted = string.Empty;
+            _caretIndex = 0;
+            _inputScrollOffset = 0f;
+            UpdateInputDisplay();
+
+            var dimmer = WordSentenceClickUi.AddPanel("Chat Result Overlay", _chatScreen, new Color(0.2f, 0.08f, 0.14f, 0.38f));
+            dimmer.raycastTarget = true;
+            _resultOverlay = dimmer.rectTransform;
+            WordSentenceClickUi.Stretch(_resultOverlay, 0f, 0f, 0f, 0f);
+
+            var card = WordSentenceClickUi.AddRoundedPanel("Chat Result Card", _resultOverlay, Color.white);
+            SetAnchor(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(372f, 292f), new Vector2(0f, 12f));
+            var outline = card.gameObject.AddComponent<Outline>();
+            outline.effectColor = success ? TalkPinkDark : new Color(0.82f, 0.58f, 0.66f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var title = WordSentenceClickUi.AddText(
+                "Chat Result Title",
+                card.transform,
+                success ? "야외 공원 해금" : "대화 결과",
+                28,
+                TextAnchor.MiddleCenter,
+                success ? TalkPinkDark : TextDark,
+                FontStyle.Bold);
+            title.font = ChatTextFont;
+            title.resizeTextForBestFit = false;
+            SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(320f, 52f), new Vector2(0f, -48f));
+
+            var requiredScore = RouteChatPassAverageScore * GetChatTurnLimit();
+            var score = WordSentenceClickUi.AddText(
+                "Chat Result Score",
+                card.transform,
+                string.Format("총점 {0:0.#} / 필요 {1:0.#}", _totalScore, requiredScore),
+                22,
+                TextAnchor.MiddleCenter,
+                TextDark,
+                FontStyle.Bold);
+            score.font = ChatTextFont;
+            score.resizeTextForBestFit = false;
+            SetAnchor(score.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(320f, 44f), new Vector2(0f, -100f));
+
+            var message = WordSentenceClickUi.AddText(
+                "Chat Result Message",
+                card.transform,
+                success
+                    ? "대화 조건을 채웠어.\n야외 공원 장면으로 이동할 수 있어."
+                    : "점수가 조금 부족해.\n다음 장면으로 진행할게.",
+                19,
+                TextAnchor.MiddleCenter,
+                TextSoft,
+                FontStyle.Bold);
+            message.font = ChatTextFont;
+            message.resizeTextForBestFit = false;
+            message.horizontalOverflow = HorizontalWrapMode.Wrap;
+            SetAnchor(message.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(322f, 84f), new Vector2(0f, -158f));
+
+            var buttonImage = WordSentenceClickUi.AddPillPanel("Chat Result Confirm Button", card.transform, TalkPink);
+            var button = buttonImage.rectTransform;
+            SetAnchor(button, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(244f, 48f), new Vector2(0f, 44f));
+            var buttonText = WordSentenceClickUi.AddText(
+                "Chat Result Confirm Text",
+                button,
+                "다음 챕터로",
+                18,
+                TextAnchor.MiddleCenter,
+                Color.white,
+                FontStyle.Bold);
+            buttonText.font = ChatTextFont;
+            buttonText.resizeTextForBestFit = false;
+            WordSentenceClickUi.Stretch(buttonText.rectTransform, 12f, 12f, 4f, 4f);
+
+            _scriptChoiceButtons.Add(new ScriptChoiceButton
+            {
+                Rect = button,
+                OnClick = () => CompleteFromResultWindow(resultKey)
+            });
+        }
+
+        private void CompleteFromResultWindow(string resultKey)
+        {
+            ClearResultWindow();
+            Completed?.Invoke(resultKey);
+        }
+
+        private void ClearResultWindow()
+        {
+            if (_resultOverlay == null)
+            {
+                return;
+            }
+
+            var overlay = _resultOverlay;
+            _resultOverlay = null;
+            ClearScriptChoices();
+            if (overlay != null)
+            {
+                Destroy(overlay.gameObject);
+            }
+        }
+
         private static float ScoreFavoriteGameReply(string message)
         {
             if (string.IsNullOrWhiteSpace(message))
@@ -2319,7 +2432,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 var averageScore = _scoredReplyCount > 0 ? _totalScore / _scoredReplyCount : 0f;
                 var resultKey = averageScore >= RouteChatPassAverageScore ? "chat_success" : "chat_failure";
-                ShowManualCompleteChoice(resultKey);
+                ShowChatResultWindow(resultKey, averageScore >= RouteChatPassAverageScore);
                 UpdateStatusText();
                 return;
             }
@@ -2361,6 +2474,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             return _chatOpen &&
                    !_transitioning &&
+                   _resultOverlay == null &&
                    !_submitQueued &&
                    !IsReplyInputLocked();
         }
@@ -2483,6 +2597,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ResetManualHangulRepeat();
             RemoveTypingIndicator();
             ClearScriptChoices();
+            ClearResultWindow();
         }
 
         private void UpdateInputDisplay()
@@ -3128,6 +3243,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 StopCoroutine(_transitionRoutine);
                 _transitionRoutine = null;
             }
+
+            ClearResultWindow();
 
             for (var i = transform.childCount - 1; i >= 0; i--)
             {
