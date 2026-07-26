@@ -310,6 +310,27 @@
       ]
     },
     {
+      "id": "chapter3_route_c",
+      "chapter": "\uCC55\uD130 3-c",
+      "title": "\uB2F5\uC7A5\uC774 \uC798 \uC774\uC5B4\uC9C4 \uC544\uCE68",
+      "kind": "scene",
+      "video": "\uCC55\uD1303-c_\uC790\uB9C9.mp4",
+      "flowX": 80,
+      "flowY": -180,
+      "narration": {
+        "title": "\uC7A0\uC2DC \uD6C4 \u00B7 \uCE74\uD398",
+        "lines": [
+          "\uC5B4\uC82F\uBC24 \uB300\uD654\uAC00 \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uC774\uC5B4\uC9C0\uBA70, \uD604\uBE48\uC740 \uAC00\uC740\uACFC \uC880 \uB354 \uAC00\uAE4C\uC6CC\uC9C4 \uB290\uB08C\uC744 \uBC1B\uC558\uB2E4."
+        ]
+      },
+      "choices": [
+        {
+          "label": "\uCE74\uD398\uB85C",
+          "targetId": "cafe_intro"
+        }
+      ]
+    },
+    {
       "id": "chapter3_route_a",
       "chapter": "챕터 3-a",
       "title": "소외된 것 같은 아침",
