@@ -419,64 +419,10 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &919528222
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 919528224}
-  - component: {fileID: 919528223}
-  m_Layer: 0
-  m_Name: Player
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &919528223
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 919528222}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 02955d23b2f9f6a43b3db491ea1aaa0c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MyFirst3D.InteractiveNovel.InteractiveStoryPlayer
-  story: {fileID: 11400000, guid: 74e7ae9d09c5af846a309554783d7a25, type: 2}
-  playOnStart: 1
-  videoPlayer: {fileID: 0}
-  choicePanel: {fileID: 0}
-  choiceContainer: {fileID: 0}
-  choiceButtonTemplate: {fileID: 0}
-  miniGameContainer: {fileID: 0}
-  saveButton: {fileID: 0}
-  loadButton: {fileID: 0}
---- !u!4 &919528224
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 919528222}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 919528224}
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 568107761}
