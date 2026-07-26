@@ -17,7 +17,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const int ClipSeconds = 6;
         private const int SampleWindow = 1024;
         private const float MinimumDbfs = -60f;
-        private const float RequiredGameDb = 100f;
+        private const float GameDbCeiling = 80f;
+        private const float RequiredGameDb = GameDbCeiling;
         private const float TargetWordSimilarityThreshold = 0.5f;
         private const float PhraseDecibelPaddingSeconds = 0.18f;
         private const string DefaultTargetPhrase = "좋아해";
@@ -371,6 +372,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 Vector2.zero,
                 Vector2.zero);
             hint.resizeTextForBestFit = false;
+            hint.gameObject.SetActive(false);
 
             _resultPanel = MiniGamePhraseUi.AddResultOverlay(board.transform, out _resultImage);
             _resultPanel.SetActive(false);
@@ -428,7 +430,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static float ConvertToGameDecibels(float dbfs)
         {
             var clamped = Mathf.Clamp(dbfs, MinimumDbfs, 0f);
-            return Mathf.Clamp01((clamped - MinimumDbfs) / -MinimumDbfs) * 100f;
+            return Mathf.Min(
+                GameDbCeiling,
+                Mathf.Clamp01((clamped - MinimumDbfs) / -MinimumDbfs) * 100f);
         }
 
         private void UpdateHud()
@@ -436,7 +440,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (_countdownText != null)
             {
                 _countdownText.text = Mathf.Max(0f, _remainingTime).ToString("0.0");
-                var countdownPulse = 1f + Mathf.Clamp01(_currentGameDb / 100f) * 0.08f;
+                var countdownPulse = 1f + Mathf.Clamp01(_currentGameDb / GameDbCeiling) * 0.08f;
                 _countdownText.rectTransform.localScale = new Vector3(countdownPulse, countdownPulse, 1f);
             }
 
@@ -447,19 +451,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_maxDbText != null)
             {
-                _maxDbText.text = "\ucd5c\uace0 " + _maxGameDb.ToString("0.0") + " dB";
+                _maxDbText.text = "\uc131\uacf5 : " + RequiredGameDb.ToString("0") + "dB";
             }
 
             if (_rankText != null)
             {
                 _rankText.text = GetShoutRank(_maxGameDb);
                 _rankText.color = GetRankColor(_maxGameDb);
-                var rankPulse = 1f + Mathf.Clamp01(_maxGameDb / 100f) * 0.06f;
+                var rankPulse = 1f + Mathf.Clamp01(_maxGameDb / GameDbCeiling) * 0.06f;
                 _rankText.rectTransform.localScale = new Vector3(rankPulse, rankPulse, 1f);
             }
 
-            SetMeter(_currentGameDb / 100f);
-            SetPeakMarker(_maxGameDb / 100f);
+            SetMeter(_currentGameDb / GameDbCeiling);
+            SetPeakMarker(_maxGameDb / GameDbCeiling);
             UpdateAura();
         }
 
@@ -475,7 +479,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _meterFill.sizeDelta = new Vector2(availableWidth * clamped, Mathf.Lerp(46f, 56f, clamped));
             if (_meterFillImage != null)
             {
-                _meterFillImage.color = GetRankColor(clamped * 100f);
+                _meterFillImage.color = GetRankColor(clamped * GameDbCeiling);
             }
         }
 
@@ -500,8 +504,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
-            var current = Mathf.Clamp01(_currentGameDb / 100f);
-            var peak = Mathf.Clamp01(_maxGameDb / 100f);
+            var current = Mathf.Clamp01(_currentGameDb / GameDbCeiling);
+            var peak = Mathf.Clamp01(_maxGameDb / GameDbCeiling);
             var pulse = Mathf.Sin(Time.unscaledTime * Mathf.Lerp(3f, 9f, current)) * 0.025f;
             var scale = Mathf.Lerp(0.9f, 1.22f, current) + pulse;
             _auraRect.localScale = new Vector3(scale, scale, 1f);
@@ -520,7 +524,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             _statusText.text = "\uce21\uc815 \uc644\ub8cc";
             _countdownText.text = "0.0";
-            SetMeter(_maxGameDb / 100f);
+            SetMeter(_maxGameDb / GameDbCeiling);
 
             var rank = GetShoutRank(_maxGameDb);
             _resultPanel.SetActive(true);

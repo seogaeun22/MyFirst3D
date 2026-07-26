@@ -18,12 +18,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private const string RootName = "[Word Sentence Click Prototype]";
         private const string GaeunScenarioMemoryResourcePath = "WordSentenceClickPrototype/GaeunScenarioMemory";
         private const string MiniGameBgmResourcePath = "WordSentenceClickPrototype/MiniGameBgm";
+        private const string TitleBgmResourcePath = "WordSentenceClickPrototype/TitleBgm";
 
         [Header("Mini Game Transition")]
         [SerializeField, Tooltip("비어 있으면 Resources/WordSentenceClickPrototype/MiniGameBgm 오디오를 사용합니다.")]
         private AudioClip miniGameBgm;
         [SerializeField, Range(0f, 1f), Tooltip("전역 BGM 설정과 별도로 미니게임 시작 BGM 자체에 적용하는 음량 보정값입니다.")]
         private float miniGameBgmClipVolume = 0.1f;
+        [Header("Title BGM")]
+        [SerializeField, Tooltip("비어 있으면 Resources/WordSentenceClickPrototype/TitleBgm 오디오를 사용합니다.")]
+        private AudioClip titleBgm;
+        [SerializeField, Range(0f, 1f), Tooltip("전역 BGM 설정과 별도로 타이틀 BGM 자체에 적용하는 음량 보정값입니다.")]
+        private float titleBgmClipVolume = 0.35f;
         private RectTransform _root;
         private GameObject _startPanel;
         private RectTransform _titleMenuPanel;
@@ -47,6 +53,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private VisualNovelRouteGame _routeGame;
         private bool _routeSuspendedByMiniGame;
         private AudioSource _miniGameBgmSource;
+        private AudioSource _titleBgmSource;
         private Coroutine _miniGameTransitionRoutine;
         private GameObject _miniGameTransitionOverlay;
         private float _titleInputBlockedUntil;
@@ -89,6 +96,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             scaler.matchWidthOrHeight = 0.5f;
 
             miniGameBgm ??= Resources.Load<AudioClip>(MiniGameBgmResourcePath);
+            titleBgm ??= Resources.Load<AudioClip>(TitleBgmResourcePath);
             WordSentenceClickAudioSettings.EnsureLoaded();
             WordSentenceClickAudioSettings.Changed += ApplyAudioSettings;
             _wordConfig = WordSentenceClickConfigLoader.Load();
@@ -334,6 +342,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             ShowTitleMenu(string.Empty);
+            StartTitleBgm();
         }
 
         private void SetTitleMessage(string message)
@@ -651,6 +660,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ApplyAudioSettings()
         {
+            if (_titleBgmSource != null)
+            {
+                _titleBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume * titleBgmClipVolume;
+            }
+
             if (_miniGameBgmSource != null)
             {
                 _miniGameBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume * miniGameBgmClipVolume;
@@ -696,6 +710,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _routeGame = gameRoot.AddComponent<VisualNovelRouteGame>();
             _routeGame.ExitRequested += HandleRouteExitRequested;
             _routeGame.MiniGameRequested += HandleRouteMiniGameRequested;
+            _routeGame.GameplayStarted += StopTitleBgm;
+            _routeGame.FlowchartOpened += StartTitleBgm;
             _routeGame.Begin(sceneId, showFlowchart);
         }
 
@@ -924,6 +940,36 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
+        private void StartTitleBgm()
+        {
+            if (titleBgm == null)
+            {
+                Debug.LogWarning(
+                    $"{name}: 타이틀 BGM이 없습니다. Resources/{TitleBgmResourcePath}에 오디오 파일을 추가해 주세요.",
+                    this);
+                return;
+            }
+
+            _titleBgmSource ??= gameObject.AddComponent<AudioSource>();
+            _titleBgmSource.clip = titleBgm;
+            _titleBgmSource.loop = true;
+            _titleBgmSource.playOnAwake = false;
+            _titleBgmSource.spatialBlend = 0f;
+            _titleBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume * titleBgmClipVolume;
+            if (!_titleBgmSource.isPlaying)
+            {
+                _titleBgmSource.Play();
+            }
+        }
+
+        private void StopTitleBgm()
+        {
+            if (_titleBgmSource != null)
+            {
+                _titleBgmSource.Stop();
+            }
+        }
+
         private void CancelMiniGameTransition()
         {
             if (_miniGameTransitionRoutine != null)
@@ -1122,6 +1168,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _routeGame.ExitRequested -= HandleRouteExitRequested;
                 _routeGame.MiniGameRequested -= HandleRouteMiniGameRequested;
+                _routeGame.GameplayStarted -= StopTitleBgm;
+                _routeGame.FlowchartOpened -= StartTitleBgm;
                 Destroy(_routeGame.gameObject);
                 _routeGame = null;
             }
@@ -1171,6 +1219,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             IsMiniGamePaused = false;
             WordSentenceClickAudioSettings.Changed -= ApplyAudioSettings;
+            if (_routeGame != null)
+            {
+                _routeGame.GameplayStarted -= StopTitleBgm;
+                _routeGame.FlowchartOpened -= StartTitleBgm;
+            }
         }
 
         private static bool WasConfirmPressed()

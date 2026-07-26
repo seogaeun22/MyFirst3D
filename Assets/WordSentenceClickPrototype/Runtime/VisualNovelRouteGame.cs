@@ -83,6 +83,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         public event Action ExitRequested;
         public event Action<string> MiniGameRequested;
+        public event Action GameplayStarted;
+        public event Action FlowchartOpened;
 
         public void Begin(string sceneId, bool showFlowchart)
         {
@@ -108,6 +110,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+            GameplayStarted?.Invoke();
             ShowScene(string.IsNullOrWhiteSpace(sceneId) ? GetStartSceneId() : sceneId);
         }
 
@@ -966,6 +969,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private void ShowFlowchart()
         {
             _showingFlowchart = true;
+            FlowchartOpened?.Invoke();
             ClearChildren();
             BuildBackground();
             var visibleSceneIds = BuildFlowVisibleSceneIds();
@@ -1388,6 +1392,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
             }
 
+            GameplayStarted?.Invoke();
             ShowScene(scene.id);
         }
 
