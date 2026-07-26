@@ -22,6 +22,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         [Header("Mini Game Transition")]
         [SerializeField, Tooltip("비어 있으면 Resources/WordSentenceClickPrototype/MiniGameBgm 오디오를 사용합니다.")]
         private AudioClip miniGameBgm;
+        [SerializeField, Range(0f, 1f), Tooltip("전역 BGM 설정과 별도로 미니게임 시작 BGM 자체에 적용하는 음량 보정값입니다.")]
+        private float miniGameBgmClipVolume = 0.1f;
         private RectTransform _root;
         private GameObject _startPanel;
         private RectTransform _titleMenuPanel;
@@ -575,7 +577,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_miniGameBgmSource != null)
             {
-                _miniGameBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume;
+                _miniGameBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume * miniGameBgmClipVolume;
             }
         }
 
@@ -782,8 +784,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private IEnumerator PlayMiniGameTransition(string miniGameKind)
         {
-            StartMiniGameBgm();
-
             _miniGameTransitionOverlay = new GameObject(
                 "Mini Game Start Transition",
                 typeof(RectTransform),
@@ -815,6 +815,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var startPosition = new Vector2(-travel, 0f);
             var exitPosition = new Vector2(travel, 0f);
             title.rectTransform.anchoredPosition = startPosition;
+
+            // 시작 문구가 화면 안으로 들어오는 순간 BGM을 시작해 전환과 소리를 맞춘다.
+            StartMiniGameBgm();
 
             var elapsed = 0f;
             while (elapsed < slideInDuration)
@@ -941,7 +944,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _miniGameBgmSource.loop = true;
             _miniGameBgmSource.playOnAwake = false;
             _miniGameBgmSource.spatialBlend = 0f;
-            _miniGameBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume;
+            _miniGameBgmSource.volume = WordSentenceClickAudioSettings.BgmVolume * miniGameBgmClipVolume;
             _miniGameBgmSource.Play();
         }
 
