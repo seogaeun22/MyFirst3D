@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MyFirst3D.WordSentenceClickPrototype
@@ -44,6 +45,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _source.bypassEffects = true;
             _source.bypassListenerEffects = true;
             _source.bypassReverbZones = true;
+            WordSentenceClickAudioSettings.RegisterSfxSource(_source);
 
             if (messenger)
             {
@@ -122,7 +124,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_source != null && clip != null)
             {
-                _source.PlayOneShot(clip, _volume * WordSentenceClickAudioSettings.SfxVolume * Mathf.Clamp01(volumeScale));
+                _source.PlayOneShot(clip, _volume * Mathf.Clamp01(volumeScale));
             }
         }
 
@@ -152,6 +154,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static float _videoVolume = DefaultVideoVolume;
         private static float _bgmVolume = DefaultBgmVolume;
         private static float _sfxVolume = DefaultSfxVolume;
+        private static readonly HashSet<AudioSource> RegisteredSfxSources = new HashSet<AudioSource>();
 
         public static event Action Changed;
 
@@ -208,6 +211,42 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public static void SetSfxVolume(float volume)
         {
             SetVolume(ref _sfxVolume, SfxVolumeKey, volume);
+            ApplySfxVolume();
+        }
+
+        public static void RegisterSfxSource(AudioSource source)
+        {
+            if (source == null)
+            {
+                return;
+            }
+
+            EnsureLoaded();
+            RegisteredSfxSources.Add(source);
+            ApplySfxVolume(source);
+        }
+
+        private static void ApplySfxVolume()
+        {
+            RegisteredSfxSources.RemoveWhere(source => source == null);
+            foreach (var source in RegisteredSfxSources)
+            {
+                ApplySfxVolume(source);
+            }
+        }
+
+        private static void ApplySfxVolume(AudioSource source)
+        {
+            if (source == null)
+            {
+                return;
+            }
+
+            source.volume = _sfxVolume;
+            if (_sfxVolume <= 0f && source.isPlaying)
+            {
+                source.Stop();
+            }
         }
 
         private static void SetVolume(ref float target, string key, float volume)

@@ -33,6 +33,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _titleExitButton;
         private RectTransform _configOverlay;
         private RectTransform _configCloseButton;
+        private RectTransform _configTitleButton;
+        private RectTransform _configFlowchartButton;
+        private bool _configOpenedFromMiniGame;
+        private bool _resumeMiniGameBgmAfterConfig;
         private WordSentenceClickConfig _wordConfig;
         private ThoughtTypingConfig _thoughtConfig;
         private WordSentenceClickGame _wordGame;
@@ -47,6 +51,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private GameObject _miniGameTransitionOverlay;
         private float _titleInputBlockedUntil;
         private static readonly List<RaycastResult> UiRaycastResults = new List<RaycastResult>();
+
+        public static bool IsMiniGamePaused { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -109,6 +115,18 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             if (_configOverlay != null)
             {
+                if (WasClicked(_configTitleButton))
+                {
+                    CloseGame("MiniGameEscapeToTitle");
+                    return;
+                }
+
+                if (WasClicked(_configFlowchartButton))
+                {
+                    ReturnToFlowchartFromMiniGame();
+                    return;
+                }
+
                 if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
                     WasClicked(_configCloseButton))
                 {
@@ -122,48 +140,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 if (Time.unscaledTime < _titleInputBlockedUntil)
                 {
-                    return;
-                }
-
-                if (WasNumberPressed(1))
-                {
-                    StartWordGame();
-                    return;
-                }
-
-                if (WasNumberPressed(2))
-                {
-                    StartThoughtGame();
-                    return;
-                }
-
-                if (WasNumberPressed(3))
-                {
-                    StartLoveShoutGame();
-                    return;
-                }
-
-                if (WasNumberPressed(4))
-                {
-                    StartMomoTalkGame();
-                    return;
-                }
-
-                if (WasNumberPressed(5))
-                {
-                    StartMomoTalkGame(true);
-                    return;
-                }
-
-                if (WasNumberPressed(6))
-                {
-                    StartFavoriteGameQuestionGame();
-                    return;
-                }
-
-                if (WasNumberPressed(7))
-                {
-                    StartPresentationGame();
                     return;
                 }
 
@@ -196,6 +172,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                if (HasActiveMiniGame())
+                {
+                    ShowConfigMenu(true);
+                    return;
+                }
+
                 if (_routeGame != null)
                 {
                     return;
@@ -215,17 +197,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             AddTitleLogo(startRect);
 
             BuildTitleMenu(startRect);
-
-            var testHint = WordSentenceClickUi.AddText(
-                "Mini Game Keyboard Hint",
-                startRect,
-                "\uc22b\uc790\ud0a4 1-7  \u00b7  \ubbf8\ub2c8\uac8c\uc784 \ud14c\uc2a4\ud2b8",
-                18,
-                TextAnchor.MiddleCenter,
-                new Color(0.55f, 0.31f, 0.35f, 0.72f));
-            WordSentenceClickUi.UseLightFont(testHint);
-            testHint.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(testHint.rectTransform, new Vector2(520f, 34f), new Vector2(0f, -454f));
         }
 
         private static void AddTitleLogo(RectTransform parent)
@@ -369,7 +340,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
         }
 
-        private void ShowConfigMenu()
+        private void ShowConfigMenu(bool openedFromMiniGame = false)
         {
             if (_configOverlay != null)
             {
@@ -377,15 +348,34 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             WordSentenceClickAudioSettings.EnsureLoaded();
+            _configOpenedFromMiniGame = openedFromMiniGame && HasActiveMiniGame();
+            IsMiniGamePaused = _configOpenedFromMiniGame;
+            if (_configOpenedFromMiniGame && EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+
+            _resumeMiniGameBgmAfterConfig = _configOpenedFromMiniGame &&
+                                            _miniGameBgmSource != null &&
+                                            _miniGameBgmSource.isPlaying;
+            if (_resumeMiniGameBgmAfterConfig)
+            {
+                _miniGameBgmSource.Pause();
+            }
 
             var overlay = WordSentenceClickUi.AddPanel("Title Config Overlay", _root, new Color(0.22f, 0.08f, 0.12f, 0.24f));
             overlay.raycastTarget = true;
+            var overlayCanvas = overlay.gameObject.AddComponent<Canvas>();
+            overlayCanvas.overrideSorting = true;
+            overlayCanvas.sortingOrder = 8000;
+            overlay.gameObject.AddComponent<GraphicRaycaster>();
             _configOverlay = overlay.rectTransform;
             WordSentenceClickUi.Stretch(_configOverlay, 0f, 0f, 0f, 0f);
 
             var panel = WordSentenceClickUi.AddRoundedPanel("Title Config Panel", _configOverlay, new Color(1f, 1f, 1f, 0.98f));
             panel.raycastTarget = true;
-            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(820f, 560f), Vector2.zero);
+            var panelHeight = _configOpenedFromMiniGame ? 760f : 560f;
+            WordSentenceClickUi.Center(panel.rectTransform, new Vector2(820f, panelHeight), Vector2.zero);
 
             var outline = panel.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.91f, 0.56f, 0.68f, 0.55f);
@@ -394,58 +384,106 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var title = WordSentenceClickUi.AddText(
                 "Title Config Header",
                 panel.rectTransform,
-                "환경설정",
+                _configOpenedFromMiniGame ? "일시정지" : "환경설정",
                 42,
                 TextAnchor.MiddleCenter,
                 new Color(0.79f, 0.09f, 0.33f, 1f),
                 FontStyle.Bold);
             title.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(title.rectTransform, new Vector2(620f, 64f), new Vector2(0f, 206f));
+            var titleY = _configOpenedFromMiniGame ? 306f : 206f;
+            WordSentenceClickUi.Center(title.rectTransform, new Vector2(620f, 64f), new Vector2(0f, titleY));
 
             var hint = WordSentenceClickUi.AddText(
                 "Title Config Hint",
                 panel.rectTransform,
-                "바를 움직이거나 숫자를 직접 입력해줘",
+                _configOpenedFromMiniGame
+                    ? "ESC를 다시 누르면 미니게임을 계속합니다"
+                    : "바를 움직이거나 숫자를 직접 입력해줘",
                 21,
                 TextAnchor.MiddleCenter,
                 new Color(0.56f, 0.5f, 0.54f, 1f));
             WordSentenceClickUi.UseLightFont(hint);
             hint.resizeTextForBestFit = false;
-            WordSentenceClickUi.Center(hint.rectTransform, new Vector2(620f, 40f), new Vector2(0f, 160f));
+            WordSentenceClickUi.Center(hint.rectTransform, new Vector2(620f, 40f), new Vector2(0f, titleY - 46f));
+
+            var volumeOffset = _configOpenedFromMiniGame ? 100f : 0f;
 
             AddVolumeControl(
                 panel.rectTransform,
                 "영상 소리",
-                new Vector2(0f, 78f),
+                new Vector2(0f, 78f + volumeOffset),
                 () => WordSentenceClickAudioSettings.VideoVolume,
                 WordSentenceClickAudioSettings.SetVideoVolume);
             AddVolumeControl(
                 panel.rectTransform,
                 "배경음악 소리",
-                new Vector2(0f, -18f),
+                new Vector2(0f, -18f + volumeOffset),
                 () => WordSentenceClickAudioSettings.BgmVolume,
                 WordSentenceClickAudioSettings.SetBgmVolume);
             AddVolumeControl(
                 panel.rectTransform,
                 "효과음 소리",
-                new Vector2(0f, -114f),
+                new Vector2(0f, -114f + volumeOffset),
                 () => WordSentenceClickAudioSettings.SfxVolume,
                 WordSentenceClickAudioSettings.SetSfxVolume);
 
-            var closeButton = CreateTitleMenuButton(
-                panel.rectTransform,
-                "Title Config Close",
-                "닫기",
-                new Vector2(0f, -216f),
-                new Color(1f, 0.42f, 0.54f, 1f),
-                true);
-            SetRaycastTargets(closeButton, false);
+            if (_configOpenedFromMiniGame)
+            {
+                var actionY = -126f;
+                if (_routeGame != null)
+                {
+                    _configFlowchartButton = AddConfigActionButton(
+                        panel.rectTransform,
+                        "Mini Game Config Flowchart",
+                        "플로우차트",
+                        new Vector2(0f, actionY),
+                        new Color(1f, 0.98f, 0.94f, 0.96f));
+                    actionY -= 74f;
+                }
 
-            var closeHitbox = WordSentenceClickUi.AddPanel("Title Config Close Hitbox", panel.rectTransform, new Color(1f, 1f, 1f, 0.001f));
-            closeHitbox.raycastTarget = true;
-            WordSentenceClickUi.Center(closeHitbox.rectTransform, new Vector2(560f, 96f), new Vector2(0f, -216f));
-            closeHitbox.rectTransform.SetAsLastSibling();
-            _configCloseButton = closeHitbox.rectTransform;
+                _configTitleButton = AddConfigActionButton(
+                    panel.rectTransform,
+                    "Mini Game Config Title",
+                    "타이틀로",
+                    new Vector2(0f, actionY),
+                    new Color(1f, 0.98f, 0.94f, 0.96f));
+                actionY -= 74f;
+                _configCloseButton = AddConfigActionButton(
+                    panel.rectTransform,
+                    "Mini Game Config Continue",
+                    "계속하기",
+                    new Vector2(0f, actionY),
+                    new Color(1f, 0.42f, 0.54f, 1f),
+                    true);
+            }
+            else
+            {
+                _configCloseButton = AddConfigActionButton(
+                    panel.rectTransform,
+                    "Title Config Close",
+                    "닫기",
+                    new Vector2(0f, -216f),
+                    new Color(1f, 0.42f, 0.54f, 1f),
+                    true);
+            }
+        }
+
+        private RectTransform AddConfigActionButton(
+            RectTransform parent,
+            string name,
+            string label,
+            Vector2 offset,
+            Color color,
+            bool primary = false)
+        {
+            var button = CreateTitleMenuButton(parent, name, label, offset, color, primary);
+            SetRaycastTargets(button, false);
+
+            var hitbox = WordSentenceClickUi.AddPanel(name + " Hitbox", parent, new Color(1f, 1f, 1f, 0.001f));
+            hitbox.raycastTarget = true;
+            WordSentenceClickUi.Center(hitbox.rectTransform, new Vector2(560f, 68f), offset);
+            hitbox.rectTransform.SetAsLastSibling();
+            return hitbox.rectTransform;
         }
 
         private void AddVolumeControl(
@@ -560,7 +598,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             SetPercent(getter() * 100f);
         }
 
-        private void HideConfigMenu()
+        private void HideConfigMenu(bool resumeMiniGameBgm = true)
         {
             if (_configOverlay == null)
             {
@@ -570,7 +608,45 @@ namespace MyFirst3D.WordSentenceClickPrototype
             Destroy(_configOverlay.gameObject);
             _configOverlay = null;
             _configCloseButton = null;
+            _configTitleButton = null;
+            _configFlowchartButton = null;
+            _configOpenedFromMiniGame = false;
+            IsMiniGamePaused = false;
+            if (resumeMiniGameBgm &&
+                _resumeMiniGameBgmAfterConfig &&
+                HasActiveMiniGame() &&
+                _miniGameBgmSource != null)
+            {
+                _miniGameBgmSource.UnPause();
+            }
+
+            _resumeMiniGameBgmAfterConfig = false;
             _titleInputBlockedUntil = Time.unscaledTime + 0.2f;
+        }
+
+        private bool HasActiveMiniGame()
+        {
+            return _wordGame != null ||
+                   _thoughtGame != null ||
+                   _loveShoutGame != null ||
+                   _momoTalkGame != null ||
+                   _cardPresentationGame != null;
+        }
+
+        private void ReturnToFlowchartFromMiniGame()
+        {
+            if (_routeGame == null)
+            {
+                return;
+            }
+
+            HideConfigMenu(false);
+            CancelMiniGameTransition();
+            StopMiniGameBgm();
+            CloseActiveMiniGame();
+            _routeSuspendedByMiniGame = false;
+            _routeGame.SetInputSuspended(false);
+            _routeGame.OpenFlowchart();
         }
 
         private void ApplyAudioSettings()
@@ -601,116 +677,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
 #else
             Application.Quit();
 #endif
-        }
-
-        private void StartWordGame()
-        {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _cardPresentationGame != null || _routeGame != null)
-            {
-                return;
-            }
-
-            _startPanel.SetActive(false);
-
-            var gameRoot = new GameObject("Word Sentence Click Game", typeof(RectTransform));
-            var rect = gameRoot.GetComponent<RectTransform>();
-            rect.SetParent(_root, false);
-            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
-
-            _wordGame = gameRoot.AddComponent<WordSentenceClickGame>();
-            _wordGame.Configure(_wordConfig.GetRound(0));
-            _wordGame.Completed += HandleGameCompleted;
-            _wordGame.Begin();
-        }
-
-        private void StartThoughtGame()
-        {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _cardPresentationGame != null || _routeGame != null)
-            {
-                return;
-            }
-
-            _startPanel.SetActive(false);
-
-            var gameRoot = new GameObject("Thought Typing Game", typeof(RectTransform));
-            var rect = gameRoot.GetComponent<RectTransform>();
-            rect.SetParent(_root, false);
-            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
-
-            _thoughtGame = gameRoot.AddComponent<ThoughtTypingGame>();
-            _thoughtGame.Configure(_thoughtConfig.GetRound(0));
-            _thoughtGame.Completed += HandleGameCompleted;
-            _thoughtGame.Begin();
-        }
-
-        private void StartLoveShoutGame()
-        {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _cardPresentationGame != null || _routeGame != null)
-            {
-                return;
-            }
-
-            _startPanel.SetActive(false);
-
-            var gameRoot = new GameObject("Love Shout Game", typeof(RectTransform));
-            var rect = gameRoot.GetComponent<RectTransform>();
-            rect.SetParent(_root, false);
-            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
-
-            _loveShoutGame = gameRoot.AddComponent<LoveShoutGame>();
-            _loveShoutGame.Completed += HandleGameCompleted;
-            _loveShoutGame.Begin();
-        }
-
-        private void StartMomoTalkGame(bool useScenarioMemory = false)
-        {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _cardPresentationGame != null || _routeGame != null)
-            {
-                return;
-            }
-
-            _startPanel.SetActive(false);
-
-            var gameRoot = new GameObject("Momo Talk Chat Game", typeof(RectTransform));
-            var rect = gameRoot.GetComponent<RectTransform>();
-            rect.SetParent(_root, false);
-            WordSentenceClickUi.Stretch(rect, 0f, 0f, 0f, 0f);
-
-            _momoTalkGame = gameRoot.AddComponent<MomoTalkChatGame>();
-            if (useScenarioMemory)
-            {
-                var memory = Resources.Load<TextAsset>(GaeunScenarioMemoryResourcePath);
-                _momoTalkGame.ConfigureRouteChapter4GaeunFirstText(memory != null ? memory.text : string.Empty);
-            }
-            else
-            {
-                _momoTalkGame.ConfigureChapter2ScriptedPhone();
-            }
-
-            _momoTalkGame.Completed += HandleGameCompleted;
-            _momoTalkGame.Begin();
-        }
-
-        private void StartFavoriteGameQuestionGame()
-        {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _cardPresentationGame != null || _routeGame != null)
-            {
-                return;
-            }
-
-            _startPanel.SetActive(false);
-            StartFavoriteGameQuestionGameCore();
-        }
-
-        private void StartPresentationGame()
-        {
-            if (_wordGame != null || _thoughtGame != null || _loveShoutGame != null || _momoTalkGame != null || _cardPresentationGame != null || _routeGame != null)
-            {
-                return;
-            }
-
-            _startPanel.SetActive(false);
-            StartPresentationGameCore();
         }
 
         private void StartVisualNovelRoute(string sceneId, bool showFlowchart)
@@ -774,8 +740,10 @@ namespace MyFirst3D.WordSentenceClickPrototype
             switch ((miniGameKind ?? string.Empty).Trim().ToLowerInvariant())
             {
                 case "chapter4contact":
+                case "chapter2selfie":
                 case "gaeunfirst":
                 case "minyongscript":
+                case "selfiereport":
                     return true;
                 default:
                     return false;
@@ -973,6 +941,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void HandleGameCompleted(string resultKey)
         {
+            HideConfigMenu(false);
             StopMiniGameBgm();
 
             if (_routeSuspendedByMiniGame && _routeGame != null)
@@ -1143,7 +1112,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void CloseGame(string resultKey)
         {
-            HideConfigMenu();
+            HideConfigMenu(false);
             CancelMiniGameTransition();
             StopMiniGameBgm();
             _routeSuspendedByMiniGame = false;
@@ -1200,34 +1169,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void OnDestroy()
         {
+            IsMiniGamePaused = false;
             WordSentenceClickAudioSettings.Changed -= ApplyAudioSettings;
-        }
-
-        private bool WasNumberPressed(int number)
-        {
-            if (Keyboard.current == null)
-            {
-                return false;
-            }
-
-            return number switch
-            {
-                1 => Keyboard.current.digit1Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad1Key.wasPressedThisFrame,
-                2 => Keyboard.current.digit2Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad2Key.wasPressedThisFrame,
-                3 => Keyboard.current.digit3Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad3Key.wasPressedThisFrame,
-                4 => Keyboard.current.digit4Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad4Key.wasPressedThisFrame,
-                5 => Keyboard.current.digit5Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad5Key.wasPressedThisFrame,
-                6 => Keyboard.current.digit6Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad6Key.wasPressedThisFrame,
-                7 => Keyboard.current.digit7Key.wasPressedThisFrame ||
-                     Keyboard.current.numpad7Key.wasPressedThisFrame,
-                _ => false
-            };
         }
 
         private static bool WasConfirmPressed()
