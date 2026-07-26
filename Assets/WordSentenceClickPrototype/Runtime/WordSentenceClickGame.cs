@@ -35,7 +35,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Text _hintText;
         private Text _progressText;
         private Text _feedbackText;
-        private Text _resultText;
+        private Image _resultImage;
         private Image _timerFill;
         private Image _playAreaBorder;
         private GameObject _resultPanel;
@@ -232,34 +232,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             PresentationUi.StretchHorizontalFromBottom(_feedbackText.rectTransform, 42f, 42f, 24f, 46f);
             _feedbackText.resizeTextForBestFit = false;
 
-            var resultDimmer = PresentationUi.AddPanel(
-                "Result Overlay",
-                board.transform,
-                new Color(0.22f, 0.10f, 0.16f, 0.18f));
-            PresentationUi.Stretch(resultDimmer.rectTransform, 0f, 0f, 0f, 0f);
-            resultDimmer.raycastTarget = true;
-            _resultPanel = resultDimmer.gameObject;
-
-            var resultImage = PresentationUi.AddPanel(
-                "Result Card",
-                resultDimmer.transform,
-                PresentationUi.Card,
-                true,
-                true);
-            PresentationUi.Center(resultImage.rectTransform, new Vector2(760f, 270f), Vector2.zero);
-            var resultBorder = PresentationUi.AddRoundedBorder("Result Border", resultImage.transform, PresentationUi.Border);
-            PresentationUi.Stretch(resultBorder.rectTransform, 0f, 0f, 0f, 0f);
+            _resultPanel = MiniGamePhraseUi.AddResultOverlay(board.transform, out _resultImage);
             _resultPanel.SetActive(false);
-
-            _resultText = PresentationUi.AddText(
-                "Result Text",
-                resultImage.transform,
-                string.Empty,
-                30,
-                TextAnchor.MiddleCenter,
-                PresentationUi.Ink,
-                FontStyle.Bold);
-            PresentationUi.Stretch(_resultText.rectTransform, 42f, 42f, 34f, 34f);
         }
 
         private void CreateSentenceBoard(RectTransform header)
@@ -740,10 +714,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _resultPanel.SetActive(true);
-            _resultText.color = success ? PresentationUi.Success : PresentationUi.Failure;
-            _resultText.text = success
-                ? $"성공\n{detail}"
-                : $"실패\n{detail}";
+            MiniGamePhraseUi.SetResult(_resultImage, success);
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));

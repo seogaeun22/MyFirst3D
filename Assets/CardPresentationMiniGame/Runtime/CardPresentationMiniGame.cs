@@ -3,6 +3,7 @@ using System.Text;
 using MyFirst3D.InteractiveNovel;
 using UnityEngine;
 using UnityEngine.UI;
+using PhraseUi = MyFirst3D.WordSentenceClickPrototype.MiniGamePhraseUi;
 
 namespace MyFirst3D.CardPresentation
 {
@@ -76,8 +77,7 @@ namespace MyFirst3D.CardPresentation
         private CanvasGroup _instructionContentGroup;
         private RectTransform _instructionCard;
         private GameObject _resultOverlay;
-        private Text _resultTitle;
-        private Text _resultMessage;
+        private Image _resultImage;
         private float _remainingTime;
         private bool _running;
         private Coroutine _introRoutine;
@@ -403,35 +403,7 @@ namespace MyFirst3D.CardPresentation
 
         private void BuildResultOverlay(Transform parent)
         {
-            var dimmer = CardPresentationMiniGameUi.AddPanel(
-                "Result Overlay",
-                parent,
-                new Color(0.22f, 0.10f, 0.16f, 0.30f));
-            CardPresentationMiniGameUi.Stretch(dimmer.rectTransform, 0f, 0f, 0f, 0f);
-            dimmer.raycastTarget = true;
-            _resultOverlay = dimmer.gameObject;
-
-            var panel = CardPresentationMiniGameUi.AddPanel("Result Card", dimmer.transform, CardPresentationMiniGameUi.Card, true, true);
-            CardPresentationMiniGameUi.Center(panel.rectTransform, new Vector2(610f, 250f), Vector2.zero);
-
-            _resultTitle = CardPresentationMiniGameUi.AddText(
-                "Result Title",
-                panel.transform,
-                string.Empty,
-                38,
-                TextAnchor.MiddleCenter,
-                CardPresentationMiniGameUi.Success,
-                FontStyle.Bold);
-            CardPresentationMiniGameUi.StretchHorizontalFromTop(_resultTitle.rectTransform, 34f, 34f, 42f, 76f);
-
-            _resultMessage = CardPresentationMiniGameUi.AddText(
-                "Result Message",
-                panel.transform,
-                string.Empty,
-                21,
-                TextAnchor.MiddleCenter,
-                CardPresentationMiniGameUi.Muted);
-            CardPresentationMiniGameUi.Stretch(_resultMessage.rectTransform, 42f, 42f, 118f, 38f);
+            _resultOverlay = PhraseUi.AddResultOverlay(parent, out _resultImage);
         }
 
         private void BuildInstructionOverlay(Transform parent)
@@ -876,11 +848,7 @@ namespace MyFirst3D.CardPresentation
             }
 
             _resultOverlay.SetActive(true);
-            _resultTitle.text = success ? "발표 구성 완료!" : "시간 종료";
-            _resultTitle.color = success ? CardPresentationMiniGameUi.Success : CardPresentationMiniGameUi.Failure;
-            _resultMessage.text = success
-                ? "플레이어와 에코가 함께 싸우는 탑뷰 디펜스 게임이 완성되었습니다."
-                : "30초 안에 완벽한 조합을 완성하지 못했습니다.";
+            PhraseUi.SetResult(_resultImage, success);
 
             _resultRoutine = StartCoroutine(CompleteAfterDelay(success ? successResultKey : failureResultKey));
         }

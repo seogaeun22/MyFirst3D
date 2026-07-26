@@ -33,7 +33,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Text _inputText;
         private Text _feedbackText;
         private Text _warningText;
-        private Text _resultText;
+        private Image _resultImage;
         private Text _clickMarkerText;
         private Image _inputImage;
         private Image _timerFill;
@@ -405,27 +405,8 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _warningText.resizeTextForBestFit = false;
             AddUniformBorder("Warning Card Border", warningCard.transform).SetAsLastSibling();
 
-            var resultImage = SharedMiniGameUi.AddPanel(
-                "Result Panel",
-                board.transform,
-                SharedMiniGameUi.Card,
-                true,
-                true);
-            _resultPanel = resultImage.gameObject;
-            SharedMiniGameUi.Center(resultImage.rectTransform, new Vector2(660f, 240f), Vector2.zero);
+            _resultPanel = MiniGamePhraseUi.AddResultOverlay(board.transform, out _resultImage);
             _resultPanel.SetActive(false);
-
-            _resultText = SharedMiniGameUi.AddText(
-                "Result Text",
-                resultImage.transform,
-                string.Empty,
-                34,
-                TextAnchor.MiddleCenter,
-                SharedMiniGameUi.Ink,
-                FontStyle.Bold);
-            SharedMiniGameUi.Stretch(_resultText.rectTransform, 34f, 34f, 34f, 34f);
-            _resultText.resizeTextForBestFit = false;
-            AddUniformBorder("Result Panel Border", resultImage.transform).SetAsLastSibling();
 
             boardBorder.SetAsLastSibling();
         }
@@ -1153,10 +1134,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _resultPanel.SetActive(true);
-            _resultText.text = success
-                ? $"성공\n{detail}"
-                : $"실패\n{detail}";
-            _resultText.color = success ? SharedMiniGameUi.Success : SharedMiniGameUi.Failure;
+            MiniGamePhraseUi.SetResult(_resultImage, success);
 
             var resultKey = success ? _round.successResultKey : _round.failureResultKey;
             _completionRoutine = StartCoroutine(CompleteAfterDelay(resultKey));
