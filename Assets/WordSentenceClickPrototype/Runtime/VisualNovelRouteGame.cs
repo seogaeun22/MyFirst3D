@@ -910,8 +910,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
             if (key.StartsWith(lovePrefix, StringComparison.Ordinal))
             {
                 var valueText = key.Substring(lovePrefix.Length);
-                return float.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) &&
-                       value >= 100f;
+                return float.TryParse(
+                    valueText,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out _);
             }
 
             return !key.Contains("failure") &&
