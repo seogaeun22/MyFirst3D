@@ -90,6 +90,7 @@ namespace MyFirst3D.CardPresentation
         private Text _resultMessage;
         private GameObject _mistakeVideoPlayerObject;
         private VideoPlayer _mistakeVideoPlayer;
+        private AudioSource _mistakeVideoAudioSource;
         private RenderTexture _mistakeVideoTexture;
         private float _remainingTime;
         private bool _running;
@@ -109,6 +110,8 @@ namespace MyFirst3D.CardPresentation
             }
 
             _soundEffects = new CardPresentationSoundEffects(audioSource, soundEffectsEnabled, soundEffectsVolume);
+            _mistakeVideoAudioSource = gameObject.AddComponent<AudioSource>();
+            ConfigureMistakeVideoAudio(_mistakeVideoAudioSource);
         }
 
         public void SetBeginOnStart(bool value)
@@ -522,8 +525,23 @@ namespace MyFirst3D.CardPresentation
             _mistakeVideoPlayer.url = GetMistakeVideoUrl();
             _mistakeVideoPlayer.renderMode = VideoRenderMode.RenderTexture;
             _mistakeVideoPlayer.targetTexture = _mistakeVideoTexture;
-            _mistakeVideoPlayer.audioOutputMode = VideoAudioOutputMode.None;
+            _mistakeVideoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            _mistakeVideoPlayer.controlledAudioTrackCount = 1;
+            _mistakeVideoPlayer.EnableAudioTrack(0, true);
+            _mistakeVideoPlayer.SetTargetAudioSource(0, _mistakeVideoAudioSource);
             _mistakeVideoPlayer.loopPointReached += HandleMistakeVideoEnded;
+        }
+
+        private static void ConfigureMistakeVideoAudio(AudioSource source)
+        {
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 0f;
+            source.dopplerLevel = 0f;
+            source.bypassEffects = true;
+            source.bypassListenerEffects = true;
+            source.bypassReverbZones = true;
+            WordSentenceClickAudioSettings.RegisterSfxSource(source);
         }
 
         private static string GetMistakeVideoUrl()
@@ -877,7 +895,6 @@ namespace MyFirst3D.CardPresentation
 
             _feedbackText.text = "맥락이 자연스럽지 않습니다. 각 카드를 다시 살펴보세요.";
             _feedbackText.color = CardPresentationMiniGameUi.Failure;
-            _soundEffects?.PlayMismatch();
             StartCoroutine(BumpSubmitButton());
             _mistakeVideoRoutine = StartCoroutine(PlayMistakeVideoSequence(wrongColumns));
         }
