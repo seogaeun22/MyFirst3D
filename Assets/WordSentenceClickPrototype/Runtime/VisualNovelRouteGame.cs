@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -18,6 +19,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         public const string StartSceneId = "game_start";
 
         private const string ScenarioResourcePath = "WordSentenceClickPrototype/VisualNovelRouteScenario";
+        private const string VideoAudioMixerResourcePath = "WordSentenceClickPrototype/RouteVideoAudioMixer";
         private const string UnlocksPlayerPrefsKey = "MyFirst3D.VisualNovelRoute.Unlocks.v2";
         private const float ChoiceStartY = 116f;
         private const float ChoiceGap = 84f;
@@ -61,6 +63,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private CanvasGroup _routeCanvasGroup;
         private bool _inputSuspended;
         private VideoPlayer _sceneVideoPlayer;
+        private AudioSource _sceneVideoAudioSource;
         private RenderTexture _sceneVideoTexture;
         private Text _sceneVideoStatusText;
         private AspectRatioFitter _sceneVideoAspectFitter;
@@ -334,12 +337,24 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var playerObject = new GameObject("Route Scene Video Player", typeof(VideoPlayer));
             playerObject.transform.SetParent(_root, false);
             _sceneVideoPlayer = playerObject.GetComponent<VideoPlayer>();
+            _sceneVideoAudioSource = playerObject.AddComponent<AudioSource>();
+
+            var videoAudioMixer = Resources.Load<AudioMixer>(VideoAudioMixerResourcePath);
+            Debug.Assert(videoAudioMixer != null, $"{name}: 영상용 AudioMixer를 찾을 수 없습니다.");
+            var videoAudioGroups = videoAudioMixer.FindMatchingGroups("Master");
+            Debug.Assert(videoAudioGroups.Length > 0, $"{name}: 영상용 AudioMixer의 Master 그룹을 찾을 수 없습니다.");
+            _sceneVideoAudioSource.outputAudioMixerGroup = videoAudioGroups[0];
+            _sceneVideoAudioSource.playOnAwake = false;
+
             _sceneVideoPlayer.playOnAwake = false;
             _sceneVideoPlayer.source = VideoSource.Url;
             _sceneVideoPlayer.url = videoUrl;
             _sceneVideoPlayer.renderMode = VideoRenderMode.RenderTexture;
             _sceneVideoPlayer.targetTexture = _sceneVideoTexture;
-            _sceneVideoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+            _sceneVideoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            _sceneVideoPlayer.controlledAudioTrackCount = 1;
+            _sceneVideoPlayer.EnableAudioTrack(0, true);
+            _sceneVideoPlayer.SetTargetAudioSource(0, _sceneVideoAudioSource);
             _sceneVideoPlayer.isLooping = false;
             _sceneVideoPlayer.prepareCompleted += HandleSceneVideoPrepared;
             _sceneVideoPlayer.loopPointReached += HandleSceneVideoEnded;
@@ -1913,19 +1928,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void ApplySceneVideoVolume()
         {
-            if (_sceneVideoPlayer == null)
-            {
-                return;
-            }
-
-            if (!_sceneVideoPlayer.isPrepared || _sceneVideoPlayer.audioTrackCount == 0)
+            if (_sceneVideoAudioSource == null)
             {
                 return;
             }
 
             var volume = WordSentenceClickAudioSettings.VideoVolume;
-            _sceneVideoPlayer.SetDirectAudioMute(0, volume <= 0.001f);
-            _sceneVideoPlayer.SetDirectAudioVolume(0, volume);
+            _sceneVideoAudioSource.mute = volume <= 0.001f;
+            _sceneVideoAudioSource.volume = volume;
         }
 
         private void ReleaseSceneVideo()
@@ -1956,6 +1966,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             _sceneVideoPlayer = null;
+            _sceneVideoAudioSource = null;
             _sceneVideoTexture = null;
             _sceneVideoStatusText = null;
             _sceneVideoAspectFitter = null;
@@ -1987,6 +1998,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             _sceneVideoPlayer.errorReceived -= HandleSceneVideoError;
             Destroy(_sceneVideoPlayer.gameObject);
             _sceneVideoPlayer = null;
+            _sceneVideoAudioSource = null;
             _skippingSceneVideo = false;
         }
 
