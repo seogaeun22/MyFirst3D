@@ -1122,29 +1122,63 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ShowScriptChoices(
                 new ScriptChoice("민용씨, 혹시 깨어 계세요?", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
                     "민용씨, 혹시 깨어 계세요?",
-                    "어, 깨어있어요. 무슨 일이에요?"))),
+                    "어, 깨어 있어요. 무슨 일이세요?",
+                    true,
+                    false))),
                 new ScriptChoice("민용씨 뭐 하세요?", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
                     "민용씨 뭐 하세요?",
-                    "저 샤워하고 나서 머리 말리고 있어요~"))),
-                new ScriptChoice("오늘 커피 고마웠어요.", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
-                    "오늘 커피 고마웠어요.",
-                    "별거 아니에요~ 현빈씨도 오늘 고생 많았어요."))));
+                    "저 샤워하고 나서 머리 말리고 있어요~",
+                    false,
+                    false))),
+                new ScriptChoice("오늘 커피 감사했어요.", () => StartCoroutine(Chapter4MinyongFirstMessagePath(
+                    "오늘 커피 감사했어요.",
+                    "별거 아니에요~ 현빈씨도 오늘 고생 많았어요.",
+                    false,
+                    true))));
         }
 
-        private IEnumerator Chapter4MinyongFirstMessagePath(string playerMessage, string contactMessage)
+        private IEnumerator Chapter4MinyongFirstMessagePath(
+            string playerMessage,
+            string contactMessage,
+            bool useShampooRequestPath,
+            bool useCoffeeShampooRequestPath)
         {
             ClearScriptChoices();
             AddScriptMessage(true, playerMessage);
             yield return AddContactMessageAfterDelay(contactMessage, 1f);
-            ShowScriptChoices(new ScriptChoice("씻으러 간다고 답한다", () => StartCoroutine(Chapter4MinyongWashChoicePath())));
+            ShowScriptChoices(new ScriptChoice(
+                useShampooRequestPath || useCoffeeShampooRequestPath
+                    ? "샴푸를 빌릴 수 있는지 묻는다"
+                    : "씻으러 간다고 답한다",
+                () => StartCoroutine(useShampooRequestPath
+                    ? Chapter4MinyongShampooRequestPath()
+                    : useCoffeeShampooRequestPath
+                        ? Chapter4MinyongCoffeeShampooRequestPath()
+                        : Chapter4MinyongWashChoicePath())));
+        }
+
+        private IEnumerator Chapter4MinyongShampooRequestPath()
+        {
+            ClearScriptChoices();
+            AddScriptMessage(true, "씻으려는데 샴푸가 없어서 빌릴 수 있을까 해서요.");
+            yield return AddContactMessageAfterDelay("아 그래요?? 제 샴푸 빌려드릴까요? 향 좋아요 ㅎㅎ", 1f);
+            ShowScriptChoices(new ScriptChoice("오늘 커피에 감사한다", () => StartCoroutine(Chapter4MinyongCoffeeThanksPath())));
         }
 
         private IEnumerator Chapter4MinyongWashChoicePath()
         {
             ClearScriptChoices();
-            AddScriptMessage(true, "저도 이제 씻으려고요. 오늘 커피도 사주시고 고마웠어요.");
+            AddScriptMessage(true, "저는 이제 씻으려고요. 오늘 커피도 사주시고 고마웠어요.");
             yield return AddContactMessageAfterDelay("아 그래요?? 제 샴푸 빌려드릴까요? 향 좋아요 ㅎㅎ", 1f);
             ShowScriptChoices(new ScriptChoice("샴푸를 부탁한다", () => StartCoroutine(Chapter4MinyongShampooChoicePath())));
+        }
+
+        private IEnumerator Chapter4MinyongCoffeeShampooRequestPath()
+        {
+            ClearScriptChoices();
+            AddScriptMessage(true, "혹시 민용씨, 제가 샴푸를 안 가져왔는데 샴푸 좀 빌릴 수 있을까요?");
+            yield return AddContactMessageAfterDelay("아 그래요?? 제 샴푸 빌려드릴게요~ 향 좋아요 ㅎㅎ", 1f);
+            ShowScriptChoices(new ScriptChoice("감사 인사를 전한다", () => StartCoroutine(Chapter4MinyongCoffeeShampooThanksPath())));
         }
 
         private IEnumerator Chapter4MinyongShampooChoicePath()
@@ -1152,6 +1186,22 @@ namespace MyFirst3D.WordSentenceClickPrototype
             ClearScriptChoices();
             AddScriptMessage(true, "어, 마침 안 가져왔는데 잘됐네요. 고마워요.");
             yield return AddContactMessageAfterDelay("제가 가져다드릴게요.", 1f);
+            ShowManualCompleteChoice("chat_minyong_success");
+        }
+
+        private IEnumerator Chapter4MinyongCoffeeThanksPath()
+        {
+            ClearScriptChoices();
+            AddScriptMessage(true, "감사합니다. 그리고 오늘 커피도 감사했어요.");
+            yield return AddContactMessageAfterDelay("뭘요ㅎㅎ 샴푸 제가 가져다드릴게요.", 1f);
+            ShowManualCompleteChoice("chat_minyong_success");
+        }
+
+        private IEnumerator Chapter4MinyongCoffeeShampooThanksPath()
+        {
+            ClearScriptChoices();
+            AddScriptMessage(true, "감사합니다. 민용씨");
+            yield return AddContactMessageAfterDelay("뭘요ㅎㅎ 샴푸 제가 가져다드릴게요.", 1f);
             ShowManualCompleteChoice("chat_minyong_success");
         }
 
