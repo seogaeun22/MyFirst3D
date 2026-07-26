@@ -42,6 +42,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private Text _currentDbText;
         private Text _maxDbText;
         private Text _resultText;
+        private Image _resultImage;
         private GameObject _resultPanel;
         private AudioClip _microphoneClip;
         private Coroutine _completionRoutine;
@@ -371,35 +372,23 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 Vector2.zero);
             hint.resizeTextForBestFit = false;
 
-            var resultImage = SharedMiniGameUi.AddPanel(
-                "Result Panel",
-                board.transform,
-                SharedMiniGameUi.Card,
-                true);
-            _resultPanel = resultImage.gameObject;
-            SharedMiniGameUi.Anchor(
-                resultImage.rectTransform,
-                new Vector2(0.25f, 0.28f),
-                new Vector2(0.75f, 0.66f),
-                Vector2.zero,
-                Vector2.zero);
-
-            var resultBorder = SharedMiniGameUi.AddRoundedBorder(
-                "Result Border",
-                resultImage.transform,
-                SharedMiniGameUi.Border);
-            SharedMiniGameUi.Stretch(resultBorder.rectTransform, 0f, 0f, 0f, 0f);
+            _resultPanel = MiniGamePhraseUi.AddResultOverlay(board.transform, out _resultImage);
             _resultPanel.SetActive(false);
 
             _resultText = SharedMiniGameUi.AddText(
-                "Result Text",
-                resultImage.transform,
+                "Result Progress Text",
+                _resultPanel.transform,
                 string.Empty,
                 32,
                 TextAnchor.MiddleCenter,
-                SharedMiniGameUi.Ink,
+                Color.white,
                 FontStyle.Bold);
-            SharedMiniGameUi.Stretch(_resultText.rectTransform, 34f, 34f, 28f, 28f);
+            SharedMiniGameUi.Anchor(
+                _resultText.rectTransform,
+                new Vector2(0.18f, 0.18f),
+                new Vector2(0.82f, 0.82f),
+                Vector2.zero,
+                Vector2.zero);
         }
 
         private void SampleMicrophone()
@@ -599,41 +588,25 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _soundEffects?.PlayMistake();
                 _statusText.text = "단어가 달라.";
-                _resultText.text =
-                    "들은 말: " + transcript + "\n" +
-                    "목표 단어: " + GetTargetPhrase() + "\n" +
-                    "LLM 유사도 " + Mathf.RoundToInt(llmSimilarity * 100f) + "%\n\n" +
-                    "더 정확히 \"" + GetTargetPhrase() + "\"라고 외쳐줘.";
+                ShowFinalResult(false);
                 _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_word_mismatch"));
                 yield break;
             }
 
             var targetSegment = FindBestTargetSegment(transcription, GetTargetPhrase(), recording);
             var targetDb = CalculatePeakGameDb(recording, targetSegment.StartSeconds, targetSegment.EndSeconds);
-            var targetRank = GetShoutRank(targetDb);
             if (targetDb < RequiredGameDb)
             {
                 _soundEffects?.PlayMistake();
                 _statusText.text = "소리가 작아.";
-                _resultText.text =
-                    "들은 말: " + transcript + "\n" +
-                    "LLM 유사도 " + Mathf.RoundToInt(llmSimilarity * 100f) + "%\n\n" +
-                    "인식 구간: " + targetSegment.Text + "\n" +
-                    "구간 최고 데시벨\n" +
-                    targetDb.ToString("0.0") + " dB\n\n" +
-                    "\"" + GetTargetPhrase() + "\" 부분을 더 크게 외쳐줘.";
+                ShowFinalResult(false);
                 _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_loudness_failed"));
                 yield break;
             }
 
             _soundEffects?.PlaySuccess();
             _statusText.text = "성공!";
-            _resultText.text =
-                targetRank + "\n\n" +
-                "들은 말: " + transcript + "\n" +
-                "LLM 유사도 " + Mathf.RoundToInt(llmSimilarity * 100f) + "%\n\n" +
-                "인식 구간 최고 데시벨\n" +
-                targetDb.ToString("0.0") + " dB";
+            ShowFinalResult(true);
             _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_" + Mathf.RoundToInt(targetDb)));
         }
 
@@ -641,11 +614,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _soundEffects?.PlayMistake();
             _statusText.text = "음성 인식 실패";
-            _resultPanel.SetActive(true);
-            _resultText.text =
-                "음성 인식 실패\n\n" +
-                message + "\n\n" +
-                "다시 \"" + GetTargetPhrase() + "\"를 크게 외쳐줘.";
+            ShowFinalResult(false);
             _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_stt_failed"));
         }
 
@@ -657,9 +626,19 @@ namespace MyFirst3D.WordSentenceClickPrototype
             StopMicrophone();
 
             _statusText.text = message;
-            _resultPanel.SetActive(true);
-            _resultText.text = message + "\n\nWindows \uae30\ubcf8 \ub9c8\uc774\ud06c\ub97c \ud655\uc778\ud574\uc918.";
+            ShowFinalResult(false);
             _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_no_mic"));
+        }
+
+        private void ShowFinalResult(bool success)
+        {
+            _resultPanel.SetActive(true);
+            if (_resultText != null)
+            {
+                _resultText.gameObject.SetActive(false);
+            }
+
+            MiniGamePhraseUi.SetResult(_resultImage, success);
         }
 
         private IEnumerator CompleteAfterDelay(string resultKey)

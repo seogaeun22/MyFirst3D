@@ -804,22 +804,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             whiteFade.raycastTarget = true;
             WordSentenceClickUi.Stretch(whiteFade.rectTransform, 0f, 0f, 0f, 0f);
 
-            var title = WordSentenceClickUi.AddText(
-                "Mini Game Start Text",
-                transitionRect,
-                "미니게임 스타트!",
-                92,
-                TextAnchor.MiddleCenter,
-                Color.white,
-                FontStyle.Bold);
-            title.resizeTextForBestFit = false;
-            title.horizontalOverflow = HorizontalWrapMode.Overflow;
-            title.verticalOverflow = VerticalWrapMode.Overflow;
-            WordSentenceClickUi.Center(title.rectTransform, new Vector2(1100f, 160f), Vector2.zero);
-
-            var outline = title.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.79f, 0.09f, 0.33f, 1f);
-            outline.effectDistance = new Vector2(6f, -6f);
+            var title = MiniGamePhraseUi.AddStartPhrase(transitionRect);
             var titleGroup = title.gameObject.AddComponent<CanvasGroup>();
 
             const float slideInDuration = 0.5f;
