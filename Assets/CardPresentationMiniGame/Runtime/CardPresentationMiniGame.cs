@@ -1,8 +1,11 @@
+using System;
 using System.Collections;
+using System.IO;
 using System.Text;
 using MyFirst3D.InteractiveNovel;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Video;
 using PhraseUi = MyFirst3D.WordSentenceClickPrototype.MiniGamePhraseUi;
 
 namespace MyFirst3D.CardPresentation
@@ -14,6 +17,10 @@ namespace MyFirst3D.CardPresentation
         private const int CardCount = 5;
         private const int SectionTitleFontSize = 34;
         private const int CardCopyFontSize = 26;
+        private const string MistakeVideoFileName = "\uC5D1_\uC790\uB9C9.mp4";
+        private const float MistakeVideoPrepareTimeout = 2f;
+        private const float MistakeVideoFallbackDuration = 1.1f;
+        private const float MistakeVideoGap = 0.12f;
 
         private static readonly string[][] CardCopy =
         {
@@ -78,10 +85,18 @@ namespace MyFirst3D.CardPresentation
         private RectTransform _instructionCard;
         private GameObject _resultOverlay;
         private Image _resultImage;
+        private Text _resultTitle;
+        private Text _resultMessage;
+        private GameObject _mistakeVideoPlayerObject;
+        private VideoPlayer _mistakeVideoPlayer;
+        private RenderTexture _mistakeVideoTexture;
         private float _remainingTime;
         private bool _running;
+        private bool _mistakeVideoPlaying;
+        private bool _mistakeVideoEnded;
         private Coroutine _introRoutine;
         private Coroutine _resultRoutine;
+        private Coroutine _mistakeVideoRoutine;
         private CardPresentationSoundEffects _soundEffects;
 
         private void Awake()
@@ -155,7 +170,7 @@ namespace MyFirst3D.CardPresentation
 
         private void Update()
         {
-            if (!_running)
+            if (!_running || _mistakeVideoPlaying)
             {
                 return;
             }
@@ -212,6 +227,7 @@ namespace MyFirst3D.CardPresentation
 
             BuildHeader(board.transform);
 
+            BuildMistakeVideoOverlay(_root);
             BuildCards(board.transform);
             BuildFooter(board.transform);
             BuildResultOverlay(board.transform);
@@ -332,7 +348,30 @@ namespace MyFirst3D.CardPresentation
                     Up = up,
                     Down = down
                 };
+                BuildCardMistakeVideoOverlay(_cards[column]);
             }
+        }
+
+        private void BuildCardMistakeVideoOverlay(CardView card)
+        {
+            var overlay = new GameObject("Mistake Video Overlay", typeof(RectTransform), typeof(RawImage));
+            overlay.transform.SetParent(card.Viewport, false);
+            var overlayRect = overlay.GetComponent<RectTransform>();
+            CardPresentationMiniGameUi.Anchor(
+                overlayRect,
+                new Vector2(0.04f, 0.04f),
+                new Vector2(0.96f, 0.68f),
+                Vector2.zero,
+                Vector2.zero);
+
+            var image = overlay.GetComponent<RawImage>();
+            image.texture = _mistakeVideoTexture;
+            image.color = Color.white;
+            image.raycastTarget = true;
+
+            card.MistakeVideoOverlay = overlay;
+            card.MistakeVideoImage = image;
+            overlay.SetActive(false);
         }
 
         private static Button CreateArrowButton(Transform parent, string name, Vector2 pivotDirection)
@@ -461,6 +500,35 @@ namespace MyFirst3D.CardPresentation
                 new Vector2(0.92f, 0.42f),
                 Vector2.zero,
                 Vector2.zero);
+        }
+
+        private void BuildMistakeVideoOverlay(Transform parent)
+        {
+            ReleaseMistakeVideo();
+
+            _mistakeVideoTexture = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32)
+            {
+                name = "CardPresentationMistakeVideoTexture"
+            };
+
+            _mistakeVideoPlayerObject = new GameObject("Mistake Video Player");
+            _mistakeVideoPlayerObject.transform.SetParent(parent, false);
+            _mistakeVideoPlayer = _mistakeVideoPlayerObject.AddComponent<VideoPlayer>();
+            _mistakeVideoPlayer.playOnAwake = false;
+            _mistakeVideoPlayer.waitForFirstFrame = true;
+            _mistakeVideoPlayer.isLooping = false;
+            _mistakeVideoPlayer.source = VideoSource.Url;
+            _mistakeVideoPlayer.url = GetMistakeVideoUrl();
+            _mistakeVideoPlayer.renderMode = VideoRenderMode.RenderTexture;
+            _mistakeVideoPlayer.targetTexture = _mistakeVideoTexture;
+            _mistakeVideoPlayer.audioOutputMode = VideoAudioOutputMode.None;
+            _mistakeVideoPlayer.loopPointReached += HandleMistakeVideoEnded;
+        }
+
+        private static string GetMistakeVideoUrl()
+        {
+            var path = Path.GetFullPath(Path.Combine(Application.dataPath, "video", MistakeVideoFileName));
+            return new Uri(path).AbsoluteUri;
         }
 
         private IEnumerator ShowIntroductionThenStart()
@@ -794,12 +862,13 @@ namespace MyFirst3D.CardPresentation
 
         private void SubmitCombination()
         {
-            if (!_running)
+            if (!_running || _mistakeVideoPlaying)
             {
                 return;
             }
 
-            if (_indices[0] == 0 && _indices[1] == 0 && _indices[2] == 0)
+            var wrongColumns = GetWrongColumns(out var wrongCount);
+            if (wrongCount <= 0)
             {
                 Finish(true);
                 return;
@@ -809,6 +878,121 @@ namespace MyFirst3D.CardPresentation
             _feedbackText.color = CardPresentationMiniGameUi.Failure;
             _soundEffects?.PlayMismatch();
             StartCoroutine(BumpSubmitButton());
+            _mistakeVideoRoutine = StartCoroutine(PlayMistakeVideoSequence(wrongColumns));
+        }
+
+        private bool[] GetWrongColumns(out int wrongCount)
+        {
+            var wrongColumns = new bool[_indices.Length];
+            wrongCount = 0;
+            for (var i = 0; i < _indices.Length; i++)
+            {
+                if (_indices[i] != 0)
+                {
+                    wrongColumns[i] = true;
+                    wrongCount++;
+                }
+            }
+
+            return wrongColumns;
+        }
+
+        private IEnumerator PlayMistakeVideoSequence(bool[] wrongColumns)
+        {
+            _mistakeVideoPlaying = true;
+            SetControlsInteractable(false);
+            SetMistakeVideoOverlays(wrongColumns, true);
+
+            yield return PlayMistakeVideoOnce();
+            HideMistakeVideoOverlays();
+
+            _mistakeVideoPlaying = false;
+            _mistakeVideoRoutine = null;
+
+            if (_running)
+            {
+                SetControlsInteractable(true);
+            }
+        }
+
+        private void SetMistakeVideoOverlays(bool[] wrongColumns, bool active)
+        {
+            for (var i = 0; i < _cards.Length; i++)
+            {
+                var card = _cards[i];
+                if (card?.MistakeVideoOverlay == null)
+                {
+                    continue;
+                }
+
+                var shouldShow = active && wrongColumns != null && i < wrongColumns.Length && wrongColumns[i];
+                card.MistakeVideoOverlay.SetActive(shouldShow);
+                if (shouldShow)
+                {
+                    card.MistakeVideoOverlay.transform.SetAsLastSibling();
+                }
+            }
+        }
+
+        private void HideMistakeVideoOverlays()
+        {
+            for (var i = 0; i < _cards.Length; i++)
+            {
+                if (_cards[i]?.MistakeVideoOverlay != null)
+                {
+                    _cards[i].MistakeVideoOverlay.SetActive(false);
+                }
+            }
+        }
+
+        private IEnumerator PlayMistakeVideoOnce()
+        {
+            if (_mistakeVideoPlayer == null)
+            {
+                yield return new WaitForSecondsRealtime(MistakeVideoFallbackDuration);
+                yield break;
+            }
+
+            _mistakeVideoEnded = false;
+
+            _mistakeVideoPlayer.Stop();
+            _mistakeVideoPlayer.time = 0d;
+            _mistakeVideoPlayer.Prepare();
+
+            var elapsed = 0f;
+            while (!_mistakeVideoPlayer.isPrepared && elapsed < MistakeVideoPrepareTimeout)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            if (_mistakeVideoPlayer.isPrepared)
+            {
+                _mistakeVideoPlayer.Play();
+                elapsed = 0f;
+                var fallbackDuration = _mistakeVideoPlayer.length > 0d
+                    ? (float)_mistakeVideoPlayer.length + 0.35f
+                    : MistakeVideoFallbackDuration;
+
+                while (!_mistakeVideoEnded && elapsed < fallbackDuration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+
+                _mistakeVideoPlayer.Stop();
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(MistakeVideoFallbackDuration);
+            }
+
+            yield return new WaitForSecondsRealtime(MistakeVideoGap);
+        }
+
+        private void HandleMistakeVideoEnded(VideoPlayer source)
+        {
+            _mistakeVideoEnded = true;
         }
 
         private IEnumerator BumpSubmitButton()
@@ -836,6 +1020,15 @@ namespace MyFirst3D.CardPresentation
             }
 
             _running = false;
+            _mistakeVideoPlaying = false;
+            if (_mistakeVideoRoutine != null)
+            {
+                StopCoroutine(_mistakeVideoRoutine);
+                _mistakeVideoRoutine = null;
+            }
+
+            HideMistakeVideoOverlays();
+
             SetControlsInteractable(false);
 
             if (success)
@@ -866,10 +1059,55 @@ namespace MyFirst3D.CardPresentation
 
         private void ClearChildren()
         {
+            ReleaseMistakeVideo();
+
             for (var i = _root.childCount - 1; i >= 0; i--)
             {
                 Destroy(_root.GetChild(i).gameObject);
             }
+        }
+
+        private void ReleaseMistakeVideo()
+        {
+            if (_mistakeVideoRoutine != null)
+            {
+                StopCoroutine(_mistakeVideoRoutine);
+                _mistakeVideoRoutine = null;
+            }
+
+            if (_mistakeVideoPlayer != null)
+            {
+                _mistakeVideoPlayer.loopPointReached -= HandleMistakeVideoEnded;
+                _mistakeVideoPlayer.Stop();
+                _mistakeVideoPlayer.targetTexture = null;
+            }
+
+            HideMistakeVideoOverlays();
+            for (var i = 0; i < _cards.Length; i++)
+            {
+                if (_cards[i]?.MistakeVideoImage != null)
+                {
+                    _cards[i].MistakeVideoImage.texture = null;
+                    _cards[i].MistakeVideoImage = null;
+                }
+
+                if (_cards[i] != null)
+                {
+                    _cards[i].MistakeVideoOverlay = null;
+                }
+            }
+
+            if (_mistakeVideoTexture != null)
+            {
+                _mistakeVideoTexture.Release();
+                Destroy(_mistakeVideoTexture);
+                _mistakeVideoTexture = null;
+            }
+
+            _mistakeVideoPlayerObject = null;
+            _mistakeVideoPlayer = null;
+            _mistakeVideoPlaying = false;
+            _mistakeVideoEnded = false;
         }
 
         private sealed class CardPresentationSoundEffects
@@ -941,6 +1179,8 @@ namespace MyFirst3D.CardPresentation
             public Text Page;
             public Button Up;
             public Button Down;
+            public GameObject MistakeVideoOverlay;
+            public RawImage MistakeVideoImage;
             public bool Animating;
         }
     }

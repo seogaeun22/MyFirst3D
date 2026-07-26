@@ -940,7 +940,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var title = WordSentenceClickUi.AddText(
                 "Flowchart Title",
                 _root,
-                "FLOWCHART",
+                "\uD750\uB984\uB3C4",
                 58,
                 TextAnchor.MiddleCenter,
                 DeepPink,
@@ -1353,7 +1353,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var title = WordSentenceClickUi.AddText(
                 "Route Escape Menu Title",
                 panel.rectTransform,
-                "MENU",
+                "\uBA54\uB274",
                 36,
                 TextAnchor.MiddleCenter,
                 DeepPink,
@@ -1365,14 +1365,14 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             var y = -110f;
             const float buttonGap = 66f;
-            AddMenuButton(panel.rectTransform, "Route Menu Title Button", "TITLE", new Vector2(0f, y), ReturnToTitle);
+            AddMenuButton(panel.rectTransform, "Route Menu Title Button", "\uD0C0\uC774\uD2C0", new Vector2(0f, y), ReturnToTitle);
             y -= buttonGap;
 
             if (_showingFlowchart)
             {
                 if (!_flowchartFromTitle && !string.IsNullOrWhiteSpace(_currentSceneId))
                 {
-                    AddMenuButton(panel.rectTransform, "Route Menu Back Button", "BACK", new Vector2(0f, y), () =>
+                    AddMenuButton(panel.rectTransform, "Route Menu Back Button", "\uB4A4\uB85C", new Vector2(0f, y), () =>
                     {
                         HideEscapeMenu();
                         ShowScene(_currentSceneId);
@@ -1382,7 +1382,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
             else
             {
-                AddMenuButton(panel.rectTransform, "Route Menu Flowchart Button", "FLOWCHART", new Vector2(0f, y), () =>
+                AddMenuButton(panel.rectTransform, "Route Menu Flowchart Button", "\uD750\uB984\uB3C4", new Vector2(0f, y), () =>
                 {
                     _flowchartFromTitle = false;
                     HideEscapeMenu();
@@ -1397,7 +1397,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 }
             }
 
-            AddMenuButton(panel.rectTransform, "Route Menu Close Button", "CLOSE", new Vector2(0f, y), HideEscapeMenu);
+            AddMenuButton(panel.rectTransform, "Route Menu Close Button", "\uB2EB\uAE30", new Vector2(0f, y), HideEscapeMenu);
         }
 
         private void AddEscapeVolumeControls(RectTransform parent)

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace MyFirst3D.WordSentenceClickPrototype
 {
-    internal static class MiniGamePhraseUi
+    public static class MiniGamePhraseUi
     {
         private const string ResourceFolder = "WordSentenceClickPrototype/MiniGamePhrases/";
         private const string StartResource = ResourceFolder + "MiniGameStart";
