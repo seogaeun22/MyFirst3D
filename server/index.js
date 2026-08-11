@@ -126,6 +126,11 @@ app.post("/api/transcribe", async (req, res) => {
       return res.status(400).json({ error: "audio is required" });
     }
 
+    const wavRms = readPcm16WavRms(audio);
+    if (wavRms !== null && wavRms < 0.002) {
+      return res.json({ transcript: "", segments: [] });
+    }
+
     const transcription = await transcribeAudio(audio, mimeType, language);
     res.json({
       transcript: cleanString(transcription.transcript, ""),
@@ -222,6 +227,8 @@ async function transcribeAudio(audio, mimeType, language) {
         type: "text",
         text: [
           `Transcribe this short ${language} speech recording exactly.`,
+          "If there is no clearly intelligible speech, return an empty transcript and no segments.",
+          "Never infer or invent words that are not audible.",
           "Return only spoken words, without explanations or sound descriptions.",
           "Include segment timestamps in seconds.",
           "Return JSON matching the provided schema."
@@ -583,6 +590,40 @@ function clampScore(value) {
 function finiteNumber(value, fallback) {
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;
+}
+
+function readPcm16WavRms(audio) {
+  const wav = Buffer.from(audio, "base64");
+  if (
+    wav.length < 44 ||
+    wav.toString("ascii", 0, 4) !== "RIFF" ||
+    wav.toString("ascii", 8, 12) !== "WAVE" ||
+    wav.readUInt16LE(20) !== 1 ||
+    wav.readUInt16LE(34) !== 16
+  ) {
+    return null;
+  }
+
+  let offset = 12;
+  while (offset + 8 <= wav.length) {
+    const chunkSize = wav.readUInt32LE(offset + 4);
+    if (wav.toString("ascii", offset, offset + 4) === "data") {
+      const end = Math.min(offset + 8 + chunkSize, wav.length);
+      let sum = 0;
+      let count = 0;
+      for (let sampleOffset = offset + 8; sampleOffset + 1 < end; sampleOffset += 2) {
+        const sample = wav.readInt16LE(sampleOffset) / 32768;
+        sum += sample * sample;
+        count++;
+      }
+
+      return count > 0 ? Math.sqrt(sum / count) : 0;
+    }
+
+    offset += 8 + chunkSize + (chunkSize % 2);
+  }
+
+  return null;
 }
 
 function assertGeminiConfigured() {

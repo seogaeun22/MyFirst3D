@@ -47,6 +47,22 @@ Health check:
 Invoke-RestMethod http://localhost:3000/health
 ```
 
+Gemini STT test with a PCM WAV file:
+
+```powershell
+$body = @{
+  audio = [Convert]::ToBase64String([IO.File]::ReadAllBytes("sample.wav"))
+  mimeType = "audio/wav"
+  language = "ko"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri http://localhost:3000/api/transcribe `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body
+```
+
 ## Test Without Unity
 
 ```powershell
