@@ -80,7 +80,7 @@ if (serviceAccountConfig.error) {
 }
 
 app.use(cors());
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 
 app.get("/health", (_req, res) => {
   res.json({
@@ -111,6 +111,36 @@ app.post("/api/text-score", async (req, res) => {
     console.error(error);
     res.status(500).json({
       error: "text_score_failed",
+      message: error instanceof Error ? error.message : String(error)
+    });
+  }
+});
+
+app.post("/api/transcribe", async (req, res) => {
+  try {
+    const audio = cleanString(req.body.audio, "");
+    const mimeType = cleanString(req.body.mimeType, "audio/wav");
+    const language = cleanString(req.body.language, "ko");
+
+    if (!audio) {
+      return res.status(400).json({ error: "audio is required" });
+    }
+
+    const transcription = await transcribeAudio(audio, mimeType, language);
+    res.json({
+      transcript: cleanString(transcription.transcript, ""),
+      segments: Array.isArray(transcription.segments)
+        ? transcription.segments.map((segment) => ({
+            text: cleanString(segment?.text, ""),
+            startSeconds: finiteNumber(segment?.startSeconds, 0),
+            endSeconds: finiteNumber(segment?.endSeconds, 0)
+          })).filter((segment) => segment.text)
+        : []
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "transcription_failed",
       message: error instanceof Error ? error.message : String(error)
     });
   }
@@ -182,6 +212,51 @@ async function judgeTranscript(context, transcript) {
       }
     },
     maxOutputTokens: 32
+  });
+}
+
+async function transcribeAudio(audio, mimeType, language) {
+  return createGeminiJson({
+    input: [
+      {
+        type: "text",
+        text: [
+          `Transcribe this short ${language} speech recording exactly.`,
+          "Return only spoken words, without explanations or sound descriptions.",
+          "Include segment timestamps in seconds.",
+          "Return JSON matching the provided schema."
+        ].join("\n")
+      },
+      {
+        type: "audio",
+        data: audio,
+        mime_type: mimeType
+      }
+    ],
+    responseFormat: {
+      type: "text",
+      mime_type: "application/json",
+      schema: {
+        type: "object",
+        properties: {
+          transcript: { type: "string" },
+          segments: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                text: { type: "string" },
+                startSeconds: { type: "number" },
+                endSeconds: { type: "number" }
+              },
+              required: ["text", "startSeconds", "endSeconds"]
+            }
+          }
+        },
+        required: ["transcript", "segments"]
+      }
+    },
+    maxOutputTokens: 256
   });
 }
 
@@ -503,6 +578,11 @@ function clampScore(value) {
   }
 
   return Math.max(0, Math.min(10, number));
+}
+
+function finiteNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
 }
 
 function assertGeminiConfigured() {

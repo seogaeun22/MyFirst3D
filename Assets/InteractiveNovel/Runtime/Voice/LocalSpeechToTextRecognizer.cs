@@ -40,7 +40,9 @@ namespace MyFirst3D.InteractiveNovel.Voice
             recorder ??= GetComponent<VoiceRecorder>();
             recorder ??= gameObject.AddComponent<VoiceRecorder>();
 
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
             whisperManager ??= GetComponent<WhisperManager>();
+#endif
 
             ApplyWhisperSettings();
             PrewarmWhisperModel();
@@ -120,6 +122,11 @@ namespace MyFirst3D.InteractiveNovel.Voice
                 yield break;
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            var apiClient = GetComponent<VoiceApiClient>() ?? gameObject.AddComponent<VoiceApiClient>();
+            yield return apiClient.TranscribeRecording(recording, onSuccess, onError);
+            yield break;
+#else
             ApplyWhisperSettings();
             PrewarmWhisperModel();
             Task<WhisperResult> task;
@@ -155,6 +162,7 @@ namespace MyFirst3D.InteractiveNovel.Voice
                 transcript = transcript,
                 segments = BuildTranscriptionSegments(result)
             });
+#endif
         }
 
         private static VoiceTranscriptionSegment[] BuildTranscriptionSegments(WhisperResult result)
@@ -181,6 +189,9 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
         private void ApplyWhisperSettings()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return;
+#else
             if (whisperManager == null)
             {
                 return;
@@ -189,10 +200,14 @@ namespace MyFirst3D.InteractiveNovel.Voice
             whisperManager.language = language;
             whisperManager.translateToEnglish = false;
             whisperManager.initialPrompt = initialPrompt;
+#endif
         }
 
         private void PrewarmWhisperModel()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return;
+#else
             if (whisperManager != null)
             {
                 if (whisperManager.IsLoaded || whisperManager.IsLoading)
@@ -225,6 +240,7 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
             var context = WhisperContextParams.GetDefaultParams();
             _fallbackLoadTask = WhisperWrapper.InitFromFileAsync(ResolveFallbackModelPath(), context);
+#endif
         }
 
         private IEnumerator WaitForFallbackWhisperModel(Action<string> onError)
@@ -285,6 +301,9 @@ namespace MyFirst3D.InteractiveNovel.Voice
         {
             error = null;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return true;
+#else
             if (whisperManager == null)
             {
                 return ValidateFallbackWhisperModel(out error);
@@ -304,6 +323,7 @@ namespace MyFirst3D.InteractiveNovel.Voice
 
             error = $"Whisper model file was not found: {modelPath}";
             return false;
+#endif
 #endif
         }
 

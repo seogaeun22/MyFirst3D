@@ -606,6 +606,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 fileName += ".mp4";
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return Application.streamingAssetsPath.TrimEnd('/') +
+                   "/video/" +
+                   Uri.EscapeDataString(fileName);
+#else
             var candidates = new[]
             {
                 Path.Combine(Application.dataPath, "video", fileName),
@@ -628,6 +633,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
 
             return null;
+#endif
         }
 
         private void AddRouteNotice()
@@ -1701,16 +1707,17 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     player.Pause();
                 }
 
-                var seekCompleted = false;
-                void HandleSkipSeekCompleted(VideoPlayer source)
+                var frameReady = false;
+                void HandleSkipFrameReady(VideoPlayer source, long frame)
                 {
                     if (source == player)
                     {
-                        seekCompleted = true;
+                        frameReady = true;
                     }
                 }
 
-                player.seekCompleted += HandleSkipSeekCompleted;
+                player.sendFrameReadyEvents = true;
+                player.frameReady += HandleSkipFrameReady;
                 if (player.canSetTime)
                 {
                     player.time = GetSceneVideoEndSeekTime(player);
@@ -1720,34 +1727,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
                     player.frame = (long)Math.Min(player.frameCount - 1, long.MaxValue);
                 }
 
-                var waitUntil = Time.realtimeSinceStartup + 1f;
+                player.Play();
+                var waitUntil = Time.realtimeSinceStartup + 2f;
                 while (player == _sceneVideoPlayer &&
-                       !seekCompleted &&
+                       !frameReady &&
                        Time.realtimeSinceStartup < waitUntil)
                 {
                     yield return null;
                 }
 
-                player.seekCompleted -= HandleSkipSeekCompleted;
+                player.frameReady -= HandleSkipFrameReady;
+                player.sendFrameReadyEvents = false;
                 if (player == _sceneVideoPlayer)
                 {
-                    if (player.canStep)
-                    {
-                        player.StepForward();
-                        yield return new WaitForEndOfFrame();
-                    }
-                    else
-                    {
-                        player.Play();
-                        var renderUntil = Time.realtimeSinceStartup + 0.12f;
-                        while (player == _sceneVideoPlayer &&
-                               Time.realtimeSinceStartup < renderUntil)
-                        {
-                            yield return null;
-                        }
-                    }
-
-                    if (player == _sceneVideoPlayer && player.isPlaying)
+                    if (player.isPlaying)
                     {
                         player.Pause();
                     }

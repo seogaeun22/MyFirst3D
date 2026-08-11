@@ -70,8 +70,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private static Sprite _chatPhoneSprite;
         private static Sprite _chatPhoneMinyongSprite;
         private static Sprite _chapter2SituationReportPhotoSprite;
-        private static Font _chatTextFont;
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetGeneratedSpriteCache()
         {
@@ -97,7 +95,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         private RectTransform _homeScreen;
         private RectTransform _chatScreen;
         private RectTransform _contactButton;
-        private RectTransform _backButton;
         private RectTransform _sendButton;
         private RectTransform _inputButton;
         private RectTransform _inputTextRect;
@@ -525,9 +522,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
         {
             _chatReferenceImage = AddPhoneReferenceImage(_chatScreen, "Momo Talk Chat Reference", GetChatPhoneSpriteForActiveContact());
 
-            _backButton = WordSentenceClickUi.AddRect("Back Button Hit Area", _chatScreen);
-            SetAnchor(_backButton, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(70f, 74f), new Vector2(52f, -96f));
-
             _messageArea = WordSentenceClickUi.AddRect("Message Area", _chatScreen);
             WordSentenceClickUi.Stretch(_messageArea, 34f, 34f, MessageAreaTop, MessageAreaBottom);
             _messageArea.gameObject.AddComponent<RectMask2D>();
@@ -782,28 +776,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             }
         }
 
-        private static Font ChatTextFont
-        {
-            get
-            {
-                if (_chatTextFont != null)
-                {
-                    return _chatTextFont;
-                }
-
-                _chatTextFont = Font.CreateDynamicFontFromOSFont(
-                    new[]
-                    {
-                        "Malgun Gothic",
-                        "맑은 고딕",
-                        "Segoe UI",
-                        "Arial"
-                    },
-                    32);
-
-                return _chatTextFont != null ? _chatTextFont : WordSentenceClickUi.Font;
-            }
-        }
+        private static Font ChatTextFont => WordSentenceClickUi.Font;
 
         private static Sprite LoadPhoneReferenceSprite(string resourcePath)
         {
@@ -1615,12 +1588,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (_resultOverlay != null)
             {
-                return;
-            }
-
-            if (IsClicked(_backButton, screenPosition))
-            {
-                StartTransition(OpenHomeRoutine());
                 return;
             }
 
@@ -2798,34 +2765,6 @@ namespace MyFirst3D.WordSentenceClickPrototype
             {
                 _unreadBadge.gameObject.SetActive(false);
             }
-        }
-
-        private IEnumerator OpenHomeRoutine()
-        {
-            _transitioning = true;
-            ClearPendingReplyState();
-            _homeScreen.gameObject.SetActive(true);
-            _homeScreen.anchoredPosition = new Vector2(-70f, 0f);
-            _homeGroup.alpha = 0f;
-
-            for (var time = 0f; time < 0.24f; time += Time.deltaTime)
-            {
-                var t = Smooth01(time / 0.24f);
-                _chatGroup.alpha = 1f - t;
-                _chatScreen.anchoredPosition = new Vector2(70f * t, 0f);
-                _homeGroup.alpha = t;
-                _homeScreen.anchoredPosition = new Vector2(-70f * (1f - t), 0f);
-                yield return null;
-            }
-
-            _chatScreen.gameObject.SetActive(false);
-            _chatScreen.anchoredPosition = Vector2.zero;
-            _chatGroup.alpha = 1f;
-            _homeScreen.anchoredPosition = Vector2.zero;
-            _homeGroup.alpha = 1f;
-            _chatOpen = false;
-            _inputFocused = false;
-            _transitioning = false;
         }
 
         private void AnimateHomeNotification()

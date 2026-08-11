@@ -15,7 +15,8 @@ namespace MyFirst3D.WordSentenceClickPrototype.Editor
         public void OnPostprocessBuild(BuildReport report)
         {
             if (report.summary.platform != BuildTarget.StandaloneWindows &&
-                report.summary.platform != BuildTarget.StandaloneWindows64)
+                report.summary.platform != BuildTarget.StandaloneWindows64 &&
+                report.summary.platform != BuildTarget.WebGL)
             {
                 return;
             }
@@ -28,13 +29,14 @@ namespace MyFirst3D.WordSentenceClickPrototype.Editor
             var videoFiles = Directory.GetFiles(SourceDirectory, "*.mp4");
             Debug.Assert(videoFiles.Length > 0, $"{SourceDirectory}: 빌드할 영상이 없습니다.");
 
-            // 런타임은 Application.dataPath/video의 원본 파일을 URL로 재생한다.
             var playerDataDirectory =
                 Path.GetFileNameWithoutExtension(report.summary.outputPath) + "_Data";
-            var destinationDirectory = Path.Combine(
-                Path.GetDirectoryName(report.summary.outputPath) ?? string.Empty,
-                playerDataDirectory,
-                "video");
+            var destinationDirectory = report.summary.platform == BuildTarget.WebGL
+                ? Path.Combine(report.summary.outputPath, "StreamingAssets", "video")
+                : Path.Combine(
+                    Path.GetDirectoryName(report.summary.outputPath) ?? string.Empty,
+                    playerDataDirectory,
+                    "video");
             Directory.CreateDirectory(destinationDirectory);
 
             for (var i = 0; i < videoFiles.Length; i++)

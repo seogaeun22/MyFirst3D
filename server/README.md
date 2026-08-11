@@ -2,10 +2,9 @@
 
 Local server for testing Gemini AI scoring.
 
-Unity can run speech-to-text locally, then send the transcript and scene
-context to this server. The server scores the player's free-form line and
-returns JSON. This server does not perform speech-to-text in the current Unity
-flow; it exposes `/api/text-score` and `/api/momo-talk`.
+Unity sends WebGL microphone WAV data to this server for Gemini transcription,
+then sends the transcript and scene context for scoring. The server exposes
+`/api/transcribe`, `/api/text-score`, and `/api/momo-talk`.
 
 ## Setup
 

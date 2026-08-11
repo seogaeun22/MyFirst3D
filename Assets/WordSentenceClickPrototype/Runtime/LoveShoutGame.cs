@@ -109,8 +109,9 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private IEnumerator StartMicrophoneRoutine()
         {
-            _statusText.text = "Windows \uae30\ubcf8 \ub9c8\uc774\ud06c \uc900\ube44 \uc911...";
+            _statusText.text = "\ub9c8\uc774\ud06c \uc900\ube44 \uc911...";
 
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
             if (!Application.HasUserAuthorization(UserAuthorization.Microphone))
             {
                 yield return Application.RequestUserAuthorization(UserAuthorization.Microphone);
@@ -121,6 +122,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 FailWithoutMicrophone("\ub9c8\uc774\ud06c \uad8c\ud55c\uc774 \uc5c6\uc5b4.");
                 yield break;
             }
+#endif
 
             if (Microphone.devices.Length == 0)
             {
@@ -135,7 +137,12 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 yield break;
             }
 
-            var waitUntil = Time.realtimeSinceStartup + 1.2f;
+            var waitUntil = Time.realtimeSinceStartup +
+#if UNITY_WEBGL && !UNITY_EDITOR
+                30f;
+#else
+                1.2f;
+#endif
             while (Microphone.GetPosition(null) <= 0 && Time.realtimeSinceStartup < waitUntil)
             {
                 yield return null;
@@ -143,7 +150,13 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
             if (Microphone.GetPosition(null) <= 0)
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                FailWithoutMicrophone(string.IsNullOrWhiteSpace(Microphone.LastError)
+                    ? "\ub9c8\uc774\ud06c \uc785\ub825\uc774 \uc5c6\uc5b4. HTTPS\uc5d0\uc11c \uad8c\ud55c\uc744 \ud655\uc778\ud574 \uc918."
+                    : Microphone.LastError);
+#else
                 FailWithoutMicrophone("\ub9c8\uc774\ud06c \uc785\ub825\uc774 \uc5c6\uc5b4.");
+#endif
                 yield break;
             }
 
@@ -361,7 +374,7 @@ namespace MyFirst3D.WordSentenceClickPrototype
             var hint = SharedMiniGameUi.AddText(
                 "Hint",
                 board.transform,
-                "3초 동안 Windows 기본 마이크에 대고 \"" + GetTargetPhrase() + "\"를 크게 외쳐.  목표 " + RequiredGameDb.ToString("0") + " dB",
+                "3초 동안 마이크에 대고 \"" + GetTargetPhrase() + "\"를 크게 외쳐.  목표 " + RequiredGameDb.ToString("0") + " dB",
                 22,
                 TextAnchor.MiddleCenter,
                 SharedMiniGameUi.Muted);
@@ -406,10 +419,20 @@ namespace MyFirst3D.WordSentenceClickPrototype
                 return;
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Array.Clear(_sampleBuffer, 0, _sampleBuffer.Length);
+            var readCount = Microphone.GetLatestSamples(_sampleBuffer);
+#else
             var readCount = Mathf.Min(SampleWindow, position);
             var startPosition = Mathf.Max(0, position - readCount);
             Array.Clear(_sampleBuffer, 0, _sampleBuffer.Length);
             _microphoneClip.GetData(_sampleBuffer, startPosition);
+#endif
+
+            if (readCount <= 0)
+            {
+                return;
+            }
 
             var sum = 0f;
             for (var i = 0; i < readCount; i++)
@@ -616,8 +639,11 @@ namespace MyFirst3D.WordSentenceClickPrototype
 
         private void CompleteWithSpeechFailure(string message)
         {
+            Debug.LogError($"Love shout speech recognition failed: {message}", this);
             _soundEffects?.PlayMistake();
-            _statusText.text = "음성 인식 실패";
+            _statusText.text = string.IsNullOrWhiteSpace(message)
+                ? "음성 인식 실패"
+                : "음성 인식 실패\n" + message;
             ShowFinalResult(false);
             _completionRoutine = StartCoroutine(CompleteAfterDelay("love_shout_stt_failed"));
         }

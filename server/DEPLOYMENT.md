@@ -30,6 +30,12 @@ The main Unity scoring endpoint should be:
 https://myfirst3d-voice-score.onrender.com/api/text-score
 ```
 
+The WebGL microphone transcription endpoint is:
+
+```text
+https://myfirst3d-voice-score.onrender.com/api/transcribe
+```
+
 The Momo Talk chatbot endpoint should be:
 
 ```text

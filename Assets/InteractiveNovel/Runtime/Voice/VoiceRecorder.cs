@@ -1,8 +1,93 @@
 using System;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 namespace MyFirst3D.InteractiveNovel.Voice
 {
+#if UNITY_WEBGL && !UNITY_EDITOR
+    public static class Microphone
+    {
+        private static AudioClip _clip;
+        private static bool _recording;
+
+        public static string[] devices => WebGLMicrophoneIsSupported() != 0
+            ? new[] { "Browser microphone" }
+            : Array.Empty<string>();
+
+        public static string LastError => WebGLMicrophoneGetError() switch
+        {
+            1 => "브라우저가 마이크를 지원하지 않아.",
+            2 => "마이크 권한이 거부됐어.",
+            3 => "마이크를 시작하지 못했어.",
+            _ => string.Empty
+        };
+
+        public static AudioClip Start(string deviceName, bool loop, int lengthSec, int frequency)
+        {
+            if (devices.Length == 0)
+            {
+                return null;
+            }
+
+            End(deviceName);
+            _clip = AudioClip.Create("WebGL microphone", lengthSec * frequency, 1, frequency, false);
+            _recording = true;
+            WebGLMicrophoneStart(lengthSec, frequency);
+            return _clip;
+        }
+
+        public static bool IsRecording(string deviceName) =>
+            _recording && WebGLMicrophoneGetError() == 0;
+
+        public static int GetPosition(string deviceName) =>
+            _recording ? Mathf.Max(0, WebGLMicrophoneGetPosition()) : 0;
+
+        public static int GetLatestSamples(float[] destination) =>
+            destination == null ? 0 : WebGLMicrophoneReadLatest(destination, destination.Length);
+
+        public static void End(string deviceName)
+        {
+            if (!_recording)
+            {
+                return;
+            }
+
+            WebGLMicrophoneStop();
+            _recording = false;
+
+            if (_clip == null)
+            {
+                return;
+            }
+
+            var samples = new float[_clip.samples];
+            WebGLMicrophoneReadAll(samples, samples.Length);
+            _clip.SetData(samples, 0);
+        }
+
+        [DllImport("__Internal")]
+        private static extern int WebGLMicrophoneIsSupported();
+
+        [DllImport("__Internal")]
+        private static extern void WebGLMicrophoneStart(int lengthSec, int sampleRate);
+
+        [DllImport("__Internal")]
+        private static extern int WebGLMicrophoneGetPosition();
+
+        [DllImport("__Internal")]
+        private static extern int WebGLMicrophoneGetError();
+
+        [DllImport("__Internal")]
+        private static extern int WebGLMicrophoneReadLatest(float[] destination, int length);
+
+        [DllImport("__Internal")]
+        private static extern int WebGLMicrophoneReadAll(float[] destination, int length);
+
+        [DllImport("__Internal")]
+        private static extern void WebGLMicrophoneStop();
+    }
+#endif
+
     public sealed class VoiceRecorder : MonoBehaviour
     {
         [Serializable]
